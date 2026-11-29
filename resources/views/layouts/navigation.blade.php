@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-sm">
+<nav class="fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-sm">
     <!-- Top Utility Bar (Desktop only) -->
     <div class="hidden sm:block border-b border-[#5a3f38] bg-[#7D5A50] text-white/90">
         <div class="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
@@ -108,10 +108,15 @@
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     <span>Publier</span>
                 </a>
-                <button @click="open = ! open" aria-label="Menu" class="inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus:outline-none">
+                <button type="button"
+                        id="mobile-menu-toggle"
+                        onclick="toggleAgrikoomMobileMenu()"
+                        aria-label="Menu"
+                        aria-expanded="false"
+                        class="inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus:outline-none">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        <path id="mobile-menu-icon-open" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <path id="mobile-menu-icon-close" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
@@ -161,7 +166,7 @@
     </div>
 
     <!-- Mobile Drawer Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden border-t border-slate-200 bg-white">
+    <div id="mobile-drawer-menu" class="hidden sm:hidden border-t border-slate-200 bg-white max-h-[calc(100vh-6rem)] overflow-y-auto shadow-lg">
         <div class="p-3 border-b border-slate-100 bg-slate-50">
             <form method="GET" action="{{ route('products.index') }}" class="relative">
                 <input type="search" name="search" value="{{ request('search') }}" placeholder="Tracteur, bétail, récolte..."
@@ -210,3 +215,26 @@
         </div>
     </div>
 </nav>
+
+<script>
+    function toggleAgrikoomMobileMenu() {
+        var drawer = document.getElementById('mobile-drawer-menu');
+        var btn = document.getElementById('mobile-menu-toggle');
+        var iconOpen = document.getElementById('mobile-menu-icon-open');
+        var iconClose = document.getElementById('mobile-menu-icon-close');
+        if (!drawer) return;
+
+        var isHidden = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !isHidden);
+        drawer.classList.toggle('block', isHidden);
+        if (btn) btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        if (iconOpen) {
+            iconOpen.classList.toggle('hidden', isHidden);
+            iconOpen.classList.toggle('inline-flex', !isHidden);
+        }
+        if (iconClose) {
+            iconClose.classList.toggle('hidden', !isHidden);
+            iconClose.classList.toggle('inline-flex', isHidden);
+        }
+    }
+</script>
