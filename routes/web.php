@@ -67,8 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
     Route::get('/publier', [ListingController::class, 'create'])->name('listings.create');
+    Route::post('/publier', [ListingController::class, 'store'])->name('listings.store');
     Route::get('/mes-annonces', [ListingController::class, 'mine'])->name('listings.mine');
     Route::get('/annonces/{listing}/modifier', [ListingController::class, 'edit'])->name('listings.edit');
+    Route::put('/annonces/{listing}', [ListingController::class, 'update'])->name('listings.update');
     Route::delete('/annonces/{listing}', [ListingController::class, 'destroy'])->name('listings.destroy');
     Route::patch('/annonces/{listing}/vendue', [ListingController::class, 'markSold'])->name('listings.sold');
     Route::patch('/annonces/{listing}/renouveler', [ListingController::class, 'renew'])->name('listings.renew');
