@@ -1,4 +1,7 @@
-<x-app-layout>
+<x-app-layout
+    title="Tous les produits agricoles, matériel et élevage — AgriKoom Sénégal"
+    description="Parcourez les annonces de produits agricoles, tracteurs, matériel, élevage, céréales, légumes, fruits et intrants sur la marketplace AgriKoom Sénégal."
+>
     {{-- ══════════════════════════════════════════════════════════════
          PAGE PRODUITS — AgriKoom
          Même disposition, même rendu et même taille que la page d'accueil

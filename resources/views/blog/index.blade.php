@@ -1,4 +1,7 @@
-<x-app-layout>
+<x-app-layout
+    title="Blog & Conseils agricoles au Sénégal — AgriKoom"
+    description="Guides pratiques, conseils agricoles, techniques d'élevage et actualités de l'agriculture au Sénégal sur le blog AgriKoom."
+>
     {{-- Hero Section du Blog --}}
     <section class="border-b border-slate-200 bg-white">
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

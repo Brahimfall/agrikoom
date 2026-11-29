@@ -24,6 +24,72 @@ Route::get('/emplois/{jobOffer}', [JobOfferController::class, 'show'])->name('jo
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
 
+Route::get('/sitemap.xml', function () {
+    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.xml', 3600, function () {
+        $urls = [
+            ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => route('listings.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['loc' => route('products.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['loc' => route('jobs.index'), 'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => route('blog.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+        ];
+
+        foreach (\App\Models\Category::query()->where('is_active', true)->get(['slug', 'updated_at']) as $cat) {
+            $urls[] = [
+                'loc' => route('products.index', ['category' => $cat->slug]),
+                'lastmod' => $cat->updated_at?->toAtomString(),
+                'priority' => '0.8',
+                'changefreq' => 'daily',
+            ];
+        }
+
+        foreach (\App\Models\Listing::query()->active()->latest()->limit(500)->get(['slug', 'updated_at']) as $listing) {
+            $urls[] = [
+                'loc' => route('listings.show', $listing),
+                'lastmod' => $listing->updated_at?->toAtomString(),
+                'priority' => '0.7',
+                'changefreq' => 'weekly',
+            ];
+        }
+
+        foreach (\App\Models\JobOffer::query()->active()->latest()->limit(200)->get(['slug', 'updated_at']) as $job) {
+            $urls[] = [
+                'loc' => route('jobs.show', $job),
+                'lastmod' => $job->updated_at?->toAtomString(),
+                'priority' => '0.7',
+                'changefreq' => 'weekly',
+            ];
+        }
+
+        foreach (\App\Models\Article::query()->where('status', 'published')->latest()->limit(200)->get(['slug', 'updated_at']) as $article) {
+            $urls[] = [
+                'loc' => route('blog.show', $article->slug),
+                'lastmod' => $article->updated_at?->toAtomString(),
+                'priority' => '0.7',
+                'changefreq' => 'monthly',
+            ];
+        }
+
+        $out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+        $out .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
+        foreach ($urls as $u) {
+            $out .= "  <url>\n";
+            $out .= '    <loc>' . htmlspecialchars($u['loc'], ENT_XML1) . "</loc>\n";
+            if (!empty($u['lastmod'])) {
+                $out .= '    <lastmod>' . $u['lastmod'] . "</lastmod>\n";
+            }
+            $out .= '    <changefreq>' . $u['changefreq'] . "</changefreq>\n";
+            $out .= '    <priority>' . $u['priority'] . "</priority>\n";
+            $out .= "  </url>\n";
+        }
+        $out .= "</urlset>\n";
+
+        return $out;
+    });
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
 Route::get('/dashboard', function () {
     if (auth()->user()?->is_admin) {
         return redirect()->route('admin.dashboard');

@@ -1,4 +1,13 @@
-<x-app-layout>
+@php
+    $seoImage = $listing->photoUrl() ?: asset('assets/brand/agrikoom-logo-cropped.png');
+    $seoDesc = \Illuminate\Support\Str::limit(strip_tags((string) ($listing->description ?: $listing->title)), 155);
+@endphp
+<x-app-layout
+    :title="$listing->title . ' — AgriKoom Sénégal'"
+    :description="$seoDesc"
+    :og-image="$seoImage"
+    og-type="product"
+>
     @php
         $phone = preg_replace('/\D+/', '', $listing->user->phone ?? '');
         $telPhone = preg_replace('/\s+/', '', $listing->user->phone ?? '');

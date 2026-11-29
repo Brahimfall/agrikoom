@@ -1,4 +1,7 @@
-<x-app-layout>
+<x-app-layout
+    :title="$job->title . ($job->company ? ' — ' . $job->company : '') . ' | Emploi AgriKoom'"
+    :description="\Illuminate\Support\Str::limit(strip_tags((string) $job->summary), 155)"
+>
     <section class="border-b border-slate-200 bg-white">
         <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
             <a href="{{ route('jobs.index') }}" class="text-sm font-bold text-[#7D5A50] hover:text-[#5a3f38]">Retour aux offres d'emploi</a>

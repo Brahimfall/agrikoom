@@ -5,8 +5,77 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'AgriKoom') }} — Petites annonces agricoles et matériel au Sénégal</title>
-        <meta name="description" content="Plateforme de petites annonces pour le matériel agricole, les tracteurs, le bétail, les intrants et les récoltes au Sénégal. Contact direct acheteur-vendeur.">
+        @php
+            $seoTitle = $title ?? (config('app.name', 'AgriKoom') . ' — Marketplace agricole au Sénégal : produits agricoles, matériel et élevage');
+            $seoDescription = $description ?? 'AgriKoom (agrikoom.sn) est la marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel agricole, tracteurs, élevage, bétail, intrants et récoltes en ligne. Contact direct entre producteurs, éleveurs et acheteurs au Sénégal.';
+            $seoImage = $ogImage ?? asset('assets/brand/agrikoom-logo-cropped.png');
+            $seoCanonical = $canonical ?? url()->current();
+            $seoType = $ogType ?? 'website';
+        @endphp
+
+        <title>{{ $seoTitle }}</title>
+        <meta name="description" content="{{ $seoDescription }}">
+        <meta name="robots" content="index, follow, max-image-preview:large">
+        <meta name="application-name" content="AgriKoom">
+        <link rel="canonical" href="{{ $seoCanonical }}">
+
+        <!-- Favicons (Logo AgriKoom) -->
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+
+        <!-- Open Graph / Réseaux sociaux -->
+        <meta property="og:locale" content="fr_SN">
+        <meta property="og:site_name" content="AgriKoom">
+        <meta property="og:type" content="{{ $seoType }}">
+        <meta property="og:title" content="{{ $seoTitle }}">
+        <meta property="og:description" content="{{ $seoDescription }}">
+        <meta property="og:url" content="{{ $seoCanonical }}">
+        <meta property="og:image" content="{{ $seoImage }}">
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $seoTitle }}">
+        <meta name="twitter:description" content="{{ $seoDescription }}">
+        <meta name="twitter:image" content="{{ $seoImage }}">
+
+        <!-- Données structurées JSON-LD (Google Search) -->
+        <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Organization',
+                    'name' => 'AgriKoom',
+                    'alternateName' => ['AgriKoom Sénégal', 'agrikoom.sn'],
+                    'url' => url('/'),
+                    'logo' => asset('assets/brand/agrikoom-logo-cropped.png'),
+                    'description' => 'Marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel et élevage en ligne.',
+                    'areaServed' => [
+                        '@type' => 'Country',
+                        'name' => 'Sénégal',
+                    ],
+                ],
+                [
+                    '@type' => 'WebSite',
+                    'name' => 'AgriKoom',
+                    'alternateName' => 'agrikoom.sn',
+                    'url' => url('/'),
+                    'inLanguage' => 'fr-SN',
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => route('products.index') . '?search={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+
+        @isset($head)
+            {{ $head }}
+        @endisset
 
         <!-- Fonts (Inter & Outfit) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
