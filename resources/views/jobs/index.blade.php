@@ -10,6 +10,12 @@
                 <div class="rounded-lg border border-[#7D5A50]/20 bg-[#7D5A50]/5 p-4">
                     <p class="text-3xl font-black text-slate-950">{{ number_format($jobCount, 0, ',', ' ') }}</p>
                     <p class="mt-1 text-sm font-bold text-[#5a3f38]">offres actives disponibles</p>
+                    @if (auth()->user()?->is_admin)
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="{{ route('admin.jobs.create') }}" class="inline-flex min-h-9 items-center rounded-md bg-[#7D5A50] px-3 text-xs font-bold text-white hover:bg-[#6b4d44]">+ Publier une offre</a>
+                            <a href="{{ route('admin.jobs.index') }}" class="inline-flex min-h-9 items-center rounded-md border border-[#7D5A50]/30 bg-white px-3 text-xs font-bold text-[#5a3f38] hover:bg-slate-50">Gérer les offres</a>
+                        </div>
+                    @endif
                 </div>
             </div>
 

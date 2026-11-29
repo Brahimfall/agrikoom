@@ -1,4 +1,4 @@
-﻿<x-app-layout>
+<x-app-layout>
     <x-slot name="header">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -14,10 +14,21 @@
 
     <div class="py-8">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <form method="POST" action="{{ $job->exists ? route('admin.jobs.update', $job) : route('admin.jobs.store') }}" class="space-y-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <form method="POST" action="{{ $job->exists ? route('admin.jobs.update', $job) : route('admin.jobs.store') }}" novalidate class="space-y-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                 @csrf
                 @if ($job->exists)
                     @method('PATCH')
+                @endif
+
+                @if ($errors->any())
+                    <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        <p class="font-bold">Veuillez corriger les erreurs suivantes :</p>
+                        <ul class="mt-1 list-disc pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
 
                 <div class="grid gap-5 md:grid-cols-2">
@@ -109,7 +120,7 @@
 
                 <div class="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
                     <a href="{{ route('admin.jobs.index') }}" class="inline-flex min-h-11 items-center rounded-md border border-slate-300 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">Annuler</a>
-                    <button class="inline-flex min-h-11 items-center rounded-md bg-[#7D5A50] px-5 text-sm font-black text-white hover:bg-[#6b4d44]">
+                    <button type="submit" class="inline-flex min-h-11 items-center rounded-md bg-[#7D5A50] px-5 text-sm font-black text-white hover:bg-[#6b4d44]">
                         {{ $job->exists ? 'Enregistrer' : 'Ajouter l\'offre' }}
                     </button>
                 </div>

@@ -200,6 +200,7 @@
                     <a href="{{ Route::has('admin.categories.index') ? route('admin.categories.index') : url('/admin/categories') }}" class="block rounded-md px-3 py-1.5 text-slate-700 hover:bg-slate-50">Catégories de produits</a>
                     <a href="{{ route('admin.mercuriale.index') }}" class="block rounded-md px-3 py-1.5 text-slate-700 hover:bg-slate-50">Prix du marché</a>
                     <a href="{{ route('admin.articles.index') }}" class="block rounded-md px-3 py-1.5 text-slate-700 hover:bg-slate-50">Gestion Blog</a>
+                    <a href="{{ route('admin.jobs.index') }}" class="block rounded-md px-3 py-1.5 text-slate-700 hover:bg-slate-50">Offres d'emploi</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
