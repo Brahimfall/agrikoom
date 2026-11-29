@@ -108,7 +108,59 @@ Route::get('/deploy-now-agrikoom', function () {
         $output[] = "ID: {$item->id} | Title: {$item->title} | UserID: {$item->user_id} | Created: {$item->created_at}";
     }
 
-    return response('<pre>' . implode("\n", $output) . '</pre>');
+    $output[] = "=== ENV & LOG DIAG ===";
+    $output[] = "LOG_CHANNEL: " . config('logging.default') . " | SESSION_DRIVER: " . config('session.driver') . " | APP_ENV: " . config('app.env');
+    $logs = @scandir(storage_path('logs')) ?: [];
+    $output[] = "Logs dir: " . implode(', ', array_diff($logs, ['.', '..']));
+
+    $output[] = "=== LIVEWIRE COMPONENT TEST ===";
+    try {
+        $admin = \App\Models\User::where('is_admin', true)->first();
+        $cat = \App\Models\Category::where('is_active', true)->first();
+        if ($admin && $cat) {
+            \Illuminate\Support\Facades\Auth::login($admin);
+            $test = \Livewire\Livewire::actingAs($admin)
+                ->test('listing-form')
+                ->set('vendor_mode', 'new')
+                ->set('vendor_new_name', 'Diag Client')
+                ->set('vendor_new_phone', '779998877')
+                ->set('title', 'Diag Produit')
+                ->set('product', 'Diag Produit')
+                ->set('category_id', (string) $cat->id)
+                ->set('location', 'Dakar')
+                ->call('save');
+            $output[] = "Livewire Errors: " . json_encode($test->errors()->toArray());
+            $output[] = "Livewire Effects: " . json_encode($test->effects);
+            $created = \App\Models\Listing::where('title', 'Diag Produit')->first();
+            $output[] = "Created Listing ID: " . ($created?->id ?? 'NONE');
+            if ($created) {
+                $u = $created->user;
+                $created->delete();
+                if ($u && $u->phone === '779998877') { $u->delete(); }
+            }
+        }
+    } catch (\Throwable $e) {
+        $output[] = "LIVEWIRE TEST EX: " . $e->getMessage() . " at " . $e->getFile() . ":" . $e->getLine();
+    }
+
+    $output[] = "=== CHECK /publier HTML (HTTPS) ===";
+    try {
+        $admin = \App\Models\User::where('is_admin', true)->first();
+        \Illuminate\Support\Facades\Auth::login($admin);
+        $req = \Illuminate\Http\Request::create('https://agrikoom.sn/publier', 'GET');
+        $req->setUserResolver(fn () => $admin);
+        $resp = app()->handle($req);
+        $html = $resp->getContent();
+        $output[] = "Status: " . $resp->getStatusCode();
+        preg_match_all('/<script\b[^>]*>/i', $html, $m);
+        $output[] = "Scripts:\n" . implode("\n", $m[0]);
+        $output[] = "Has wire:snapshot: " . (str_contains($html, 'wire:snapshot') ? 'YES' : 'NO');
+        $output[] = "Has wire:submit: " . (str_contains($html, 'wire:submit') ? 'YES' : 'NO');
+    } catch (\Throwable $e) {
+        $output[] = "HTML CHECK EX: " . $e->getMessage();
+    }
+
+    return response('<pre>' . htmlspecialchars(implode("\n", $output)) . '</pre>');
 });
 
 require __DIR__.'/auth.php';
