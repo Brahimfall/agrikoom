@@ -135,6 +135,12 @@
             <a href="{{ route('products.index') }}" class="py-1 hover:text-[#7D5A50] transition {{ request()->routeIs('products.*') && empty($currentCat) ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
                 🛒 Tous les produits
             </a>
+            <a href="{{ route('jobs.index') }}" class="py-1 text-slate-800 hover:text-[#7D5A50] transition {{ request()->routeIs('jobs.*') ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
+                Emploi agricole
+            </a>
+            <a href="{{ route('blog.index') }}" class="py-1 text-slate-800 hover:text-[#7D5A50] transition {{ request()->routeIs('blog.*') ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
+                Blog &amp; Conseils
+            </a>
             <a href="{{ route('products.index', ['category' => 'materiel-agricole']) }}" class="py-1 hover:text-[#7D5A50] transition {{ request()->routeIs('products.*') && in_array($currentCat, ['materiel-agricole', 'materiel']) ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
                 Tracteurs &amp; Matériel
             </a>
@@ -156,12 +162,6 @@
             <a href="{{ route('products.index', ['category' => 'tubercules']) }}" class="py-1 hover:text-[#7D5A50] transition {{ request()->routeIs('products.*') && $currentCat === 'tubercules' ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
                 Tubercules
             </a>
-            <a href="{{ route('jobs.index') }}" class="py-1 text-slate-800 hover:text-[#7D5A50] transition {{ request()->routeIs('jobs.*') ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
-                Emploi agricole
-            </a>
-            <a href="{{ route('blog.index') }}" class="py-1 text-slate-800 hover:text-[#7D5A50] transition {{ request()->routeIs('blog.*') ? 'border-b-2 border-[#7D5A50] text-[#7D5A50] font-bold' : '' }}">
-                Blog &amp; Conseils
-            </a>
         </div>
     </div>
 
@@ -180,6 +180,8 @@
         <div class="space-y-0.5 px-3 py-2 text-xs font-medium text-slate-800">
             <a href="{{ route('listings.index') }}" class="block rounded-md px-3 py-1.5 hover:bg-slate-100">Toutes les annonces</a>
             <a href="{{ route('products.index') }}" class="block rounded-md px-3 py-1.5 font-bold text-[#7D5A50] hover:bg-slate-100">🛒 Tous les produits</a>
+            <a href="{{ route('jobs.index') }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Offres d'emploi agricole</a>
+            <a href="{{ route('blog.index') }}" class="block rounded-md px-3 py-1.5 text-[#7D5A50] font-bold hover:bg-slate-50">Blog &amp; Conseils agricoles</a>
             <a href="{{ route('products.index', ['category' => 'materiel-agricole']) }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Tracteurs &amp; Matériel</a>
             <a href="{{ route('products.index', ['category' => 'elevage']) }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Élevage &amp; Bétail</a>
             <a href="{{ route('products.index', ['category' => 'cereales']) }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Céréales &amp; Récoltes</a>
@@ -187,8 +189,6 @@
             <a href="{{ route('products.index', ['category' => 'fruits']) }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Fruits</a>
             <a href="{{ route('products.index', ['category' => 'intrants']) }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Intrants &amp; Semences</a>
             <a href="{{ route('products.index', ['category' => 'tubercules']) }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Tubercules &amp; Racines</a>
-            <a href="{{ route('jobs.index') }}" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-50">Offres d'emploi agricole</a>
-            <a href="{{ route('blog.index') }}" class="block rounded-md px-3 py-1.5 text-[#7D5A50] font-bold hover:bg-slate-50">Blog &amp; Conseils agricoles</a>
 
             @auth
                 <div class="my-2 border-t border-slate-200"></div>
