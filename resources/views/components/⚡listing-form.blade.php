@@ -158,7 +158,7 @@ new class extends Component
             'location'          => ['required', 'string', 'max:255'],
             'availability_type' => ['required', 'in:immediate,later'],
             'photos'            => ['array', 'max:5'],
-            'photos.*'          => ['image', 'max:2048'],
+            'photos.*'          => ['image', 'max:5120'],
         ];
 
         if ($this->availability_type === 'later') {
@@ -328,7 +328,7 @@ new class extends Component
 ?>
 
 <div class="bg-white border border-slate-200 shadow-sm sm:rounded-lg">
-    <form wire:submit="save" method="POST" action="javascript:void(0);" class="space-y-6 p-6">
+    <form wire:submit="save" method="POST" action="javascript:void(0);" novalidate class="space-y-6 p-6">
 
         {{-- Bannière d'erreurs récapitulative --}}
         @if ($errors->any())
@@ -591,10 +591,15 @@ new class extends Component
                           file:mr-4 file:rounded-md file:border-0 file:bg-[#7D5A50]/10
                           file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#7D5A50]
                           hover:file:bg-[#7D5A50]/20">
-            <p class="mt-1 text-xs text-slate-500">Jusqu'a 5 images, 2 Mo par image.</p>
+            <p class="mt-1 text-xs text-slate-500">Jusqu'à 5 images, 5 Mo par image.</p>
+            <div wire:loading wire:target="photos" class="mt-2 text-xs font-semibold text-[#7D5A50]">
+                Chargement des photos en cours, veuillez patienter avant d'enregistrer...
+            </div>
             @error('photos')   <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             @error('photos.*') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
+
+        <div id="livewire-network-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 font-semibold"></div>
 
         {{-- ===== BOUTON DE SOUMISSION ===== --}}
         <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
@@ -605,7 +610,7 @@ new class extends Component
             <button type="submit"
                     class="inline-flex items-center justify-center gap-2 rounded-md bg-[#7D5A50] px-5 py-2 text-sm font-semibold text-white hover:bg-[#6b4d44] disabled:opacity-50 transition cursor-pointer"
                     wire:loading.attr="disabled"
-                    wire:target="save">
+                    wire:target="save,photos">
                 <span wire:loading.remove wire:target="save">Enregistrer l'annonce</span>
                 <span wire:loading wire:target="save" class="inline-flex items-center gap-2">
                     <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
@@ -618,3 +623,22 @@ new class extends Component
         </div>
     </form>
 </div>
+
+@script
+<script>
+    Livewire.hook('request', ({ fail }) => {
+        fail(({ status, preventDefault }) => {
+            const box = document.getElementById('livewire-network-error');
+            if (box) {
+                box.classList.remove('hidden');
+                if (status === 419) {
+                    box.textContent = 'Votre session a expiré (erreur 419). Veuillez actualiser la page (F5) et réessayer.';
+                    preventDefault();
+                } else {
+                    box.textContent = 'Erreur réseau ou serveur (code ' + status + '). Veuillez actualiser la page (Ctrl+F5) et réessayer.';
+                }
+            }
+        });
+    });
+</script>
+@endscript
