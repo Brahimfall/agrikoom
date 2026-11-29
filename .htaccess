@@ -26,6 +26,7 @@
     RewriteRule ^storage/(?!app/public/)(.*)$ storage/app/public/$1 [L]
     RewriteRule ^assets/(.*)$ public/assets/$1 [L]
     RewriteRule ^build/(.*)$ public/build/$1 [L]
+    RewriteRule ^(favicon\.ico|favicon-48x48\.png|favicon-192x192\.png|apple-touch-icon\.png|robots\.txt)$ public/$1 [L]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

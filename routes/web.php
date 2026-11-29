@@ -43,7 +43,7 @@ Route::get('/sitemap.xml', function () {
             ];
         }
 
-        foreach (\App\Models\Listing::query()->active()->latest()->limit(500)->get(['slug', 'updated_at']) as $listing) {
+        foreach (\App\Models\Listing::query()->active()->latest()->limit(500)->get(['id', 'updated_at']) as $listing) {
             $urls[] = [
                 'loc' => route('listings.show', $listing),
                 'lastmod' => $listing->updated_at?->toAtomString(),
