@@ -77,6 +77,8 @@
             {{ $head }}
         @endisset
 
+        @include('layouts.partials.google-analytics')
+
         <!-- Fonts (Inter & Outfit) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
