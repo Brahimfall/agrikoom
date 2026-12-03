@@ -168,6 +168,10 @@ Route::get('/deploy-now-agrikoom', function () {
     \Illuminate\Support\Facades\Artisan::call('cache:clear');
     $output[] = trim(\Illuminate\Support\Facades\Artisan::output());
 
+    $output[] = "=== CONFIG CLEAR ===";
+    \Illuminate\Support\Facades\Artisan::call('config:clear');
+    $output[] = trim(\Illuminate\Support\Facades\Artisan::output());
+
     $output[] = "=== CURRENT COMMIT ===";
     $output[] = shell_exec('git log -1 --oneline 2>&1');
 
