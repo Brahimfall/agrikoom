@@ -470,7 +470,7 @@
                             </article>
 
                             {{-- ── FORMAT GRILLE (Agriaffaires) ── --}}
-                            <article x-show="viewMode === 'grid'"
+                            <article x-show="viewMode === 'grid'" x-cloak style="display: none;"
                                      class="group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300">
                                 <div class="relative h-44 sm:h-48 w-full bg-slate-100 overflow-hidden">
                                     <img src="{{ $imgSrc }}" alt="{{ $product->title }}"

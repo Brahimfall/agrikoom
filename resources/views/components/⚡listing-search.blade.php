@@ -217,10 +217,10 @@ new class extends Component
 
                     <!-- Bascule vue Liste / Grille (Desktop) -->
                     <div class="hidden sm:flex items-center rounded border border-slate-200 p-0.5 bg-slate-50">
-                        <button type="button" @click="viewMode = 'list'" :class="viewMode === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-400 hover:text-slate-700'" class="rounded p-1" title="Vue Liste">
+                        <button type="button" id="agrikoom-btn-list" onclick="setAgrikoomViewMode('list')" class="rounded p-1 bg-white text-slate-900 shadow-2xs" title="Vue Liste">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
                         </button>
-                        <button type="button" @click="viewMode = 'grid'" :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-400 hover:text-slate-700'" class="rounded p-1" title="Vue Grille">
+                        <button type="button" id="agrikoom-btn-grid" onclick="setAgrikoomViewMode('grid')" class="rounded p-1 text-slate-400 hover:text-slate-700" title="Vue Grille">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
                         </button>
                     </div>
@@ -228,7 +228,7 @@ new class extends Component
             </div>
 
             <!-- Entête de colonnes pour la vue Liste sur grand écran -->
-            <div x-show="viewMode === 'list'" class="hidden rounded border border-slate-200 bg-slate-100 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 lg:grid lg:grid-cols-[112px_minmax(0,1.3fr)_120px_90px_minmax(110px,0.8fr)_180px] lg:gap-3">
+            <div id="agrikoom-list-header" class="hidden rounded border border-slate-200 bg-slate-100 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 lg:grid lg:grid-cols-[112px_minmax(0,1.3fr)_120px_90px_minmax(110px,0.8fr)_180px] lg:gap-3">
                 <span>Photo</span>
                 <span>Annonce / Modèle</span>
                 <span>Prix (FCFA)</span>
@@ -252,7 +252,7 @@ new class extends Component
             @endphp
 
             <!-- Liste des annonces -->
-            <div class="space-y-3 sm:space-y-2.5">
+            <div id="agrikoom-listings-container" class="space-y-3 sm:space-y-2.5">
                 @forelse ($listings as $listing)
                     @php
                         $sellerPhone = $listing->user->phone ?? '';
@@ -267,7 +267,7 @@ new class extends Component
                     @endphp
 
                     <!-- FORMAT CARTE STYLE AGRIAFAIRES : VUE HORIZONTALE COMPACTE SUR MOBILE, LIGNE SUR DESKTOP -->
-                    <article x-show="viewMode === 'list'" class="group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300 hover:shadow-sm lg:grid lg:grid-cols-[112px_minmax(0,1.3fr)_120px_90px_minmax(110px,0.8fr)_180px] lg:items-center lg:gap-3 lg:p-3 {{ $listing->type === 'offer' ? 'lg:border-l-3 lg:border-l-[#7D5A50]' : 'lg:border-l-3 lg:border-l-amber-600' }}">
+                    <article class="agrikoom-card-list group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300 hover:shadow-sm lg:grid lg:grid-cols-[112px_minmax(0,1.3fr)_120px_90px_minmax(110px,0.8fr)_180px] lg:items-center lg:gap-3 lg:p-3 {{ $listing->type === 'offer' ? 'lg:border-l-3 lg:border-l-[#7D5A50]' : 'lg:border-l-3 lg:border-l-amber-600' }}">
                         
                         <!-- VUE MOBILE (flex row horizontal ultra-compact style Agriaffaires) -->
                         <div class="flex flex-row p-2 sm:p-3 gap-2.5 sm:gap-3 lg:hidden items-start">
@@ -469,7 +469,7 @@ new class extends Component
                     </article>
 
                     <!-- FORMAT GRILLE (Agriaffaires) -->
-                    <article x-show="viewMode === 'grid'" class="group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300">
+                    <article class="agrikoom-card-grid hidden group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300">
                         <div class="relative h-48 sm:h-52 w-full bg-slate-100 overflow-hidden">
                             <img src="{{ $imgSrc }}" alt="{{ $listing->title }}"
                                 onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
@@ -527,4 +527,56 @@ new class extends Component
             </div>
         </section>
     </div>
+
+    <script>
+        window.agrikoomViewMode = window.agrikoomViewMode || 'list';
+
+        function setAgrikoomViewMode(mode) {
+            window.agrikoomViewMode = mode === 'grid' ? 'grid' : 'list';
+            var isGrid = window.agrikoomViewMode === 'grid';
+
+            var container = document.getElementById('agrikoom-listings-container');
+            var header = document.getElementById('agrikoom-list-header');
+            var btnList = document.getElementById('agrikoom-btn-list');
+            var btnGrid = document.getElementById('agrikoom-btn-grid');
+
+            if (container) {
+                if (isGrid) {
+                    container.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
+                } else {
+                    container.className = 'space-y-3 sm:space-y-2.5';
+                }
+            }
+
+            if (header) {
+                header.classList.toggle('lg:grid', !isGrid);
+            }
+
+            document.querySelectorAll('.agrikoom-card-list').forEach(function (el) {
+                el.classList.toggle('hidden', isGrid);
+                el.classList.toggle('lg:grid', !isGrid);
+            });
+            document.querySelectorAll('.agrikoom-card-grid').forEach(function (el) {
+                el.classList.toggle('hidden', !isGrid);
+            });
+
+            if (btnList && btnGrid) {
+                if (isGrid) {
+                    btnGrid.className = 'rounded p-1 bg-white text-slate-900 shadow-2xs';
+                    btnList.className = 'rounded p-1 text-slate-400 hover:text-slate-700';
+                } else {
+                    btnList.className = 'rounded p-1 bg-white text-slate-900 shadow-2xs';
+                    btnGrid.className = 'rounded p-1 text-slate-400 hover:text-slate-700';
+                }
+            }
+        }
+
+        document.addEventListener('livewire:init', function () {
+            if (window.Livewire && Livewire.hook) {
+                Livewire.hook('morph.updated', function () {
+                    setAgrikoomViewMode(window.agrikoomViewMode);
+                });
+            }
+        });
+    </script>
 </div>
