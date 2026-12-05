@@ -1,5 +1,6 @@
 @php
-    $seoImage = $listing->photoUrl() ?: asset('assets/brand/agrikoom-logo-cropped.png');
+    $firstSeoPhoto = $listing->photos->first();
+    $seoImage = $firstSeoPhoto ? \Illuminate\Support\Facades\Storage::url($firstSeoPhoto->path) : asset('assets/brand/agrikoom-logo-cropped.png');
     $seoDesc = \Illuminate\Support\Str::limit(strip_tags((string) ($listing->description ?: $listing->title)), 155);
 @endphp
 <x-app-layout

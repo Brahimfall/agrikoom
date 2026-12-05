@@ -516,9 +516,9 @@
                         @empty
                             <div class="rounded-lg border border-slate-200 bg-white p-10 text-center">
                                 <p class="text-sm font-bold text-slate-900">Aucun produit ne correspond à votre recherche</p>
-                                <p class="mt-1 text-xs text-slate-500">Modifiez vos mots-clés ou élargissez la zone géographique.</p>
-                                <a href="{{ route('products.index') }}" class="mt-3 inline-block rounded bg-[#7D5A50] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#6b4d44]">
-                                    Effacer les filtres
+                                <p class="mt-1 text-xs text-slate-500">Modifiez vos mots-clés ou consultez l'ensemble du catalogue.</p>
+                                <a href="{{ route('products.index') }}" class="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#7D5A50] px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#6b4d44] transition">
+                                    Voir tous les produits
                                 </a>
                             </div>
                         @endforelse
@@ -528,6 +528,16 @@
                     <div class="pt-3">
                         {{ $products->links() }}
                     </div>
+
+                    @if (request()->filled('category') || request()->filled('search') || request()->filled('location') || request()->filled('min_price') || request()->filled('max_price') || request()->boolean('available_now'))
+                        <div class="rounded-lg border border-slate-200 bg-white p-4 text-center shadow-2xs">
+                            <p class="text-xs font-medium text-slate-600">Vous avez parcouru les produits de cette sélection.</p>
+                            <a href="{{ route('products.index') }}" class="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-[#7D5A50] px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#6b4d44] transition">
+                                <span>Voir tous les produits</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    @endif
 
                 </section>
             </div>
