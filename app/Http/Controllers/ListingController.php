@@ -9,6 +9,7 @@ use App\Models\Listing;
 use App\Models\ListingPhoto;
 use App\Models\MarketPrice;
 use App\Models\User;
+use App\Support\ListingViews;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -71,6 +72,10 @@ class ListingController extends Controller
             && ($listing->expires_at === null || $listing->expires_at->isFuture());
 
         abort_if(! $isPubliclyVisible && Auth::id() !== $listing->user_id && ! Auth::user()?->is_admin, 404);
+
+        if ($isPubliclyVisible && Auth::id() !== $listing->user_id) {
+            ListingViews::record($listing);
+        }
 
         return view('listings.show', [
             'listing' => $listing,
@@ -226,7 +231,7 @@ class ListingController extends Controller
             'product'        => $data['product'],
             'description'    => $data['description'] ?? null,
             'quantity'       => isset($data['quantity']) && $data['quantity'] !== '' ? (float) $data['quantity'] : null,
-            'unit'           => $data['unit'] ?: 'kg',
+            'unit'           => $this->normalizeUnit($data['unit'] ?? null),
             'price'          => isset($data['price']) && $data['price'] !== '' ? (float) $data['price'] : null,
             'is_negotiable'  => $request->boolean('is_negotiable'),
             'location'       => $data['location'],
@@ -260,6 +265,21 @@ class ListingController extends Controller
                 'general' => 'Erreur lors de l\'enregistrement : ' . $e->getMessage(),
             ]);
         }
+    }
+
+    private function normalizeUnit(?string $unit): string
+    {
+        $unit = mb_strtolower(trim((string) $unit));
+
+        return match ($unit) {
+            '', 'kilo', 'kilos', 'kgs' => 'kg',
+            'unite', 'unité', 'unites', 'unités', 'piece', 'pièce', 'pieces', 'pièces' => 'pièce',
+            'tonnes', 't' => 'tonne',
+            'sacs' => 'sac',
+            'litres', 'l' => 'litre',
+            'tetes', 'têtes', 'tete' => 'tête',
+            default => $unit,
+        };
     }
 
     private function resolveOrCreateClientUser(string $name, string $rawPhone, string $rawEmail, string $location): int
@@ -347,7 +367,11 @@ class ListingController extends Controller
         $isAdmin = (bool) $user->is_admin;
         $filter = request('filter', $isAdmin ? 'all' : 'mine');
 
-        $query = Listing::query()->with(['category', 'photos', 'user']);
+        $query = Listing::query()->with(['category', 'photos', 'user'])->withCount([
+            'contactEvents as whatsapp_clicks' => fn ($q) => $q->where('channel', 'whatsapp'),
+            'contactEvents as phone_clicks' => fn ($q) => $q->where('channel', 'phone'),
+            'contactRequests as requests_count',
+        ]);
 
         if (! $isAdmin || $filter === 'mine') {
             $query->where('user_id', $user->id);
@@ -383,6 +407,8 @@ class ListingController extends Controller
             'currentFilter' => $filter,
             'allCount' => $isAdmin ? Listing::query()->count() : null,
             'myCount' => $user->listings()->count(),
+            'showViews' => ListingViews::available(),
+            'newRequestsCount' => \App\Models\ContactRequest::query()->where('seller_id', $user->id)->where('contacted_at', '>=', now()->subDays(30))->count(),
             'sellers' => $isAdmin ? \App\Models\User::has('listings')->orderBy('name')->get(['id', 'name', 'phone']) : collect(),
         ]);
     }

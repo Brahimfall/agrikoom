@@ -8,7 +8,9 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ContactRequestController;
 use App\Http\Controllers\ContactSellerController;
+use App\Http\Controllers\SellerController;
 use App\Http\Controllers\JobOfferController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\TrackContactClickController;
@@ -18,6 +20,8 @@ Route::get('/', [ListingController::class, 'index'])->name('home');
 Route::get('/annonces', [ListingController::class, 'index'])->name('listings.index');
 Route::get('/produits', [ProductController::class, 'index'])->name('products.index');
 Route::get('/annonces/{listing}', [ListingController::class, 'show'])->name('listings.show');
+Route::post('/annonces/{listing}/contact', ContactSellerController::class)->middleware('throttle:6,1')->name('listings.contact');
+Route::get('/vendeurs/{user}', [SellerController::class, 'show'])->whereNumber('user')->name('sellers.show');
 Route::post('/annonces/{listing}/track-contact', TrackContactClickController::class)->name('listings.track-contact');
 Route::get('/emplois', [JobOfferController::class, 'index'])->name('jobs.index');
 Route::get('/emplois/{jobOffer}', [JobOfferController::class, 'show'])->name('jobs.show');
@@ -143,7 +147,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/annonces/{listing}/renouveler', [ListingController::class, 'renew'])->name('listings.renew');
     Route::delete('/annonces/{listing}/photos/{photo}', [ListingController::class, 'destroyPhoto'])->scopeBindings()->name('listings.photos.destroy');
     Route::patch('/annonces/{listing}/photos/{photo}/principale', [ListingController::class, 'setMainPhoto'])->scopeBindings()->name('listings.photos.main');
-    Route::post('/annonces/{listing}/contact', ContactSellerController::class)->name('listings.contact');
+    Route::get('/mes-demandes', [ContactRequestController::class, 'index'])->name('contact-requests.index');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

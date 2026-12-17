@@ -10,8 +10,9 @@
     og-type="product"
 >
     @php
-        $phone = preg_replace('/\D+/', '', $listing->user->phone ?? '');
-        $telPhone = preg_replace('/\s+/', '', $listing->user->phone ?? '');
+        $phone = \App\Support\Phone::whatsapp($listing->user->phone ?? '');
+        $telPhone = \App\Support\Phone::tel($listing->user->phone ?? '');
+        $reportText = urlencode('Bonjour Agrikoom, je souhaite signaler l\'annonce n° '.$listing->id.' : '.route('listings.show', $listing).' — Motif : ');
         $whatsAppText = urlencode('Bonjour, je vous contacte depuis AgriKoom pour votre annonce: '.$listing->title);
     @endphp
 
@@ -124,6 +125,10 @@
                                 </dd>
                             </div>
                         </dl>
+                        <p class="mt-3 text-xs text-slate-500">
+                            Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}
+                            @if ($listing->expires_at) · visible jusqu'au {{ $listing->expires_at->translatedFormat('j F Y') }} @endif
+                        </p>
                     </section>
 
                     <section class="rounded-md border border-slate-200 bg-white p-5 shadow-sm">
@@ -134,6 +139,7 @@
                             <p class="mt-1 text-sm text-slate-500">
                                 Membre depuis {{ $listing->user->created_at?->translatedFormat('F Y') }}
                             </p>
+                            <a href="{{ route('sellers.show', $listing->user) }}" class="mt-2 inline-block text-sm font-semibold text-[#7D5A50] underline">Voir toutes ses annonces</a>
                         </div>
 
                         <div class="mt-4 grid gap-2">
@@ -157,29 +163,40 @@
 
                     <section class="rounded-md border border-slate-200 bg-white p-5 shadow-sm">
                         <h2 class="text-lg font-bold text-slate-950">Envoyer une demande</h2>
-                        @auth
-                            @if (auth()->id() !== $listing->user_id)
-                                <form method="POST" action="{{ route('listings.contact', $listing) }}" class="mt-4 space-y-4">
-                                    @csrf
-                                    <div>
-                                        <label for="buyer_phone" class="block text-sm font-semibold text-slate-700">Votre téléphone</label>
-                                        <input id="buyer_phone" name="buyer_phone" value="{{ old('buyer_phone', auth()->user()->phone) }}" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
-                                        <x-input-error :messages="$errors->get('buyer_phone')" class="mt-2" />
-                                    </div>
-                                    <div>
-                                        <label for="message" class="block text-sm font-semibold text-slate-700">Message</label>
-                                        <textarea id="message" name="message" rows="4" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">{{ old('message') }}</textarea>
-                                        <x-input-error :messages="$errors->get('message')" class="mt-2" />
-                                    </div>
-                                    <button class="w-full min-h-11 rounded-md bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">Envoyer la demande</button>
-                                </form>
-                            @else
-                                <p class="mt-3 text-sm text-slate-600">Ceci est votre annonce.</p>
-                            @endif
+                        @if (auth()->id() === $listing->user_id)
+                            <p class="mt-3 text-sm text-slate-600">Ceci est votre annonce.</p>
                         @else
-                            <p class="mt-3 text-sm text-slate-600">Connectez-vous pour envoyer une demande de contact au vendeur.</p>
-                            <a href="{{ route('login') }}" class="mt-4 inline-flex min-h-11 items-center rounded-md bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">Connexion</a>
-                        @endauth
+                            <p class="mt-1 text-sm text-slate-600">Pas de compte nécessaire : le vendeur reçoit votre demande et vous rappelle.</p>
+                            <form method="POST" action="{{ route('listings.contact', $listing) }}" class="mt-4 space-y-4">
+                                @csrf
+                                <div class="hidden" aria-hidden="true">
+                                    <label for="website">Ne pas remplir</label>
+                                    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+                                </div>
+                                @guest
+                                    <div>
+                                        <label for="buyer_name" class="block text-sm font-semibold text-slate-700">Votre nom</label>
+                                        <input id="buyer_name" name="buyer_name" value="{{ old('buyer_name') }}" required class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
+                                        <x-input-error :messages="$errors->get('buyer_name')" class="mt-2" />
+                                    </div>
+                                @endguest
+                                <div>
+                                    <label for="buyer_phone" class="block text-sm font-semibold text-slate-700">Votre téléphone</label>
+                                    <input id="buyer_phone" name="buyer_phone" type="tel" value="{{ old('buyer_phone', auth()->user()?->phone) }}" placeholder="77 123 45 67" @guest required @endguest class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
+                                    <x-input-error :messages="$errors->get('buyer_phone')" class="mt-2" />
+                                </div>
+                                <div>
+                                    <label for="message" class="block text-sm font-semibold text-slate-700">Message</label>
+                                    <textarea id="message" name="message" rows="4" placeholder="Quantité souhaitée, date, lieu de livraison..." class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">{{ old('message') }}</textarea>
+                                    <x-input-error :messages="$errors->get('message')" class="mt-2" />
+                                </div>
+                                <button class="w-full min-h-11 rounded-md bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">Envoyer la demande</button>
+                            </form>
+                        @endif
+                        <p class="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-500">
+                            Un problème avec cette annonce ?
+                            <a href="https://wa.me/221774882987?text={{ $reportText }}" target="_blank" rel="noopener" class="font-semibold text-slate-700 underline">Signaler l'annonce</a>
+                        </p>
                     </section>
                 </aside>
             </div>

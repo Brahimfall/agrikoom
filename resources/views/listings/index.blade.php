@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :canonical="route('home')">
     {{-- HERO SECTION with background image --}}
     <section class="relative w-full overflow-hidden" style="min-height: 320px;">
         <div class="absolute inset-0">
@@ -141,7 +141,7 @@
                     <a href="{{ route('products.index', ['category' => $categoryTile->slug ?: $categoryTile->id]) }}"
                        class="group relative block overflow-hidden rounded-lg border border-slate-200 shadow-xs transition hover:shadow-md hover:border-[#7D5A50]"
                        style="aspect-ratio: 4/3;">
-                        <img src="{{ $categoryTile->image_url }}"
+                        <img loading="lazy" decoding="async" src="{{ $categoryTile->image_url }}"
                              alt="{{ $categoryTile->name }}"
                              onerror="this.onerror=null;this.src='{{ asset('assets/home/prod_legumes.jpg') }}';"
                              class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105">
@@ -888,7 +888,7 @@
                            class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-[#7D5A50]/50 hover:shadow-lg hover:-translate-y-0.5 duration-200">
                             <div>
                                 <div class="aspect-[16/9] overflow-hidden bg-slate-100 relative">
-                                    <img src="{{ $art->image_url }}" alt="{{ $art->title }}"
+                                    <img loading="lazy" decoding="async" src="{{ $art->image_url }}" alt="{{ $art->title }}"
                                          class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                                     <div class="absolute top-3 left-3">
                                         <span class="rounded-full bg-[#7D5A50] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow">

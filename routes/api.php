@@ -11,7 +11,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::get('/listings', function () {
     return Listing::query()
         ->active()
-        ->with(['category:id,name,slug', 'user:id,name,phone,location,phone_verified_at'])
+        ->with(['category:id,name,slug', 'user:id,name,location'])
         ->latest()
         ->paginate(20);
 });

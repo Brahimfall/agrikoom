@@ -34,6 +34,14 @@
 
     <div class="py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <a href="{{ route('contact-requests.index') }}" class="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs hover:border-[#7D5A50]">
+                <span>
+                    <span class="block text-sm font-bold text-slate-950">Demandes reçues</span>
+                    <span class="block text-xs text-slate-600">{{ $newRequestsCount }} demande{{ $newRequestsCount > 1 ? 's' : '' }} d'acheteurs ces 30 derniers jours. Rappelez-les sur WhatsApp en un clic.</span>
+                </span>
+                <span class="text-sm font-bold text-[#7D5A50]">Voir &rarr;</span>
+            </a>
+
             @if (session('status'))
                 <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
                     ✓ {{ session('status') }}
@@ -113,7 +121,7 @@
                         <div class="flex flex-col gap-3 p-3.5 sm:p-5 lg:flex-row lg:items-center lg:justify-between hover:bg-slate-50/50 transition">
                             <div class="flex flex-row gap-3 min-w-0 flex-1">
                                 <a href="{{ route('listings.show', $listing) }}" class="relative block w-28 sm:w-32 aspect-[4/3] shrink-0 overflow-hidden rounded-xl bg-slate-100 border border-slate-200">
-                                    <img src="{{ $imgSrc }}" alt="{{ $listing->title }}"
+                                    <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $listing->title }}"
                                         onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
                                         class="h-full w-full object-cover">
                                     <span class="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white shadow-xs">
@@ -153,13 +161,21 @@
                                                 @endif
                                             </span>
                                             @if ($listing->user?->phone)
-                                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $listing->user->phone) }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline">
+                                                <a href="https://wa.me/{{ \App\Support\Phone::whatsapp($listing->user->phone) }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline">
                                                     📞 {{ $listing->user->phone }}
                                                 </a>
                                             @endif
                                         </div>
                                     @endif
 
+                                    <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600">
+                                        @if ($showViews)
+                                            <span class="rounded bg-slate-100 px-2 py-0.5">👁 {{ (int) ($listing->views_count ?? 0) }} vue{{ ($listing->views_count ?? 0) > 1 ? 's' : '' }}</span>
+                                        @endif
+                                        <span class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-800">WhatsApp : {{ $listing->whatsapp_clicks }}</span>
+                                        <span class="rounded bg-slate-100 px-2 py-0.5">Appels : {{ $listing->phone_clicks }}</span>
+                                        <span class="rounded bg-slate-100 px-2 py-0.5">Demandes : {{ $listing->requests_count }}</span>
+                                    </div>
                                     <p class="mt-1 text-[11px] text-slate-400">Expire {{ optional($listing->expires_at)->diffForHumans() ?? 'sans date' }}</p>
                                 </div>
                             </div>
