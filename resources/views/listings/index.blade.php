@@ -24,7 +24,7 @@
 
             <div class="pb-8">
                 <form method="GET" action="{{ route('listings.index') }}#categories"
-                      class="rounded-xl bg-white/97 shadow-2xl border border-white/30 p-4 sm:p-5"
+                      class="rounded-xl bg-white shadow-2xl border border-white/30 p-4 sm:p-5"
                       style="backdrop-filter: blur(8px);">
                     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1.1fr_1fr_auto]">
                         <div>
@@ -52,7 +52,7 @@
                             </select>
                         </div>
 
-                        <div>
+                        <div class="hidden sm:block">
                             <label for="search-location" class="block text-xs font-semibold text-slate-700 mb-1">Région / Ville</label>
                             <div class="relative">
                                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
@@ -64,7 +64,7 @@
                             </div>
                         </div>
 
-                        <div>
+                        <div class="hidden sm:block">
                             <label for="search-type" class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
                             <select id="search-type" name="type"
                                 class="w-full rounded-lg border border-slate-300 bg-white py-2.5 px-3 text-sm text-slate-900 shadow-xs focus:border-[#7D5A50] focus:ring-2 focus:ring-[#7D5A50]/20 focus:outline-none">
@@ -115,7 +115,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <svg class="h-4 w-4 text-[#7D5A50] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    <span>Numéros vérifiés par SMS</span>
+                    <span>Publication gratuite</span>
                 </div>
             </div>
         </div>
@@ -158,6 +158,44 @@
             </div>
         </div>
     </section>
+
+    {{-- Comment ça marche --}}
+    <section class="border-b border-slate-200 bg-white py-8">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 class="text-lg font-bold text-slate-950">Comment ça marche ?</h2>
+            <p class="mt-1 text-sm text-slate-600">Agrikoom met en relation directe acheteurs et vendeurs agricoles, sans intermédiaire ni commission.</p>
+            <div class="mt-5 grid gap-4 md:grid-cols-3">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#7D5A50] text-lg font-bold text-white">1</span>
+                    <h3 class="mt-3 text-sm font-bold text-slate-900">Cherchez un produit</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-slate-600">Par mot-clé, catégorie ou région : céréales, légumes, bétail, intrants, matériel.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#7D5A50] text-lg font-bold text-white">2</span>
+                    <h3 class="mt-3 text-sm font-bold text-slate-900">Contactez le vendeur</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-slate-600">Directement sur WhatsApp ou par téléphone, depuis la fiche de l'annonce.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#7D5A50] text-lg font-bold text-white">3</span>
+                    <h3 class="mt-3 text-sm font-bold text-slate-900">Concluez en direct</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-slate-600">Vérifiez la marchandise sur place avant de payer. Vous vendez ? <a href="{{ route('listings.create') }}" class="font-semibold text-[#7D5A50] underline">Publiez gratuitement</a>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Listing Search (Livewire) --}}
+    <div id="categories" class="bg-slate-50 py-8">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            @if (session('status'))
+                <div class="mb-5 rounded-md border border-[#7D5A50]/20 bg-[#7D5A50]/10 px-4 py-3 text-xs font-semibold text-[#5a3f38]">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <livewire:listing-search />
+        </div>
+    </div>
 
     {{-- Mercuriale & cours indicatifs des marchés locaux (Bourse Agricole Experte) --}}
     @php
@@ -586,19 +624,19 @@
                                         <svg class="w-full h-7 overflow-visible" viewBox="0 0 120 28" preserveAspectRatio="none">
                                             @if ($priceItem->is_cheaper)
                                                 <!-- Courbe baissière (prix en baisse = bon pour l'acheteur, tracé vert) -->
-                                                <path d="M0,8 Q30,4 60,14 T120,24" fill="none" stroke="{{ $priceItem->sparkline_color }}" stroke-width="2" stroke-linecap="round"/>
+                                                <path d="M0,8 Q30,4 60,14 T120,24" fill="none" stroke="{{ $priceItem->sparkline_color ?? '#64748b' }}" stroke-width="2" stroke-linecap="round"/>
                                                 <path d="M0,8 Q30,4 60,14 T120,24 L120,28 L0,28 Z" fill="url(#grad-spark-green)"/>
-                                                <circle cx="120" cy="24" r="2.5" fill="{{ $priceItem->sparkline_color }}"/>
+                                                <circle cx="120" cy="24" r="2.5" fill="{{ $priceItem->sparkline_color ?? '#64748b' }}"/>
                                             @elseif ($priceItem->is_more_expensive)
                                                 <!-- Courbe haussière (prix en hausse = tracé rouge) -->
-                                                <path d="M0,22 Q30,24 60,12 T120,4" fill="none" stroke="{{ $priceItem->sparkline_color }}" stroke-width="2" stroke-linecap="round"/>
+                                                <path d="M0,22 Q30,24 60,12 T120,4" fill="none" stroke="{{ $priceItem->sparkline_color ?? '#64748b' }}" stroke-width="2" stroke-linecap="round"/>
                                                 <path d="M0,22 Q30,24 60,12 T120,4 L120,28 L0,28 Z" fill="url(#grad-spark-red)"/>
-                                                <circle cx="120" cy="4" r="2.5" fill="{{ $priceItem->sparkline_color }}"/>
+                                                <circle cx="120" cy="4" r="2.5" fill="{{ $priceItem->sparkline_color ?? '#64748b' }}"/>
                                             @else
                                                 <!-- Courbe stable (tracé gris) -->
-                                                <path d="M0,14 Q30,12 60,16 T120,14" fill="none" stroke="{{ $priceItem->sparkline_color }}" stroke-width="1.8" stroke-dasharray="3,3" stroke-linecap="round"/>
+                                                <path d="M0,14 Q30,12 60,16 T120,14" fill="none" stroke="{{ $priceItem->sparkline_color ?? '#64748b' }}" stroke-width="1.8" stroke-dasharray="3,3" stroke-linecap="round"/>
                                                 <path d="M0,14 Q30,12 60,16 T120,14 L120,28 L0,28 Z" fill="url(#grad-spark-gray)"/>
-                                                <circle cx="120" cy="14" r="2" fill="{{ $priceItem->sparkline_color }}"/>
+                                                <circle cx="120" cy="14" r="2" fill="{{ $priceItem->sparkline_color ?? '#64748b' }}"/>
                                             @endif
                                         </svg>
                                     </div>
@@ -821,19 +859,6 @@
             </div>
         </div>
     </section>
-
-    {{-- Listing Search (Livewire) --}}
-    <div id="categories" class="bg-slate-50 py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div class="mb-5 rounded-md border border-[#7D5A50]/20 bg-[#7D5A50]/10 px-4 py-3 text-xs font-semibold text-[#5a3f38]">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            <livewire:listing-search />
-        </div>
-    </div>
 
     {{-- Section Blog & Conseils agricoles (Placée en bas de la page d'accueil) --}}
     @if (($latestArticles ?? collect())->isNotEmpty())
