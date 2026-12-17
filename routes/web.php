@@ -23,6 +23,7 @@ Route::get('/emplois', [JobOfferController::class, 'index'])->name('jobs.index')
 Route::get('/emplois/{jobOffer}', [JobOfferController::class, 'show'])->name('jobs.show');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::view('/credits-photos', 'credits')->name('credits');
 
 Route::get('/sitemap.xml', function () {
     $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.xml', 3600, function () {

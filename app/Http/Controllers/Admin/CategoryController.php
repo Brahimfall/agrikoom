@@ -75,6 +75,7 @@ class CategoryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAdmin($request);
+        $this->ensureImageColumn();
 
         $validated = $request->validate([
             'name'         => ['required', 'string', 'max:100', 'unique:categories,name'],
@@ -135,6 +136,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $this->authorizeAdmin($request);
+        $this->ensureImageColumn();
 
         $validated = $request->validate([
             'name'         => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($category->id)],
@@ -242,6 +244,20 @@ class CategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('status', "La catégorie '{$name}' a été supprimée avec succès.");
+    }
+
+    /**
+     * Le serveur en ligne n'a jamais execute la migration 2026_11_22 (colonne image) :
+     * sans elle, l'image choisie pour une categorie etait ignoree. On cree la colonne
+     * si elle manque (meme operation que la migration, qui reste compatible).
+     */
+    private function ensureImageColumn(): void
+    {
+        if (! Schema::hasColumn('categories', 'image')) {
+            Schema::table('categories', function ($table): void {
+                $table->string('image')->nullable()->after('description');
+            });
+        }
     }
 
     private function authorizeAdmin(Request $request): void

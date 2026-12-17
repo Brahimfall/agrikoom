@@ -185,6 +185,7 @@
                             <li><a href="{{ route('blog.index') }}" class="hover:text-white">Blog &amp; Conseils agricoles</a></li>
                             <li><a href="{{ route('jobs.index') }}" class="hover:text-white">Offres d'emploi agricole</a></li>
                             <li><a href="{{ route('listings.index') }}" class="hover:text-white">Consulter toutes les annonces</a></li>
+                            <li><a href="{{ route('credits') }}" class="hover:text-white">Crédits photos</a></li>
                             @auth
                                 <li><a href="{{ route('listings.mine') }}" class="hover:text-white">Gérer mes annonces</a></li>
                             @else
