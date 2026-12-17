@@ -90,7 +90,7 @@
             @if ($featuredArticle)
                 <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md lg:grid lg:grid-cols-[1.2fr_1fr]">
                     <div class="relative min-h-[260px] lg:min-h-[380px] overflow-hidden bg-slate-900">
-                        <img src="{{ $featuredArticle->image_url }}" alt="{{ $featuredArticle->title }}"
+                        <img loading="lazy" decoding="async" src="{{ $featuredArticle->image_url }}" alt="{{ $featuredArticle->title }}"
                              class="h-full w-full object-cover transition duration-500 hover:scale-105">
                         <span class="absolute top-4 left-4 rounded-full bg-[#7D5A50] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow">
                             À la une
@@ -152,7 +152,7 @@
                             <div>
                                 <!-- Image de couverture -->
                                 <a href="{{ route('blog.show', $article->slug) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
-                                    <img src="{{ $article->image_url }}" alt="{{ $article->title }}"
+                                    <img loading="lazy" decoding="async" src="{{ $article->image_url }}" alt="{{ $article->title }}"
                                          class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                                     <span class="absolute top-2.5 left-2.5 rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide border bg-white/95 shadow-xs {{ $article->category_badge_classes }}">
                                         {{ $article->category }}

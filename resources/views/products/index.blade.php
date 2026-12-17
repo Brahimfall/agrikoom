@@ -251,8 +251,8 @@
                         @forelse ($products as $product)
                             @php
                                 $sellerPhone = $product->user->phone ?? '';
-                                $phoneDigits = preg_replace('/\D+/', '', $sellerPhone);
-                                $telPhone = preg_replace('/\s+/', '', $sellerPhone);
+                                $phoneDigits = \App\Support\Phone::whatsapp($sellerPhone);
+                                $telPhone = \App\Support\Phone::tel($sellerPhone);
                                 $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis AgriKoom pour votre annonce : '.$product->title);
                                 $firstPhoto = $product->photos->first();
 
@@ -270,7 +270,7 @@
                                     {{-- Vignette photo gauche compacte (96px x 72px) --}}
                                     <div class="relative shrink-0" style="width: 96px; height: 72px;">
                                         <a href="{{ route('listings.show', $product) }}" class="relative block w-full h-full overflow-hidden rounded bg-slate-100 border border-slate-200">
-                                            <img src="{{ $imgSrc }}" alt="{{ $product->title }}"
+                                            <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $product->title }}"
                                                  onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
                                                  class="h-full w-full object-cover">
 
@@ -365,7 +365,7 @@
                                 {{-- DESKTOP : Colonne Photo compacte (88px x 112px, style Agriaffaires) --}}
                                 <div class="hidden lg:block">
                                     <a href="{{ route('listings.show', $product) }}" class="relative block h-22 w-28 overflow-hidden rounded bg-slate-100 border border-slate-200 shrink-0">
-                                        <img src="{{ $imgSrc }}" alt="{{ $product->title }}"
+                                        <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $product->title }}"
                                              onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
                                              class="h-full w-full object-cover transition duration-150 group-hover:scale-105">
 
@@ -473,7 +473,7 @@
                             <article x-show="viewMode === 'grid'" x-cloak style="display: none;"
                                      class="group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300">
                                 <div class="relative h-44 sm:h-48 w-full bg-slate-100 overflow-hidden">
-                                    <img src="{{ $imgSrc }}" alt="{{ $product->title }}"
+                                    <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $product->title }}"
                                          onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
                                          class="h-full w-full object-cover transition duration-150 group-hover:scale-102">
                                     <span class="absolute left-2.5 top-2.5 rounded px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white bg-[#7D5A50]">

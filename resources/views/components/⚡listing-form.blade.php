@@ -512,9 +512,13 @@ new class extends Component
             </div>
 
             <div>
-                <label for="unit" class="block text-sm font-medium text-slate-700">Unite</label>
-                <input id="unit" type="text" wire:model="unit" placeholder="kg, tonne, sac, caisse"
+                <label for="unit" class="block text-sm font-medium text-slate-700">Unité</label>
+                <input id="unit" type="text" wire:model="unit" list="unit-options" placeholder="kg, tonne, sac, caisse"
                        class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
+                <datalist id="unit-options">
+                    <option value="kg"></option><option value="tonne"></option><option value="sac de 50 kg"></option><option value="sac de 25 kg"></option>
+                    <option value="caisse"></option><option value="litre"></option><option value="tête"></option><option value="pièce"></option><option value="botte"></option><option value="hectare"></option>
+                </datalist>
                 @error('unit') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
