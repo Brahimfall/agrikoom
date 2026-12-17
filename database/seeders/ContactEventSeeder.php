@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Support\Str;
 use App\Models\ContactEvent;
 use App\Models\ContactRequest;
 use App\Models\Listing;
@@ -85,7 +86,7 @@ class ContactEventSeeder extends Seeder
                     'location' => $u[3],
                     'actor_type' => $u[4],
                     'phone_verified_at' => rand(0, 1) ? now()->subDays($days) : null,
-                    'password' => bcrypt('password'),
+                    'password' => bcrypt(app()->isProduction() ? Str::random(40) : 'password'),
                     'created_at' => now()->subDays($days)->setHour(rand(8, 18)),
                     'updated_at' => now()->subDays($days),
                 ]);

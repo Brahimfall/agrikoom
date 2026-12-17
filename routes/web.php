@@ -140,47 +140,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/annonces/{listing}', [ListingController::class, 'destroy'])->name('listings.destroy');
     Route::patch('/annonces/{listing}/vendue', [ListingController::class, 'markSold'])->name('listings.sold');
     Route::patch('/annonces/{listing}/renouveler', [ListingController::class, 'renew'])->name('listings.renew');
+    Route::delete('/annonces/{listing}/photos/{photo}', [ListingController::class, 'destroyPhoto'])->scopeBindings()->name('listings.photos.destroy');
+    Route::patch('/annonces/{listing}/photos/{photo}/principale', [ListingController::class, 'setMainPhoto'])->scopeBindings()->name('listings.photos.main');
     Route::post('/annonces/{listing}/contact', ContactSellerController::class)->name('listings.contact');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-Route::get('/deploy-now-agrikoom', function () {
-    if (request('key') !== 'agrikoom2026secret') {
-        abort(403);
-    }
-
-    $output = [];
-    $output[] = "=== GIT PULL ===";
-    $output[] = shell_exec('git pull origin main 2>&1');
-
-    $output[] = "=== VIEW CLEAR ===";
-    \Illuminate\Support\Facades\Artisan::call('view:clear');
-    $output[] = trim(\Illuminate\Support\Facades\Artisan::output());
-
-    $output[] = "=== ROUTE CLEAR ===";
-    \Illuminate\Support\Facades\Artisan::call('route:clear');
-    $output[] = trim(\Illuminate\Support\Facades\Artisan::output());
-
-    $output[] = "=== CACHE CLEAR ===";
-    \Illuminate\Support\Facades\Artisan::call('cache:clear');
-    $output[] = trim(\Illuminate\Support\Facades\Artisan::output());
-
-    $output[] = "=== CONFIG CLEAR ===";
-    \Illuminate\Support\Facades\Artisan::call('config:clear');
-    $output[] = trim(\Illuminate\Support\Facades\Artisan::output());
-
-    $output[] = "=== CURRENT COMMIT ===";
-    $output[] = shell_exec('git log -1 --oneline 2>&1');
-
-    $output[] = "=== RECENT LISTINGS IN DB ===";
-    foreach (\App\Models\Listing::latest()->take(5)->get() as $item) {
-        $output[] = "ID: {$item->id} | Title: {$item->title} | UserID: {$item->user_id} | Created: {$item->created_at}";
-    }
-
-    return response('<pre>' . htmlspecialchars(implode("\n", $output)) . '</pre>');
 });
 
 require __DIR__.'/auth.php';

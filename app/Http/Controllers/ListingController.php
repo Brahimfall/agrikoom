@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\JobOffer;
 use App\Models\Listing;
+use App\Models\ListingPhoto;
 use App\Models\MarketPrice;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -309,12 +309,36 @@ class ListingController extends Controller
         abort_unless(Auth::id() === $listing->user_id || Auth::user()?->is_admin, 403);
 
         foreach ($listing->photos as $photo) {
-            Storage::disk('public')->delete($photo->path);
+            $photo->deleteFileIfUnused();
         }
 
         $listing->delete();
 
         return redirect()->route('listings.mine')->with('status', 'Annonce supprimée avec succès.');
+    }
+
+    public function destroyPhoto(Listing $listing, ListingPhoto $photo): RedirectResponse
+    {
+        abort_unless(Auth::id() === $listing->user_id || Auth::user()?->is_admin, 403);
+
+        $photo->delete();
+        $photo->deleteFileIfUnused();
+
+        return redirect()->route('listings.edit', $listing)->with('status', 'Photo supprimée avec succès.');
+    }
+
+    public function setMainPhoto(Listing $listing, ListingPhoto $photo): RedirectResponse
+    {
+        abort_unless(Auth::id() === $listing->user_id || Auth::user()?->is_admin, 403);
+
+        $otherPhotos = $listing->photos()->whereKeyNot($photo->id)->orderBy('id')->get();
+
+        $photo->update(['sort_order' => 0]);
+        foreach ($otherPhotos as $index => $otherPhoto) {
+            $otherPhoto->update(['sort_order' => $index + 1]);
+        }
+
+        return redirect()->route('listings.edit', $listing)->with('status', 'Photo principale mise à jour.');
     }
 
     public function mine(): View

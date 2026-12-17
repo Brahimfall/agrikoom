@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class ListingPhoto extends Model
 {
@@ -19,5 +20,22 @@ class ListingPhoto extends Model
     public function listing()
     {
         return $this->belongsTo(Listing::class);
+    }
+
+    /**
+     * Efface le fichier image, sauf s'il est partagé : images de démonstration
+     * ou fichier encore utilisé par une autre photo.
+     */
+    public function deleteFileIfUnused(): void
+    {
+        if (str_starts_with($this->path, 'listings/demo/')) {
+            return;
+        }
+
+        if (static::query()->where('path', $this->path)->whereKeyNot($this->getKey())->exists()) {
+            return;
+        }
+
+        Storage::disk('public')->delete($this->path);
     }
 }

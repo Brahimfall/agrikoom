@@ -90,7 +90,7 @@ class AgriKoomWorkbookSeeder extends Seeder
                 'actor_type' => 'producer',
                 'description' => $description,
                 'phone_verified_at' => $isVerified ? now() : null,
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
     }
