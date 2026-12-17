@@ -30,7 +30,7 @@
                         <span class="rounded-md px-2.5 py-1 text-xs font-bold text-white {{ $listing->type === 'offer' ? 'bg-[#7D5A50]' : 'bg-[#5d463c]' }}">{{ $listing->type === 'offer' ? 'Offre' : 'Demande' }}</span>
                         <span class="rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-sm">{{ $listing->category->name }}</span>
                         @if ($listing->is_negotiable)
-                            <span class="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Prix negociable</span>
+                            <span class="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Prix négociable</span>
                         @endif
                     </div>
                     <h1 class="mt-3 max-w-3xl text-3xl font-bold leading-tight text-slate-950">{{ $listing->title }}</h1>
@@ -85,22 +85,22 @@
 
                     <div class="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
                         <h2 class="text-lg font-bold text-slate-950">Description du produit</h2>
-                        <p class="mt-3 whitespace-pre-line leading-7 text-slate-700">{{ $listing->description ?: 'Aucune description ajoutee pour cette annonce.' }}</p>
+                        <p class="mt-3 whitespace-pre-line leading-7 text-slate-700">{{ $listing->description ?: 'Aucune description ajoutée pour cette annonce.' }}</p>
                     </div>
                 </section>
 
                 <aside class="space-y-5 lg:sticky lg:top-28 lg:self-start">
                     <section class="rounded-md border border-slate-200 bg-white p-5 shadow-sm">
                         <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Prix</p>
-                        <p class="mt-1 text-3xl font-extrabold text-slate-950">{{ $listing->price ? number_format((float) $listing->price, 0, ',', ' ').' FCFA' : 'A negocier' }}</p>
+                        <p class="mt-1 text-3xl font-extrabold text-slate-950">{{ $listing->price ? number_format((float) $listing->price, 0, ',', ' ').' FCFA' : 'À négocier' }}</p>
 
                         <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
                             <div class="rounded-md bg-slate-50 p-3">
-                                <dt class="text-slate-500">Quantite</dt>
-                                <dd class="mt-1 font-bold text-slate-900">{{ $listing->quantity ? rtrim(rtrim($listing->quantity, '0'), '.').' '.$listing->unit : 'A preciser' }}</dd>
+                                <dt class="text-slate-500">Quantité</dt>
+                                <dd class="mt-1 font-bold text-slate-900">{{ $listing->quantity ? rtrim(rtrim($listing->quantity, '0'), '.').' '.$listing->unit : 'À préciser' }}</dd>
                             </div>
                             <div class="rounded-md bg-slate-50 p-3">
-                                <dt class="text-slate-500">Localite</dt>
+                                <dt class="text-slate-500">Localité</dt>
                                 <dd class="mt-1 font-bold text-slate-900">{{ $listing->location }}</dd>
                             </div>
                             <div class="rounded-md bg-slate-50 p-3">
@@ -130,9 +130,9 @@
                         <h2 class="text-lg font-bold text-slate-950">Vendeur</h2>
                         <div class="mt-4 rounded-md bg-slate-50 p-4">
                             <p class="font-bold text-slate-950">{{ $listing->user->name }}</p>
-                            <p class="mt-1 text-sm text-slate-600">{{ $listing->user->location ?? 'Localisation non renseignee' }}</p>
-                            <p class="mt-1 text-sm font-semibold {{ $listing->user->phone_verified_at ? 'text-[#7D5A50]' : 'text-amber-700' }}">
-                                {{ $listing->user->phone_verified_at ? 'Telephone verifie' : 'Telephone non verifie' }}
+                            <p class="mt-1 text-sm text-slate-600">{{ $listing->user->location ?? 'Localisation non renseignée' }}</p>
+                            <p class="mt-1 text-sm text-slate-500">
+                                Membre depuis {{ $listing->user->created_at?->translatedFormat('F Y') }}
                             </p>
                         </div>
 
@@ -162,7 +162,7 @@
                                 <form method="POST" action="{{ route('listings.contact', $listing) }}" class="mt-4 space-y-4">
                                     @csrf
                                     <div>
-                                        <label for="buyer_phone" class="block text-sm font-semibold text-slate-700">Votre telephone</label>
+                                        <label for="buyer_phone" class="block text-sm font-semibold text-slate-700">Votre téléphone</label>
                                         <input id="buyer_phone" name="buyer_phone" value="{{ old('buyer_phone', auth()->user()->phone) }}" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
                                         <x-input-error :messages="$errors->get('buyer_phone')" class="mt-2" />
                                     </div>

@@ -479,10 +479,10 @@ new class extends Component
             </div>
 
             <div>
-                <label for="category_id" class="block text-sm font-medium text-slate-700">Categorie</label>
+                <label for="category_id" class="block text-sm font-medium text-slate-700">Catégorie</label>
                 <select id="category_id" wire:model="category_id"
                         class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
-                    <option value="">Choisir une categorie</option>
+                    <option value="">Choisir une catégorie</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}">{{ $category->name }}</option>
                     @endforeach
@@ -505,7 +505,7 @@ new class extends Component
             </div>
 
             <div>
-                <label for="quantity" class="block text-sm font-medium text-slate-700">Quantite</label>
+                <label for="quantity" class="block text-sm font-medium text-slate-700">Quantité</label>
                 <input id="quantity" type="number" min="0" step="0.01" wire:model="quantity"
                        class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
                 @error('quantity') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -573,7 +573,7 @@ new class extends Component
             <div class="flex items-center gap-3 pt-6">
                 <input id="is_negotiable" type="checkbox" wire:model="is_negotiable"
                        class="rounded border-slate-300 text-[#7D5A50] focus:ring-[#7D5A50]">
-                <label for="is_negotiable" class="text-sm font-medium text-slate-700">Prix negociable</label>
+                <label for="is_negotiable" class="text-sm font-medium text-slate-700">Prix négociable</label>
             </div>
         </div>
 

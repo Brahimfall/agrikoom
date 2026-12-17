@@ -124,7 +124,7 @@
     </div>
 
     <!-- Category Nav Strip (Horizontally Scrollable without breaking page width) -->
-    <div class="w-full border-t border-slate-200 bg-slate-50 overflow-x-auto scrollbar-none">
+    <div class="w-full border-t border-slate-200 bg-slate-50 overflow-x-auto scrollbar-none" style="scrollbar-width: none;">
         <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-1.5 text-xs font-semibold text-slate-700 sm:px-6 lg:px-8 whitespace-nowrap min-w-max">
             @php
                 $currentCat = (string) request('category', '');
