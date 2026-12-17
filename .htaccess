@@ -17,6 +17,12 @@
     RewriteCond %{HTTPS} off
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+    # Bloque l'acces direct au code et aux fichiers internes (le projet est a la racine web)
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor|node_modules)(/|$) - [F,L]
+    RewriteRule ^storage/(framework|logs|app/private)(/|$) - [F,L]
+    RewriteRule (^|/)\.(env|git|editorconfig) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|README\.md|[a-z]+\.config\.js|vendor\.zip)$ - [F,L]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$

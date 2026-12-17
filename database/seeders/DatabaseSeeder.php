@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
                 'phone_verified_at' => now(),
                 'email_verified_at' => now(),
                 'is_admin' => true,
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 
@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
                 'actor_type' => 'producer',
                 'description' => 'Producteurs locaux de legumes frais, riz et vivriers de saison.',
                 'phone_verified_at' => now(),
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 
@@ -55,7 +55,7 @@ class DatabaseSeeder extends Seeder
                 'location' => 'Dakar',
                 'actor_type' => 'buyer',
                 'phone_verified_at' => now(),
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 
@@ -68,7 +68,7 @@ class DatabaseSeeder extends Seeder
                 'actor_type' => 'producer',
                 'description' => 'Collecte et vente de fruits de saison en gros et demi-gros.',
                 'phone_verified_at' => now(),
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 
@@ -81,7 +81,7 @@ class DatabaseSeeder extends Seeder
                 'actor_type' => 'producer',
                 'description' => 'Cooperative agricole specialisee en vivriers et legumes.',
                 'phone_verified_at' => now(),
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 
@@ -94,7 +94,7 @@ class DatabaseSeeder extends Seeder
                 'actor_type' => 'producer',
                 'description' => 'Eleveur specialise en ovins, volailles et alimentation betail.',
                 'phone_verified_at' => now(),
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 
@@ -107,7 +107,7 @@ class DatabaseSeeder extends Seeder
                 'actor_type' => 'producer',
                 'description' => 'Vente de petits materiels agricoles, pieces et accessoires.',
                 'phone_verified_at' => now(),
-                'password' => Hash::make('password'),
+                'password' => Hash::make(app()->isProduction() ? Str::random(40) : 'password'),
             ],
         );
 

@@ -28,6 +28,44 @@
 
     <div class="py-8">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            @if (session('status'))
+                <div class="mb-6 rounded-md border border-[#7D5A50]/20 bg-[#7D5A50]/10 px-4 py-3 text-sm text-[#5a3f38]">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            {{-- ===== PHOTOS ACTUELLES (hors du formulaire principal : chaque bouton a son propre formulaire) ===== --}}
+            @if ($isEdit && $listing->photos->isNotEmpty())
+                <div class="mb-6 bg-white border border-slate-200 shadow-sm sm:rounded-lg p-6">
+                    <h2 class="text-sm font-bold text-slate-950">Photos actuelles ({{ $listing->photos->count() }}/5)</h2>
+                    <p class="mt-1 text-xs text-slate-500">La photo principale s'affiche dans la liste des annonces. Enregistrez vos autres modifications avant d'utiliser ces boutons.</p>
+                    <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-3">
+                        @foreach ($listing->photos as $photo)
+                            <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                <img src="{{ Storage::url($photo->path) }}" alt="Photo {{ $loop->iteration }}" class="h-44 w-full object-cover">
+                                <div class="space-y-2 p-3">
+                                    @if ($loop->first)
+                                        <p class="py-2 text-center text-xs font-bold text-emerald-700">✓ Photo principale</p>
+                                    @else
+                                        <form method="POST" action="{{ route('listings.photos.main', [$listing, $photo]) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Définir comme principale</button>
+                                        </form>
+                                    @endif
+                                    <form method="POST" action="{{ route('listings.photos.destroy', [$listing, $photo]) }}"
+                                          onsubmit="return confirm('Supprimer définitivement cette photo ?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="w-full rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">Supprimer</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <div class="bg-white border border-slate-200 shadow-sm sm:rounded-lg">
                 <form id="listing-publish-form"
                       method="POST"
