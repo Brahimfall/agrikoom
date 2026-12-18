@@ -2,8 +2,8 @@
     $sellerWa = \App\Support\Phone::whatsapp($seller->phone);
 @endphp
 <x-app-layout
-    :title="$seller->name.' — Vendeur sur AgriKoom'"
-    :description="'Toutes les annonces agricoles de '.$seller->name.($seller->location ? ' ('.$seller->location.')' : '').' sur AgriKoom, la marketplace agricole du Sénégal.'"
+    :title="$seller->name.' — Vendeur sur Agrikoom'"
+    :description="'Toutes les annonces agricoles de '.$seller->name.($seller->location ? ' ('.$seller->location.')' : '').' sur Agrikoom, la marketplace agricole du Sénégal.'"
 >
     <div class="bg-slate-50 py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -24,7 +24,7 @@
                 </div>
                 @if ($sellerWa !== '' && $listings->total() > 0)
                     <div class="mt-4 flex gap-2 sm:mt-0">
-                        <a href="https://wa.me/{{ $sellerWa }}?text={{ urlencode('Bonjour, je vous contacte depuis AgriKoom à propos de vos annonces.') }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">WhatsApp</a>
+                        <a href="https://wa.me/{{ $sellerWa }}?text={{ urlencode('Bonjour, je vous contacte depuis Agrikoom à propos de vos annonces.') }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">WhatsApp</a>
                         <a href="tel:{{ \App\Support\Phone::tel($seller->phone) }}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Appeler</a>
                     </div>
                 @endif

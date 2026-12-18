@@ -24,7 +24,7 @@ class JobOfferTest extends TestCase
         $response = $this->get(route('jobs.index'));
 
         $response->assertOk();
-        $response->assertSee("Offres d'emploi AgriKoom", false);
+        $response->assertSee("Offres d'emploi Agrikoom", false);
         $response->assertSee('Technicien agricole');
     }
 

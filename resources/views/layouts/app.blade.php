@@ -6,8 +6,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         @php
-            $seoTitle = $title ?? (config('app.name', 'AgriKoom') . ' — Marketplace agricole au Sénégal : produits agricoles, matériel et élevage');
-            $seoDescription = $description ?? 'AgriKoom (agrikoom.sn) est la marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel agricole, tracteurs, élevage, bétail, intrants et récoltes en ligne. Contact direct entre producteurs, éleveurs et acheteurs au Sénégal.';
+            $seoTitle = $title ?? (config('app.name', 'Agrikoom') . ' — Marketplace agricole au Sénégal : produits agricoles, matériel et élevage');
+            $seoDescription = $description ?? 'Agrikoom (agrikoom.sn) est la marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel agricole, tracteurs, élevage, bétail, intrants et récoltes en ligne. Contact direct entre producteurs, éleveurs et acheteurs au Sénégal.';
             $seoImage = $ogImage ?? asset('assets/brand/agrikoom-logo-cropped.png');
             $seoCanonical = $canonical ?? url()->current();
             $seoType = $ogType ?? 'website';
@@ -16,10 +16,10 @@
         <title>{{ $seoTitle }}</title>
         <meta name="description" content="{{ $seoDescription }}">
         <meta name="robots" content="index, follow, max-image-preview:large">
-        <meta name="application-name" content="AgriKoom">
+        <meta name="application-name" content="Agrikoom">
         <link rel="canonical" href="{{ $seoCanonical }}">
 
-        <!-- Favicons (Logo AgriKoom) -->
+        <!-- Favicons (Logo Agrikoom) -->
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
         <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
         <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
@@ -27,7 +27,7 @@
 
         <!-- Open Graph / Réseaux sociaux -->
         <meta property="og:locale" content="fr_SN">
-        <meta property="og:site_name" content="AgriKoom">
+        <meta property="og:site_name" content="Agrikoom">
         <meta property="og:type" content="{{ $seoType }}">
         <meta property="og:title" content="{{ $seoTitle }}">
         <meta property="og:description" content="{{ $seoDescription }}">
@@ -47,8 +47,8 @@
             '@graph' => [
                 [
                     '@type' => 'Organization',
-                    'name' => 'AgriKoom',
-                    'alternateName' => ['AgriKoom Sénégal', 'agrikoom.sn'],
+                    'name' => 'Agrikoom',
+                    'alternateName' => ['Agrikoom Sénégal', 'agrikoom.sn'],
                     'url' => url('/'),
                     'logo' => asset('assets/brand/agrikoom-logo-cropped.png'),
                     'description' => 'Marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel et élevage en ligne.',
@@ -59,7 +59,7 @@
                 ],
                 [
                     '@type' => 'WebSite',
-                    'name' => 'AgriKoom',
+                    'name' => 'Agrikoom',
                     'alternateName' => 'agrikoom.sn',
                     'url' => url('/'),
                     'inLanguage' => 'fr-SN',
@@ -122,9 +122,9 @@
                 <div class="border-b border-white/10 bg-[#3d2b26] py-4">
                     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
-                            <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="AgriKoom" class="h-7 w-auto rounded bg-white p-0.5">
+                            <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="Agrikoom" class="h-7 w-auto rounded bg-white p-0.5">
                             <div>
-                                <p class="text-xs font-bold text-white tracking-wide">AgriKoom Sénégal</p>
+                                <p class="text-xs font-bold text-white tracking-wide">Agrikoom Sénégal</p>
                                 <p class="text-[11px] text-slate-400">Portail de petites annonces de matériel et productions agricoles</p>
                             </div>
                         </div>
@@ -201,7 +201,7 @@
 
                 <!-- Copyright -->
                 <div class="border-t border-white/10 py-3.5 text-center text-xs text-slate-400">
-                    <p>&copy; {{ date('Y') }} AgriKoom Sénégal — Portail d'annonces de matériel agricole, bétail et productions locales.</p>
+                    <p>&copy; {{ date('Y') }} Agrikoom Sénégal — Portail d'annonces de matériel agricole, bétail et productions locales.</p>
                 </div>
             </footer>
         </div>

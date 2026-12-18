@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
         <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Espace Vendeurs &amp; Producteurs</p>
-        <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold leading-tight text-slate-950">Inscription rapide sur AgriKoom</h1>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold leading-tight text-slate-950">Inscription rapide sur Agrikoom</h1>
         <p class="mt-2 text-sm leading-6 text-slate-600">Rejoignez le 1<sup>er</sup> réseau agricole du Sénégal en moins d'une minute.</p>
     </div>
 

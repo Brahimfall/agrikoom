@@ -32,7 +32,7 @@ class ListingContacted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Nouveau contact pour votre annonce AgriKoom')
+            ->subject('Nouveau contact pour votre annonce Agrikoom')
             ->line($this->contact->buyer_name.' veut vous contacter pour : '.$this->contact->listing->title)
             ->line($this->contact->message ?: 'Aucun message ajoute.')
             ->action('Voir l annonce', route('listings.show', $this->contact->listing))

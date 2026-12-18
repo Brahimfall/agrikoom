@@ -40,8 +40,8 @@
             <!-- Brand Logo (Discreet & Compact) -->
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="AgriKoom" class="h-8 w-auto sm:h-8 object-contain">
-                    <span class="text-sm sm:text-base font-black tracking-tight text-[#7D5A50]">AGRIKOOM</span>
+                    <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="Agrikoom" class="h-8 w-auto sm:h-8 object-contain">
+                    <span class="text-sm sm:text-base font-black tracking-tight text-[#7D5A50]">Agrikoom</span>
                 </a>
             </div>
 

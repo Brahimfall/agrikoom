@@ -61,7 +61,7 @@ class ArticleController extends Controller
             'article' => new Article([
                 'status'       => 'published',
                 'category'     => 'Conseils & Pratiques',
-                'author_name'  => $request->user()?->name ?? 'Rédaction AgriKoom',
+                'author_name'  => $request->user()?->name ?? 'Rédaction Agrikoom',
                 'reading_time' => 5,
                 'published_at' => now(),
             ]),

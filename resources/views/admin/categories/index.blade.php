@@ -8,7 +8,7 @@
                     <span class="text-xs font-semibold text-slate-500">Catalogue &amp; Filières</span>
                 </div>
                 <h1 class="mt-1 text-2xl font-black text-slate-950">Gestion des Catégories</h1>
-                <p class="mt-1 text-sm text-slate-500">Modifiez, organisez, supprimez ou ajoutez les catégories de produits affichées sur AgriKoom.</p>
+                <p class="mt-1 text-sm text-slate-500">Modifiez, organisez, supprimez ou ajoutez les catégories de produits affichées sur Agrikoom.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('admin.dashboard') }}" class="inline-flex min-h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">

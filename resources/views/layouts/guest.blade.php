@@ -5,11 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'AgriKoom') }} — Connexion &amp; Espace vendeur</title>
+        <title>{{ config('app.name', 'Agrikoom') }} — Connexion &amp; Espace vendeur</title>
 
-        <meta name="description" content="Connectez-vous ou créez votre compte AgriKoom pour publier gratuitement vos annonces agricoles et suivre les demandes de vos acheteurs au Sénégal.">
+        <meta name="description" content="Connectez-vous ou créez votre compte Agrikoom pour publier gratuitement vos annonces agricoles et suivre les demandes de vos acheteurs au Sénégal.">
 
-        <!-- Favicons (Logo AgriKoom) -->
+        <!-- Favicons (Logo Agrikoom) -->
         <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
         <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
         <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
@@ -28,14 +28,14 @@
                 <section class="relative hidden overflow-hidden bg-[#7D5A50] lg:block">
                     <img
                         src="{{ asset('assets/home/market-hero.png') }}"
-                        alt="Marche agricole AgriKoom"
+                        alt="Marche agricole Agrikoom"
                         class="absolute inset-0 h-full w-full object-cover"
                     >
                     <div class="absolute inset-0 bg-gradient-to-br from-[#4a342e]/95 via-[#5a3f38]/82 to-[#7D5A50]/55"></div>
 
                     <div class="relative flex min-h-screen flex-col justify-between p-10 text-white">
                         <a href="{{ route('home') }}" class="inline-flex w-fit rounded-md bg-white p-2 shadow-xl">
-                            <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="AgriKoom" class="h-16 w-auto">
+                            <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="Agrikoom" class="h-16 w-auto">
                         </a>
 
                         <div class="max-w-xl pb-8">
@@ -65,14 +65,14 @@
                     <div class="w-full max-w-md">
                         <div class="mb-7 flex items-center justify-between">
                             <a href="{{ route('home') }}" class="inline-flex items-center rounded-md bg-white p-2 shadow-sm ring-1 ring-slate-200 lg:hidden">
-                                <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="AgriKoom" class="h-14 w-auto">
+                                <img src="{{ asset('assets/brand/agrikoom-logo-cropped.png') }}" alt="Agrikoom" class="h-14 w-auto">
                             </a>
                             <a href="{{ route('home') }}" class="text-sm font-bold text-[#7D5A50] hover:text-[#4a342e]">Retour au marketplace</a>
                         </div>
 
                         <div class="overflow-hidden rounded-md border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
                             <div class="border-b border-slate-100 bg-white px-6 py-5">
-                                <p class="text-xs font-bold uppercase tracking-wide text-[#7D5A50]">AgriKoom vendeur</p>
+                                <p class="text-xs font-bold uppercase tracking-wide text-[#7D5A50]">Agrikoom vendeur</p>
                                 <p class="mt-1 text-sm text-slate-500">Compte rapide, contact direct, publication simple.</p>
                             </div>
 

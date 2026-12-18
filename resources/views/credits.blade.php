@@ -9,7 +9,7 @@
         ['Pépinières', 'Jeunes plants en pépinière (Sénégal)', 'AmadouSall10', 'CC0', 'https://commons.wikimedia.org/wiki/File:P%C3%A9pini%C3%A8re.jpg', 'https://creativecommons.org/publicdomain/zero/1.0/deed.fr'],
     ];
 @endphp
-<x-app-layout title="Crédits photos — AgriKoom Sénégal" description="Auteurs et licences des photographies utilisées sur AgriKoom.">
+<x-app-layout title="Crédits photos — Agrikoom Sénégal" description="Auteurs et licences des photographies utilisées sur Agrikoom.">
     <div class="bg-slate-50 py-8">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-md border border-slate-200 bg-white p-6 shadow-sm">

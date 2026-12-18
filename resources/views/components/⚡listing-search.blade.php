@@ -258,7 +258,7 @@ new class extends Component
                         $sellerPhone = $listing->user->phone ?? '';
                         $phoneDigits = \App\Support\Phone::whatsapp($sellerPhone);
                         $telPhone = \App\Support\Phone::tel($sellerPhone);
-                        $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis AgriKoom pour votre annonce : '.$listing->title);
+                        $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis Agrikoom pour votre annonce : '.$listing->title);
                         $firstPhoto = $listing->photos->first();
 
                         $fallbackFile = $categoryFallbacks[$listing->category->name ?? ''] ?? 'agri-products.png';
@@ -333,6 +333,8 @@ new class extends Component
                                         <span class="font-semibold text-slate-700 truncate">{{ $listing->user->name }}</span>
                                         <span>•</span>
                                         <span class="truncate">{{ $listing->location }}</span>
+                                        <span>•</span>
+                                        <span class="shrink-0" title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">{{ $listing->created_at?->diffForHumans() }}</span>
                                     </div>
                                 </div>
 
@@ -435,6 +437,7 @@ new class extends Component
                             <p class="truncate text-[11px] text-slate-500 mt-0.5">
                                 {{ $listing->user->name }}
                             </p>
+                            <p class="text-[11px] text-slate-400 mt-0.5" title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">Publiée {{ $listing->created_at?->diffForHumans() }}</p>
                         </div>
 
                         <!-- DESKTOP : Colonne Actions -->
@@ -493,6 +496,7 @@ new class extends Component
                                     {{ $listing->title }}
                                 </a>
                             </h3>
+                            <p class="mt-0.5 text-[11px] text-slate-400" title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">Publiée {{ $listing->created_at?->diffForHumans() }}</p>
                             <p class="mt-2 text-base font-bold text-slate-900">
                                 @if ($listing->price)
                                     {{ number_format((float) $listing->price, 0, ',', ' ') }} <span class="text-xs text-[#7D5A50]">FCFA</span>

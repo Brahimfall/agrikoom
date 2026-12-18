@@ -1,9 +1,9 @@
 <x-app-layout
-    title="Tous les produits agricoles, matériel et élevage — AgriKoom Sénégal"
-    description="Parcourez les annonces de produits agricoles, tracteurs, matériel, élevage, céréales, légumes, fruits et intrants sur la marketplace AgriKoom Sénégal."
+    title="Tous les produits agricoles, matériel et élevage — Agrikoom Sénégal"
+    description="Parcourez les annonces de produits agricoles, tracteurs, matériel, élevage, céréales, légumes, fruits et intrants sur la marketplace Agrikoom Sénégal."
 >
     {{-- ══════════════════════════════════════════════════════════════
-         PAGE PRODUITS — AgriKoom
+         PAGE PRODUITS — Agrikoom
          Même disposition, même rendu et même taille que la page d'accueil
     ══════════════════════════════════════════════════════════════ --}}
 
@@ -253,7 +253,7 @@
                                 $sellerPhone = $product->user->phone ?? '';
                                 $phoneDigits = \App\Support\Phone::whatsapp($sellerPhone);
                                 $telPhone = \App\Support\Phone::tel($sellerPhone);
-                                $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis AgriKoom pour votre annonce : '.$product->title);
+                                $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis Agrikoom pour votre annonce : '.$product->title);
                                 $firstPhoto = $product->photos->first();
 
                                 $fallbackFile = $categoryFallbacks[$product->category->name ?? ''] ?? 'agri-products.png';
@@ -327,6 +327,8 @@
                                                 <span class="font-semibold text-slate-700 truncate">{{ $product->user->name }}</span>
                                                 <span>&bull;</span>
                                                 <span class="truncate">{{ $product->location }}</span>
+                                        <span>•</span>
+                                        <span class="shrink-0" title="Publiée le {{ $product->created_at?->translatedFormat('j F Y') }}">{{ $product->created_at?->diffForHumans() }}</span>
                                             </div>
                                         </div>
 
@@ -434,6 +436,7 @@
                                     <p class="truncate text-[11px] text-slate-500 mt-0.5">
                                         {{ $product->user->name }}
                                     </p>
+                            <p class="text-[11px] text-slate-400 mt-0.5" title="Publiée le {{ $product->created_at?->translatedFormat('j F Y') }}">Publiée {{ $product->created_at?->diffForHumans() }}</p>
                                 </div>
 
                                 {{-- DESKTOP : Colonne Actions (WhatsApp, Appel, Détails) --}}
@@ -498,6 +501,7 @@
                                             {{ $product->title }}
                                         </a>
                                     </h3>
+                            <p class="mt-0.5 text-[11px] text-slate-400" title="Publiée le {{ $product->created_at?->translatedFormat('j F Y') }}">Publiée {{ $product->created_at?->diffForHumans() }}</p>
                                     <p class="mt-2 text-base font-bold text-slate-900">
                                         @if ($product->price)
                                             {{ number_format((float) $product->price, 0, ',', ' ') }} <span class="text-xs text-[#7D5A50]">FCFA</span>
@@ -549,7 +553,7 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
             <div>
                 <h2 class="text-lg font-bold text-white sm:text-xl">Vous souhaitez vendre du matériel, du bétail ou une récolte ?</h2>
-                <p class="mt-1 text-xs sm:text-sm text-white/80 max-w-2xl">Publiez gratuitement votre annonce sur AgriKoom et entrez en relation directe avec les acheteurs et professionnels du Sénégal.</p>
+                <p class="mt-1 text-xs sm:text-sm text-white/80 max-w-2xl">Publiez gratuitement votre annonce sur Agrikoom et entrez en relation directe avec les acheteurs et professionnels du Sénégal.</p>
             </div>
             <div class="shrink-0">
                 <a href="{{ route('listings.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#7D5A50] shadow hover:bg-slate-50 transition">

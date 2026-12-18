@@ -4,7 +4,7 @@
             <div>
                 <p class="text-sm font-semibold uppercase tracking-wide text-[#7D5A50]">Super admin</p>
                 <h1 class="mt-1 text-2xl font-bold text-slate-950">Offres d'emploi</h1>
-                <p class="mt-1 text-sm text-slate-500">Ajoutez et pilotez les opportunites visibles sur AgriKoom.</p>
+                <p class="mt-1 text-sm text-slate-500">Ajoutez et pilotez les opportunites visibles sur Agrikoom.</p>
             </div>
             <a href="{{ route('admin.jobs.create') }}" class="inline-flex min-h-10 items-center justify-center rounded-md bg-[#7D5A50] px-4 text-sm font-bold text-white hover:bg-[#6b4d44]">
                 Ajouter une offre

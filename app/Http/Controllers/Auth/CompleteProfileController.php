@@ -88,7 +88,7 @@ class CompleteProfileController extends Controller
             'phone_verified_at' => $user->phone_verified_at ?: now(),
         ]);
 
-        return redirect()->route('listings.create')->with('status', 'Votre profil est validé ! Vous pouvez maintenant publier votre première annonce ou produit sur AgriKoom.');
+        return redirect()->route('listings.create')->with('status', 'Votre profil est validé ! Vous pouvez maintenant publier votre première annonce ou produit sur Agrikoom.');
     }
 }
 

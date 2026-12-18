@@ -4,7 +4,7 @@
     $seoDesc = \Illuminate\Support\Str::limit(strip_tags((string) ($listing->description ?: $listing->title)), 155);
 @endphp
 <x-app-layout
-    :title="$listing->title . ' — AgriKoom Sénégal'"
+    :title="$listing->title . ' — Agrikoom Sénégal'"
     :description="$seoDesc"
     :og-image="$seoImage"
     og-type="product"
@@ -13,7 +13,7 @@
         $phone = \App\Support\Phone::whatsapp($listing->user->phone ?? '');
         $telPhone = \App\Support\Phone::tel($listing->user->phone ?? '');
         $reportText = urlencode('Bonjour Agrikoom, je souhaite signaler l\'annonce n° '.$listing->id.' : '.route('listings.show', $listing).' — Motif : ');
-        $whatsAppText = urlencode('Bonjour, je vous contacte depuis AgriKoom pour votre annonce: '.$listing->title);
+        $whatsAppText = urlencode('Bonjour, je vous contacte depuis Agrikoom pour votre annonce: '.$listing->title);
     @endphp
 
     <div class="bg-slate-50 py-8">

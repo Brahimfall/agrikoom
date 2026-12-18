@@ -22,13 +22,13 @@ class SendLoginOtpNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Votre code de vérification AgriKoom : ' . $this->code)
+            ->subject('Votre code de vérification Agrikoom : ' . $this->code)
             ->greeting('Bonjour,')
-            ->line('Voici votre code de vérification pour vous inscrire ou vous connecter sur la plateforme AgriKoom Sénégal :')
+            ->line('Voici votre code de vérification pour vous inscrire ou vous connecter sur la plateforme Agrikoom Sénégal :')
             ->line('**' . $this->code . '**')
             ->line('Ce code est valable pendant 15 minutes. Ne le partagez avec personne.')
             ->line('Si vous n\'êtes pas à l\'origine de cette demande, vous pouvez ignorer cet e-mail.')
-            ->salutation('L\'équipe AgriKoom Sénégal');
+            ->salutation('L\'équipe Agrikoom Sénégal');
     }
 }
 

@@ -1,4 +1,4 @@
-<x-app-layout title="Demandes reçues — AgriKoom">
+<x-app-layout title="Demandes reçues — Agrikoom">
     <x-slot name="header">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -22,7 +22,7 @@
                 @forelse ($requests as $req)
                     @php
                         $buyerWa = \App\Support\Phone::whatsapp($req->buyer_phone);
-                        $replyText = urlencode('Bonjour '.$req->buyer_name.', je vous réponds suite à votre demande sur AgriKoom pour : '.($req->listing->title ?? 'mon annonce'));
+                        $replyText = urlencode('Bonjour '.$req->buyer_name.', je vous réponds suite à votre demande sur Agrikoom pour : '.($req->listing->title ?? 'mon annonce'));
                     @endphp
                     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
