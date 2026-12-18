@@ -9,7 +9,7 @@
                 <h1 class="text-2xl font-black text-slate-950">
                     {{ $marketPrice->exists ? 'Modifier le prix : '.$marketPrice->product_name : 'Ajouter un nouveau prix du marché' }}
                 </h1>
-                <p class="mt-1 text-xs text-slate-500">Ces informations sont directement diffusées sur la page d'accueil d'AgriKoom.</p>
+                <p class="mt-1 text-xs text-slate-500">Ces informations sont directement diffusées sur la page d'accueil d'Agrikoom.</p>
             </div>
             @if ($marketPrice->exists)
                 <form method="POST" action="{{ route('admin.mercuriale.destroy', $marketPrice) }}" onsubmit="return confirm('Supprimer ce cours ?');">
@@ -98,7 +98,7 @@
                                 <svg class="h-4 w-4 text-[#7D5A50]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                                 Cotations Bourse &amp; Variations des prix
                             </span>
-                            <span class="text-[11px] font-semibold text-slate-500">Bourse Agricole AgriKoom</span>
+                            <span class="text-[11px] font-semibold text-slate-500">Bourse Agricole Agrikoom</span>
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-3">

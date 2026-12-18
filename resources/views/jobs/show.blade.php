@@ -1,16 +1,17 @@
 <x-app-layout
-    :title="$job->title . ($job->company ? ' — ' . $job->company : '') . ' | Emploi AgriKoom'"
+    :title="$job->title . ($job->company ? ' — ' . $job->company : '') . ' | Emploi Agrikoom'"
     :description="\Illuminate\Support\Str::limit(strip_tags((string) $job->summary), 155)"
 >
     <section class="border-b border-slate-200 bg-white">
         <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-            <a href="{{ route('jobs.index') }}" class="text-sm font-bold text-[#7D5A50] hover:text-[#5a3f38]">Retour aux offres d'emploi</a>
+            @include('jobs._tabs')
+            <a href="{{ route('jobs.index') }}" class="mt-4 inline-block text-sm font-bold text-[#7D5A50] hover:text-[#5a3f38]">&larr; Retour aux offres d'emploi</a>
 
             <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
                 <div>
                     <p class="text-sm font-extrabold uppercase tracking-wide text-[#7D5A50]">Offre d'emploi</p>
                     <h1 class="mt-2 text-3xl font-black leading-tight text-slate-950">{{ $job->title }}</h1>
-                    <p class="mt-3 text-base font-semibold text-slate-600">{{ $job->company ?? 'Entreprise non renseignee' }}</p>
+                    <p class="mt-3 text-base font-semibold text-slate-600">{{ $job->company ?? 'Entreprise non renseignée' }}</p>
                 </div>
 
                 <aside class="rounded-lg border border-slate-200 bg-slate-50 p-4">
@@ -53,7 +54,7 @@
         <div class="mx-auto grid max-w-5xl gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:px-8">
             <article class="space-y-5 rounded-lg border border-slate-200 bg-white p-6">
                 <div>
-                    <h2 class="text-lg font-black text-slate-950">Resume du poste</h2>
+                    <h2 class="text-lg font-black text-slate-950">Résumé du poste</h2>
                     <p class="mt-3 text-sm leading-7 text-slate-700">{{ $job->summary }}</p>
                 </div>
 
@@ -66,7 +67,7 @@
 
                 @if ($job->profile)
                     <div>
-                        <h2 class="text-lg font-black text-slate-950">Profil recherche</h2>
+                        <h2 class="text-lg font-black text-slate-950">Profil recherché</h2>
                         <p class="mt-3 text-sm leading-7 text-slate-700">{{ $job->profile }}</p>
                     </div>
                 @endif
@@ -83,4 +84,6 @@
             </aside>
         </div>
     </section>
+
+    @include('jobs._marketplace')
 </x-app-layout>

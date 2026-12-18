@@ -11,7 +11,7 @@
                     {{ $category->exists ? 'Modifier la catégorie : ' . $category->name : 'Ajouter une nouvelle catégorie' }}
                 </h1>
                 <p class="mt-1 text-sm text-slate-500">
-                    Configurez le nom, la description et l'image d'illustration pour organiser les produits sur AgriKoom.
+                    Configurez le nom, la description et l'image d'illustration pour organiser les produits sur Agrikoom.
                 </p>
             </div>
             <div class="flex items-center gap-2">

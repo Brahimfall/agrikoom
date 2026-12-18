@@ -17,7 +17,7 @@
         </div>
 
         <div class="rounded-md border border-[#7D5A50]/20 bg-[#7D5A50]/5 px-4 py-3 text-sm text-[#5a3f38]">
-            Les nouveaux vendeurs se connectent surtout par telephone. Si aucun email n'est associe a votre compte, contactez l'equipe AgriKoom.
+            Les nouveaux vendeurs se connectent surtout par telephone. Si aucun email n'est associe a votre compte, contactez l'equipe Agrikoom.
         </div>
 
         <button type="submit" class="flex min-h-12 w-full items-center justify-center rounded-md bg-[#7D5A50] px-4 text-sm font-extrabold text-white shadow-sm hover:bg-[#6b4d44] focus:outline-none focus:ring-2 focus:ring-[#7D5A50] focus:ring-offset-2">

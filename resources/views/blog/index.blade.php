@@ -1,6 +1,6 @@
 <x-app-layout
-    title="Blog & Conseils agricoles au Sénégal — AgriKoom"
-    description="Guides pratiques, conseils agricoles, techniques d'élevage et actualités de l'agriculture au Sénégal sur le blog AgriKoom."
+    title="Blog & Conseils agricoles au Sénégal — Agrikoom"
+    description="Guides pratiques, conseils agricoles, techniques d'élevage et actualités de l'agriculture au Sénégal sur le blog Agrikoom."
 >
     {{-- Hero Section du Blog --}}
     <section class="border-b border-slate-200 bg-white">
@@ -15,7 +15,7 @@
                         <span class="text-xs font-semibold text-slate-500">{{ $totalArticles }} articles publiés</span>
                     </div>
                     <h1 class="mt-3 text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
-                        Le Blog Agricole d'AgriKoom
+                        Le Blog Agricole d'Agrikoom
                     </h1>
                     <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
                         Guides techniques, analyses des cours, machinisme et astuces de terrain pour les agriculteurs, éleveurs et acheteurs au Sénégal.
@@ -209,9 +209,9 @@
             <!-- Bandeau CTA : Partager ses annonces -->
             <div class="rounded-2xl border border-[#7D5A50]/20 bg-[#7D5A50] p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-md">
                 <div class="max-w-xl">
-                    <span class="rounded bg-white/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">Marketplace AgriKoom</span>
+                    <span class="rounded bg-white/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">Marketplace Agrikoom</span>
                     <h3 class="mt-2 text-xl sm:text-2xl font-black">Vous vendez du matériel, du bétail ou des récoltes ?</h3>
-                    <p class="mt-1 text-xs sm:text-sm text-white/85">Diffusez gratuitement votre offre auprès des milliers d'agriculteurs et acheteurs qui consultent AgriKoom chaque jour.</p>
+                    <p class="mt-1 text-xs sm:text-sm text-white/85">Diffusez gratuitement votre offre auprès des milliers d'agriculteurs et acheteurs qui consultent Agrikoom chaque jour.</p>
                 </div>
                 <div class="shrink-0 flex items-center gap-3">
                     <a href="{{ route('listings.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#7D5A50] shadow-sm hover:bg-slate-50 transition active:scale-98">

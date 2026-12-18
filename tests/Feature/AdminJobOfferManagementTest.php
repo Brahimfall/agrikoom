@@ -58,14 +58,14 @@ class AdminJobOfferManagementTest extends TestCase
         $job = JobOffer::query()->create([
             'title' => 'Commercial agricole',
             'slug' => 'commercial-agricole',
-            'company' => 'AgriKoom',
+            'company' => 'Agrikoom',
             'summary' => 'Developpement commercial.',
             'status' => 'draft',
         ]);
 
         $response = $this->actingAs($admin)->patch(route('admin.jobs.update', $job), [
             'title' => 'Commercial agricole senior',
-            'company' => 'AgriKoom',
+            'company' => 'Agrikoom',
             'location' => 'Dakar',
             'contract_type' => 'CDD',
             'summary' => 'Developpement commercial et animation reseau.',

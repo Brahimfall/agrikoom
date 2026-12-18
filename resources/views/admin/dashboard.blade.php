@@ -1,6 +1,6 @@
 <x-app-layout>
     {{-- ══════════════════════════════════════════════════════════════
-         SUPER ADMIN DASHBOARD DYNAMIQUE — AgriKoom
+         SUPER ADMIN DASHBOARD DYNAMIQUE — Agrikoom
          Composant interactif Alpine.js + Chart.js + API temps réel
     ══════════════════════════════════════════════════════════════ --}}
 
@@ -30,7 +30,7 @@
                         </span>
                     </div>
                     <h1 class="mt-1 text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-                        Observatoire AgriKoom Sénégal
+                        Observatoire Agrikoom Sénégal
                     </h1>
                     <p class="mt-1 text-xs text-slate-500">
                         Mesure en temps réel des utilisateurs, intentions d'achat et clics vers les vendeurs.

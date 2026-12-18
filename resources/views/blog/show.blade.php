@@ -1,7 +1,7 @@
 <x-app-layout>
     @php
         $shareUrl = urlencode(url()->current());
-        $shareText = urlencode($article->title . ' - A lire sur AgriKoom Blog : ' . url()->current());
+        $shareText = urlencode($article->title . ' - A lire sur Agrikoom Blog : ' . url()->current());
     @endphp
 
     <div class="bg-slate-50 py-8 min-h-screen">
@@ -123,7 +123,7 @@
 
                     <!-- Signature et avertissement -->
                     <div class="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-slate-500">
-                        <p>&copy; {{ date('Y') }} AgriKoom Sénégal &bull; Tous droits réservés.</p>
+                        <p>&copy; {{ date('Y') }} Agrikoom Sénégal &bull; Tous droits réservés.</p>
                         <a href="https://wa.me/?text={{ $shareText }}" target="_blank" class="font-bold text-[#7D5A50] hover:underline">
                             Partager cet article avec d'autres producteurs &rarr;
                         </a>

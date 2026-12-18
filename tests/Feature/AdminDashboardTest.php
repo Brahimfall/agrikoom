@@ -38,7 +38,7 @@ class AdminDashboardTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
         $response->assertOk();
-        $response->assertSee('Tableau de bord AgriKoom');
+        $response->assertSee('Tableau de bord Agrikoom');
         $response->assertSee('Annonces actives');
         $response->assertSee('Vendeurs a verifier');
     }

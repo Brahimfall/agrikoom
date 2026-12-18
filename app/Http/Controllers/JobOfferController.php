@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JobOffer;
+use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -31,7 +32,7 @@ class JobOfferController extends Controller
         return view('jobs.index', [
             'jobs' => $jobs,
             'jobCount' => JobOffer::query()->active()->count(),
-        ]);
+        ] + $this->marketplacePreview());
     }
 
     public function show(JobOffer $jobOffer): View
@@ -58,6 +59,18 @@ class JobOfferController extends Controller
         return view('jobs.show', [
             'job' => $jobOffer,
             'relatedJobs' => $relatedJobs,
-        ]);
+            'jobCount' => JobOffer::query()->active()->count(),
+        ] + $this->marketplacePreview());
+    }
+
+    /**
+     * Aperçu du Marketplace pour les visiteurs venus pour les offres d'emploi.
+     */
+    private function marketplacePreview(): array
+    {
+        return [
+            'marketplaceListings' => Listing::query()->active()->with(['category', 'photos'])->latest()->limit(4)->get(),
+            'listingCount' => Listing::query()->active()->count(),
+        ];
     }
 }

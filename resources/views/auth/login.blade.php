@@ -125,7 +125,7 @@
 
         {{-- Inscription --}}
         <div class="flex items-center justify-center gap-2 border-t border-slate-100 pt-4 text-sm">
-            <span class="text-slate-500">Nouveau sur AgriKoom ?</span>
+            <span class="text-slate-500">Nouveau sur Agrikoom ?</span>
             <a class="font-bold text-[#7D5A50] hover:text-[#5a3f38]" href="{{ route('register') }}">Créer un compte</a>
         </div>
     </div>

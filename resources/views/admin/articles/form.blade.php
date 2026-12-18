@@ -78,7 +78,7 @@
                             <label for="author_name" class="block text-xs font-bold text-slate-700 mb-1">Nom de l'auteur <span class="text-rose-500">*</span></label>
                             <input id="author_name" name="author_name" type="text" required
                                    value="{{ old('author_name', $article->author_name) }}"
-                                   placeholder="Rédaction AgriKoom"
+                                   placeholder="Rédaction Agrikoom"
                                    class="w-full rounded-lg border-slate-300 text-sm shadow-xs focus:border-[#7D5A50] focus:ring-[#7D5A50]">
                             @error('author_name') <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p> @enderror
                         </div>
