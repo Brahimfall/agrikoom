@@ -188,8 +188,8 @@ new class extends Component
             </section>
         </aside>
 
-        <!-- Résultats & Fiches d'annonces -->
-        <section class="min-w-0 space-y-3">
+        <!-- Résultats & Fiches d'annonces (cible du défilement lors du changement de page) -->
+        <section id="liste-annonces" class="min-w-0 space-y-3" style="scroll-margin-top: 140px;">
             <!-- Header des résultats -->
             <div class="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -529,7 +529,7 @@ new class extends Component
             </div>
 
             <div class="pt-3">
-                {{ $listings->links() }}
+                {{ $listings->links(data: ['scrollTo' => '#liste-annonces']) }}
             </div>
 
             @if ($search || $type || $category || $location || $minPrice || $maxPrice || $availableNow)
