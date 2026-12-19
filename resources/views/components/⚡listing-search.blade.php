@@ -18,6 +18,7 @@ new class extends Component
     public string $sort = 'newest';
     public string $segment = 'for_you';
     public bool $availableNow = false;
+    public int $perPage = 12;
 
     public function mount(): void
     {
@@ -40,7 +41,21 @@ new class extends Component
 
     public function updated(): void
     {
+        $this->perPage = 12;
         $this->resetPage();
+    }
+
+    public function clearPrice(): void
+    {
+        $this->minPrice = '';
+        $this->maxPrice = '';
+        $this->perPage = 12;
+        $this->resetPage();
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += 12;
     }
 
     public function resetFilters(): void
@@ -48,6 +63,7 @@ new class extends Component
         $this->reset(['search', 'type', 'category', 'location', 'minPrice', 'maxPrice', 'sort', 'segment', 'availableNow']);
         $this->sort = 'newest';
         $this->segment = 'for_you';
+        $this->perPage = 12;
         $this->resetPage();
     }
 
@@ -102,499 +118,379 @@ new class extends Component
                 ->withCount(['listings as active_listings_count' => fn ($query) => $query->active()])
                 ->orderBy('name')
                 ->get(),
-            'listings' => $query->paginate(15),
+            'listings' => $query->paginate($this->perPage),
         ]);
     }
 };
 ?>
 
-<div class="space-y-4" x-data="{ viewMode: 'list', mobileFiltersOpen: false }">
-    <div class="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <!-- Sidebar Filters (Drawer on mobile, static on desktop) -->
-        <aside :class="mobileFiltersOpen ? 'fixed inset-0 z-50 bg-black/50 flex flex-col justify-end p-4' : 'hidden lg:block'" class="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-lg lg:shadow-2xs max-h-[85vh] overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">
-                        Filtres de recherche
-                    </h2>
-                    <div class="flex items-center gap-2">
-                        @if ($search || $type || $category || $location || $minPrice || $maxPrice || $availableNow)
-                            <button type="button" wire:click="resetFilters" class="text-xs font-semibold text-[#7D5A50] hover:underline">
-                                Réinitialiser
-                            </button>
-                        @endif
-                        <button type="button" @click="mobileFiltersOpen = false" class="lg:hidden text-slate-400 hover:text-slate-700 p-1" title="Fermer les filtres">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>
-                    </div>
-                </div>
+@php
+    $catLabels = ['Cereales' => 'Céréales', 'Legumes' => 'Légumes', 'Elevage' => 'Élevage', 'Materiel agricole' => 'Matériel agricole', 'Legumineuses' => 'Légumineuses'];
+    $catLabel = fn (?string $name) => $name ? ($catLabels[$name] ?? $name) : '';
+    $visibleCategories = $categories->filter(fn ($c) => $c->active_listings_count > 0)->sortByDesc('active_listings_count')->values();
+    $totalActive = $categories->sum('active_listings_count');
+    $selectedCat = $category !== '' ? $categories->firstWhere('id', (int) $category) : null;
+    $activeFilterCount = collect([$search, $type, $category, $location, $minPrice, $maxPrice])->filter(fn ($v) => $v !== '' && $v !== null)->count() + ($availableNow ? 1 : 0);
+    $hasFilters = $activeFilterCount > 0;
+    $fcfa = fn ($n) => number_format((float) $n, 0, ',', ' ');
+    $chip = 'inline-flex h-8 items-center gap-0.5 rounded-full bg-[#F4ECE6] pl-3 pr-1 text-[13px] font-semibold text-[#5E4239]';
+    $chipX = 'flex h-7 w-7 items-center justify-center rounded-full text-base hover:bg-[#E9DCD2]';
+    $field = 'block h-11 w-full rounded-xl border-[#E1D7CF] text-[15px] focus:border-[#7D5A50] focus:ring-[#7D5A50] lg:h-10 lg:text-sm';
+@endphp
 
-                <!-- Type d'offre -->
-                <div class="mt-4">
-                    <label class="text-xs font-semibold text-slate-700">Type d'offre</label>
-                    <div class="mt-1.5 grid grid-cols-3 gap-1 rounded border border-slate-200 bg-slate-50 p-1 text-xs font-semibold text-slate-600">
-                        <button type="button" wire:click="$set('type', '')" class="rounded py-1 {{ $type === '' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'hover:bg-white/60' }}">Toutes</button>
-                        <button type="button" wire:click="$set('type', 'offer')" class="rounded py-1 {{ $type === 'offer' ? 'bg-[#7D5A50] text-white shadow-2xs font-bold' : 'hover:bg-white/60' }}">Offres</button>
-                        <button type="button" wire:click="$set('type', 'request')" class="rounded py-1 {{ $type === 'request' ? 'bg-amber-600 text-white shadow-2xs font-bold' : 'hover:bg-white/60' }}">Demandes</button>
-                    </div>
-                </div>
+<div class="text-[#2B211D]"
+     x-data="{
+        view: (() => { try { return localStorage.getItem('agk_products_view') || 'grid' } catch (e) { return 'grid' } })(),
+        filtersOpen: false,
+        allCats: false,
+        setView(v) { this.view = v; try { localStorage.setItem('agk_products_view', v) } catch (e) {} }
+     }"
+     @keydown.escape.window="filtersOpen = false">
 
-                <!-- Disponibilité immédiate -->
-                <div class="mt-4">
-                    <label for="availableNow" class="flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 p-2 text-xs font-medium text-slate-800 hover:bg-slate-100">
-                        <input id="availableNow" type="checkbox" wire:model.live="availableNow" class="rounded border-slate-300 text-[#7D5A50] focus:ring-[#7D5A50]">
-                        <span>Disponible de suite</span>
-                    </label>
-                </div>
+    {{-- ── En-tête de section ── --}}
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Marketplace</p>
+            <h2 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Dernières annonces</h2>
+        </div>
+        <a href="{{ route('products.index') }}" class="hidden items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline sm:inline-flex">
+            Tout le catalogue
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+    </div>
 
-                <!-- Catégorie -->
-                <div class="mt-4 border-t border-slate-100 pt-3">
-                    <label for="filterCategory" class="text-xs font-semibold text-slate-700">Rubrique</label>
-                    <select id="filterCategory" wire:model.live="category" class="mt-1.5 block w-full rounded border-slate-300 text-xs shadow-2xs focus:border-[#7D5A50] focus:ring-1 focus:ring-[#7D5A50]">
-                        <option value="">Toutes les familles ({{ $categories->sum('active_listings_count') }})</option>
-                        @foreach ($categories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->name }} ({{ $cat->active_listings_count }})</option>
-                        @endforeach
-                    </select>
-                </div>
+    {{-- ── Catégories en pastilles ── --}}
+    <nav aria-label="Catégories d'annonces" class="-mx-4 mt-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <ul class="flex gap-2 sm:flex-wrap">
+            <li class="shrink-0">
+                <button type="button" wire:click="$set('category', '')"
+                        @class(['inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm transition sm:h-10', 'bg-[#2B211D] font-bold text-white' => !$selectedCat, 'border border-[#E1D7CF] bg-white font-semibold hover:border-[#7D5A50]' => $selectedCat])
+                        @if (!$selectedCat) aria-pressed="true" @endif>
+                    Tout <span class="font-medium opacity-70">{{ $totalActive }}</span>
+                </button>
+            </li>
+            @foreach ($visibleCategories as $cat)
+                @php $active = $selectedCat && $selectedCat->id === $cat->id; @endphp
+                <li class="shrink-0">
+                    <button type="button" wire:click="$set('category', '{{ $cat->id }}')"
+                            @class(['inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm transition sm:h-10', 'bg-[#2B211D] font-bold text-white' => $active, 'border border-[#E1D7CF] bg-white font-semibold hover:border-[#7D5A50]' => !$active])
+                            @if ($active) aria-pressed="true" @endif>
+                        {{ $catLabel($cat->name) }} <span @class(['font-medium', 'opacity-70' => $active, 'text-[#8A7A71]' => !$active])>{{ $cat->active_listings_count }}</span>
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
 
-                <!-- Budget -->
-                <div class="mt-4 border-t border-slate-100 pt-3">
-                    <label class="text-xs font-semibold text-slate-700">Prix (FCFA)</label>
-                    <div class="mt-1.5 grid grid-cols-2 gap-2">
-                        <input aria-label="Prix minimum en FCFA" type="number" min="0" wire:model.live.debounce.350ms="minPrice" placeholder="Min"
-                            class="block w-full rounded border-slate-300 text-xs shadow-2xs focus:border-[#7D5A50] focus:ring-1 focus:ring-[#7D5A50]">
-                        <input aria-label="Prix maximum en FCFA" type="number" min="0" wire:model.live.debounce.350ms="maxPrice" placeholder="Max"
-                            class="block w-full rounded border-slate-300 text-xs shadow-2xs focus:border-[#7D5A50] focus:ring-1 focus:ring-[#7D5A50]">
-                    </div>
-                </div>
+    <div class="mt-5 grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
 
-                <!-- Tri -->
-                <div class="mt-4 border-t border-slate-100 pt-3">
-                    <label for="sort" class="text-xs font-semibold text-slate-700">Classement</label>
-                    <select id="sort" wire:model.live="sort" class="mt-1.5 block w-full rounded border-slate-300 text-xs shadow-2xs focus:border-[#7D5A50] focus:ring-1 focus:ring-[#7D5A50]">
-                        <option value="newest">Plus récentes en premier</option>
-                        <option value="price_asc">Prix croissant</option>
-                        <option value="price_desc">Prix décroissant</option>
-                        <option value="trending">Plus consultées</option>
-                    </select>
-                </div>
+        {{-- ══════════ FILTRES : colonne (ordinateur) / panneau du bas (mobile) ══════════ --}}
+        <aside :class="{ 'hidden lg:block': !filtersOpen, 'fixed inset-0 z-50 flex flex-col justify-end bg-black/50': filtersOpen }"
+               @click.self="filtersOpen = false"
+               class="hidden lg:block lg:sticky lg:top-28 lg:self-start">
+            <div class="flex max-h-[88vh] flex-col overflow-hidden rounded-t-2xl bg-white lg:max-h-none lg:rounded-2xl lg:border lg:border-[#E8E0D9]">
 
-                <div class="mt-4 pt-2">
-                    <button type="button" wire:click="resetFilters" class="w-full rounded border border-slate-200 bg-slate-50 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-                        Effacer les filtres
+                <div class="flex items-center gap-2 border-b border-[#EFE8E2] px-5 pb-3 pt-4 lg:hidden">
+                    <h2 class="text-lg font-extrabold">Filtres</h2>
+                    @if ($hasFilters)
+                        <button type="button" wire:click="resetFilters" class="ml-auto text-sm font-bold text-[#7D5A50]">Tout effacer</button>
+                    @endif
+                    <button type="button" @click="filtersOpen = false" @class(['flex h-10 w-10 items-center justify-center rounded-full text-[#6B5E57] hover:text-[#2B211D]', 'ml-auto' => !$hasFilters]) aria-label="Fermer les filtres">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-            </section>
+
+                <div class="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+                    {{-- Type d'annonce --}}
+                    <fieldset>
+                        <legend class="mb-2.5 text-sm font-extrabold">Type d'annonce</legend>
+                        <div class="grid grid-cols-3 gap-1 rounded-xl bg-[#F4EFEA] p-1 text-[13px] font-semibold">
+                            <button type="button" wire:click="$set('type', '')" @class(['h-9 rounded-lg transition', 'bg-white font-bold shadow-sm' => $type === '', 'text-[#6B5E57] hover:text-[#2B211D]' => $type !== ''])>Toutes</button>
+                            <button type="button" wire:click="$set('type', 'offer')" @class(['h-9 rounded-lg transition', 'bg-white font-bold shadow-sm' => $type === 'offer', 'text-[#6B5E57] hover:text-[#2B211D]' => $type !== 'offer'])>Offres</button>
+                            <button type="button" wire:click="$set('type', 'request')" @class(['h-9 rounded-lg transition', 'bg-white font-bold shadow-sm' => $type === 'request', 'text-[#6B5E57] hover:text-[#2B211D]' => $type !== 'request'])>Demandes</button>
+                        </div>
+                    </fieldset>
+
+                    <div class="h-px bg-[#EFE8E2]"></div>
+
+                    {{-- Catégorie --}}
+                    <fieldset>
+                        <legend class="mb-2.5 text-sm font-extrabold">Catégorie</legend>
+                        <div class="space-y-1">
+                            <label class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 text-sm hover:bg-[#FAF8F5]">
+                                <input type="radio" value="" wire:model.live="category" class="h-4 w-4 border-[#C9B8AC] text-[#7D5A50] focus:ring-[#7D5A50]">
+                                <span @class(['font-bold' => !$selectedCat])>Toutes</span>
+                                <span class="ml-auto text-[#8A7A71]">{{ $totalActive }}</span>
+                            </label>
+                            @foreach ($visibleCategories as $cat)
+                                @php $sel = $selectedCat && $selectedCat->id === $cat->id; @endphp
+                                <label class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 text-sm hover:bg-[#FAF8F5]" wire:key="fcat-{{ $cat->id }}"
+                                       @if ($loop->index >= 4 && !$sel) x-show="allCats" @endif>
+                                    <input type="radio" value="{{ $cat->id }}" wire:model.live="category" class="h-4 w-4 border-[#C9B8AC] text-[#7D5A50] focus:ring-[#7D5A50]">
+                                    <span @class(['font-bold' => $sel])>{{ $catLabel($cat->name) }}</span>
+                                    <span class="ml-auto text-[#8A7A71]">{{ $cat->active_listings_count }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @if ($visibleCategories->count() > 4)
+                            <button type="button" @click="allCats = !allCats" class="mt-1.5 px-1 text-sm font-bold text-[#7D5A50] hover:underline"
+                                    x-text="allCats ? 'Voir moins' : 'Voir les {{ $visibleCategories->count() - 4 }} autres'">Voir les {{ $visibleCategories->count() - 4 }} autres</button>
+                        @endif
+                    </fieldset>
+
+                    <div class="h-px bg-[#EFE8E2]"></div>
+
+                    <div>
+                        <label for="lsLocation" class="mb-2 block text-sm font-extrabold">Région ou localité</label>
+                        <input id="lsLocation" type="text" wire:model.live.debounce.500ms="location" placeholder="Thiès, Saint-Louis…" class="{{ $field }}">
+                    </div>
+
+                    <div class="h-px bg-[#EFE8E2]"></div>
+
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-extrabold">Prix (FCFA)</legend>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input aria-label="Prix minimum en FCFA" type="number" min="0" inputmode="numeric" wire:model.live.debounce.400ms="minPrice" placeholder="Min" class="{{ $field }}">
+                            <input aria-label="Prix maximum en FCFA" type="number" min="0" inputmode="numeric" wire:model.live.debounce.400ms="maxPrice" placeholder="Max" class="{{ $field }}">
+                        </div>
+                    </fieldset>
+
+                    <label for="availableNow" class="flex cursor-pointer items-center gap-2.5 text-sm">
+                        <input id="availableNow" type="checkbox" wire:model.live="availableNow" class="h-4 w-4 rounded border-[#C9B8AC] text-[#7D5A50] focus:ring-[#7D5A50]">
+                        <span class="font-semibold">Disponible tout de suite</span>
+                    </label>
+
+                    @if ($hasFilters)
+                        <button type="button" wire:click="resetFilters" class="hidden text-sm font-bold text-[#7D5A50] hover:underline lg:inline-block">Effacer tous les filtres</button>
+                    @endif
+                </div>
+
+                <div class="border-t border-[#EFE8E2] px-5 pb-6 pt-3 lg:hidden">
+                    <button type="button" @click="filtersOpen = false" class="h-12 w-full rounded-xl bg-[#7D5A50] text-base font-bold text-white transition hover:bg-[#6b4d44]">
+                        Voir les {{ $listings->total() }} annonce{{ $listings->total() > 1 ? 's' : '' }}
+                    </button>
+                </div>
+            </div>
         </aside>
 
-        <!-- Résultats & Fiches d'annonces (cible du défilement lors du changement de page) -->
-        <section id="liste-annonces" class="min-w-0 space-y-3" style="scroll-margin-top: 140px;">
-            <!-- Header des résultats -->
-            <div class="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-sm font-bold text-slate-900 sm:text-base">
-                        {{ $listings->total() }} annonce{{ $listings->total() > 1 ? 's' : '' }} trouvée{{ $listings->total() > 1 ? 's' : '' }}
-                    </h2>
-                    <p class="text-[11px] text-slate-500">Matériel agricole, bétail et récoltes</p>
-                </div>
-
-                <div class="flex items-center gap-2 sm:gap-3 justify-between sm:justify-end">
-                    <button type="button" @click="mobileFiltersOpen = true"
-                        class="flex lg:hidden items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50">
-                        <svg class="h-3.5 w-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                        <span>Filtres</span>
-                        @if ($search || $type || $category || $location || $minPrice || $maxPrice || $availableNow)
-                            <span class="h-2 w-2 rounded-full bg-[#7D5A50]"></span>
+        {{-- ══════════ RÉSULTATS ══════════ --}}
+        <section id="liste-annonces" class="min-w-0" style="scroll-margin-top: 140px;" aria-labelledby="ls-results">
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="ls-results" class="mr-1 text-sm sm:text-[15px]">
+                        <strong>{{ $listings->total() }} annonce{{ $listings->total() > 1 ? 's' : '' }}</strong>
+                        @if ($search !== '')
+                            <span class="text-[#6B5E57]">pour « {{ $search }} »</span>
                         @endif
-                    </button>
+                    </h3>
 
-                    <div class="grid grid-cols-3 gap-1 rounded bg-slate-100 p-0.5 text-xs font-semibold text-slate-600">
-                        <button type="button" wire:click="chooseSegment('for_you')" class="rounded px-2 sm:px-2.5 py-1 {{ $segment === 'for_you' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'hover:bg-white/60' }}">Toutes</button>
-                        <button type="button" wire:click="chooseSegment('new')" class="rounded px-2 sm:px-2.5 py-1 {{ $segment === 'new' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'hover:bg-white/60' }}">Récentes</button>
-                        <button type="button" wire:click="chooseSegment('trending')" class="rounded px-2 sm:px-2.5 py-1 {{ $segment === 'trending' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'hover:bg-white/60' }}">Top</button>
-                    </div>
+                    <div class="ml-auto flex items-center gap-2">
+                        <label for="lsSort" class="sr-only sm:not-sr-only sm:text-[13px] sm:text-[#6B5E57]">Trier</label>
+                        <select id="lsSort" wire:model.live="sort"
+                                class="h-9 rounded-lg border-[#E1D7CF] bg-white py-0 pl-3 pr-8 text-[13px] font-semibold focus:border-[#7D5A50] focus:ring-[#7D5A50] sm:h-10 sm:text-sm">
+                            <option value="newest">Plus récentes</option>
+                            <option value="price_asc">Prix croissant</option>
+                            <option value="price_desc">Prix décroissant</option>
+                            <option value="trending">Plus consultées</option>
+                        </select>
 
-                    <!-- Bascule vue Liste / Grille (Desktop) -->
-                    <div class="hidden sm:flex items-center rounded border border-slate-200 p-0.5 bg-slate-50">
-                        <button type="button" id="agrikoom-btn-list" onclick="setAgrikoomViewMode('list')" class="rounded p-1 bg-white text-slate-900 shadow-2xs" title="Vue Liste">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                        <button type="button" @click="filtersOpen = true"
+                                class="flex h-9 items-center gap-1.5 rounded-lg border border-[#E1D7CF] bg-white px-3 text-[13px] font-bold lg:hidden">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                            Filtres
+                            @if ($activeFilterCount)
+                                <span class="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#7D5A50] px-1.5 text-[11px] text-white">{{ $activeFilterCount }}</span>
+                            @endif
                         </button>
-                        <button type="button" id="agrikoom-btn-grid" onclick="setAgrikoomViewMode('grid')" class="rounded p-1 text-slate-400 hover:text-slate-700" title="Vue Grille">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-                        </button>
+
+                        <div class="hidden overflow-hidden rounded-lg border border-[#E1D7CF] sm:flex" role="group" aria-label="Affichage">
+                            <button type="button" @click="setView('grid')" :aria-pressed="view === 'grid'"
+                                    :class="view === 'grid' ? 'bg-[#2B211D] text-white' : 'bg-white text-[#3F3430] hover:bg-[#FAF8F5]'"
+                                    class="flex h-10 w-10 items-center justify-center transition" aria-label="Vue grille">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" stroke-width="2"/><rect x="14" y="4" width="6" height="6" stroke-width="2"/><rect x="4" y="14" width="6" height="6" stroke-width="2"/><rect x="14" y="14" width="6" height="6" stroke-width="2"/></svg>
+                            </button>
+                            <button type="button" @click="setView('list')" :aria-pressed="view === 'list'"
+                                    :class="view === 'list' ? 'bg-[#2B211D] text-white' : 'bg-white text-[#3F3430] hover:bg-[#FAF8F5]'"
+                                    class="flex h-10 w-10 items-center justify-center transition" aria-label="Vue liste">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+                            </button>
+                        </div>
                     </div>
+                </div>
+
+                {{-- Filtres actifs --}}
+                @if ($hasFilters)
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @if ($search !== '')
+                            <span class="{{ $chip }}">« {{ $search }} »<button type="button" wire:click="$set('search', '')" class="{{ $chipX }}" aria-label="Retirer la recherche">×</button></span>
+                        @endif
+                        @if ($type !== '')
+                            <span class="{{ $chip }}">{{ $type === 'offer' ? 'Offres de vente' : "Demandes d'achat" }}<button type="button" wire:click="$set('type', '')" class="{{ $chipX }}" aria-label="Retirer le type">×</button></span>
+                        @endif
+                        @if ($selectedCat)
+                            <span class="{{ $chip }}">{{ $catLabel($selectedCat->name) }}<button type="button" wire:click="$set('category', '')" class="{{ $chipX }}" aria-label="Retirer la catégorie">×</button></span>
+                        @endif
+                        @if ($location !== '')
+                            <span class="{{ $chip }}">{{ $location }}<button type="button" wire:click="$set('location', '')" class="{{ $chipX }}" aria-label="Retirer la localité">×</button></span>
+                        @endif
+                        @if ($minPrice !== '' || $maxPrice !== '')
+                            <span class="{{ $chip }}">
+                                @if ($minPrice !== '' && $maxPrice !== '') {{ $fcfa($minPrice) }} – {{ $fcfa($maxPrice) }} FCFA
+                                @elseif ($minPrice !== '') ≥ {{ $fcfa($minPrice) }} FCFA
+                                @else ≤ {{ $fcfa($maxPrice) }} FCFA @endif
+                                <button type="button" wire:click="clearPrice" class="{{ $chipX }}" aria-label="Retirer le filtre de prix">×</button>
+                            </span>
+                        @endif
+                        @if ($availableNow)
+                            <span class="{{ $chip }}">Disponible tout de suite<button type="button" wire:click="$set('availableNow', false)" class="{{ $chipX }}" aria-label="Retirer le filtre de disponibilité">×</button></span>
+                        @endif
+                        <button type="button" wire:click="resetFilters" class="ml-1 text-[13px] font-bold text-[#7D5A50] hover:underline">Tout effacer</button>
+                    </div>
+                @endif
+
+                <div class="h-[3px] overflow-hidden rounded" aria-hidden="true">
+                    <div wire:loading.delay class="h-full w-1/2 animate-pulse rounded bg-[#7D5A50]"></div>
                 </div>
             </div>
 
-            <!-- Entête de colonnes pour la vue Liste sur grand écran -->
-            <div id="agrikoom-list-header" class="hidden rounded border border-slate-200 bg-slate-100 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 lg:grid lg:grid-cols-[112px_minmax(0,1.3fr)_120px_90px_minmax(110px,0.8fr)_180px] lg:gap-3">
-                <span>Photo</span>
-                <span>Annonce / Modèle</span>
-                <span>Prix (FCFA)</span>
-                <span>Quantité</span>
-                <span>Localisation</span>
-                <span>Action</span>
-            </div>
+            @if ($listings->count())
+                <div id="agrikoom-listings-container" data-view="grid" :data-view="view"
+                     wire:loading.class.delay="pointer-events-none opacity-60"
+                     class="group/results grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 sm:data-[view=list]:grid-cols-1">
+                    @foreach ($listings as $listing)
+                        @php
+                            $sellerName = $listing->user?->name;
+                            $sellerPhone = $listing->user->phone ?? '';
+                            $phoneDigits = \App\Support\Phone::whatsapp($sellerPhone);
+                            $telPhone = \App\Support\Phone::tel($sellerPhone);
+                            $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis Agrikoom pour votre annonce : '.$listing->title);
+                            $firstPhoto = $listing->photos->first();
+                            $photoCount = $listing->photos->count();
+                            $imgSrc = $firstPhoto ? \Illuminate\Support\Facades\Storage::url($firstPhoto->path) : null;
+                            $isRequest = $listing->type === 'request';
+                        @endphp
 
-            @php
-                $categoryFallbacks = [
-                    'Cereales' => 'riz.png',
-                    'Legumes' => 'tomates.png',
-                    'Elevage' => 'elevage.jpg',
-                    'Materiel agricole' => 'materiel.jpg',
-                    'Intrants' => 'intrants.png',
-                    'Fruits' => 'mangues.png',
-                    'Legumineuses' => 'agri-products.png',
-                    'Produits horticoles' => 'mangues.png',
-                    'Tubercules' => 'manioc.png',
-                ];
-            @endphp
+                        <article wire:key="listing-{{ $listing->id }}"
+                                 class="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E8E0D9] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:group-data-[view=list]/results:flex-row">
 
-            <!-- Liste des annonces -->
-            <div id="agrikoom-listings-container" class="space-y-3 sm:space-y-2.5">
-                @forelse ($listings as $listing)
-                    @php
-                        $sellerPhone = $listing->user->phone ?? '';
-                        $phoneDigits = \App\Support\Phone::whatsapp($sellerPhone);
-                        $telPhone = \App\Support\Phone::tel($sellerPhone);
-                        $whatsAppMessage = urlencode('Bonjour, je vous contacte depuis Agrikoom pour votre annonce : '.$listing->title);
-                        $firstPhoto = $listing->photos->first();
-
-                        $fallbackFile = $categoryFallbacks[$listing->category->name ?? ''] ?? 'agri-products.png';
-                        $imgSrc = $firstPhoto ? Storage::url($firstPhoto->path) : asset('storage/listings/demo/'.$fallbackFile);
-                        $fallbackSrc = asset('storage/listings/demo/'.$fallbackFile);
-                    @endphp
-
-                    <!-- FORMAT CARTE STYLE AGRIAFAIRES : VUE HORIZONTALE COMPACTE SUR MOBILE, LIGNE SUR DESKTOP -->
-                    <article class="agrikoom-card-list group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300 hover:shadow-sm lg:grid lg:grid-cols-[112px_minmax(0,1.3fr)_120px_90px_minmax(110px,0.8fr)_180px] lg:items-center lg:gap-3 lg:p-3 {{ $listing->type === 'offer' ? 'lg:border-l-3 lg:border-l-[#7D5A50]' : 'lg:border-l-3 lg:border-l-amber-600' }}">
-                        
-                        <!-- VUE MOBILE (flex row horizontal ultra-compact style Agriaffaires) -->
-                        <div class="flex flex-row p-2 sm:p-3 gap-2.5 sm:gap-3 lg:hidden items-start">
-                            <!-- Vignette photo gauche compacte (style Agriaffaires 96px x 72px) -->
-                            <div class="relative shrink-0" style="width: 96px; height: 72px;">
-                                <a href="{{ route('listings.show', $listing) }}" class="relative block w-full h-full overflow-hidden rounded bg-slate-100 border border-slate-200">
-                                    <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $listing->title }}"
-                                        onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
-                                        class="h-full w-full object-cover">
-                                    
-                                    <!-- Badge nombre de photos compact (comme sur la capture Agriaffaires) -->
-                                    <span class="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 rounded bg-black/75 px-1 py-0.2 text-[8px] font-bold text-white shadow-xs">
-                                        <svg class="h-2 w-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        {{ max(1, $listing->photos->count()) }}
-                                    </span>
-                                </a>
+                            <div class="relative aspect-[4/3] shrink-0 overflow-hidden bg-[#F1ECE7] sm:group-data-[view=list]/results:w-56 lg:group-data-[view=list]/results:w-64">
+                                @if ($imgSrc)
+                                    <img src="{{ $imgSrc }}" alt="{{ $listing->title }}" width="480" height="360"
+                                         loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}" decoding="async"
+                                         onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.replace('hidden','flex');"
+                                         class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] motion-reduce:transition-none">
+                                @endif
+                                <div class="{{ $imgSrc ? 'hidden' : 'flex' }} absolute inset-0 flex-col items-center justify-center gap-1.5 text-[#8A7A71]">
+                                    <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+                                    <span class="text-xs font-semibold">Photo non disponible</span>
+                                </div>
+                                @if ($isRequest)
+                                    <span class="absolute left-2 top-2 rounded-md bg-[#B45309] px-2 py-0.5 text-[11px] font-bold text-white">Demande d'achat</span>
+                                @endif
+                                @if ($photoCount > 1)
+                                    <span class="absolute bottom-2 right-2 rounded-md bg-[#2B211D]/80 px-2 py-0.5 text-[11px] font-semibold text-white">{{ $photoCount }} photos</span>
+                                @endif
                             </div>
 
-                            <!-- Colonne droite : Titre, Caractéristiques, Catégorie, Prix rouge, Vendeur/Lieu, Actions -->
-                            <div class="flex-1 min-w-0 flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-start justify-between gap-1">
-                                        <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2">
-                                            <a href="{{ route('listings.show', $listing) }}" class="hover:text-[#7D5A50] transition">
-                                                {{ $listing->title }}
-                                            </a>
-                                        </h3>
-                                    </div>
+                            <div class="flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:gap-1.5 sm:p-3.5">
+                                @if ($listing->category)
+                                    <p class="hidden text-xs font-bold text-[#7D5A50] sm:block">{{ $catLabel($listing->category->name) }}</p>
+                                @endif
 
-                                    <!-- Détails / Caractéristiques (ex: 2021 - 709 h - 9,30 m style Agriaffaires) -->
-                                    <p class="mt-0.5 text-[11px] text-slate-500 font-medium truncate">
-                                        {{ $listing->product }}
-                                        @if ($listing->quantity)
-                                            • {{ rtrim(rtrim($listing->quantity, '0'), '.').' '.$listing->unit }}
+                                <h3 class="line-clamp-2 min-h-[2.7em] text-[13px] font-bold leading-snug sm:text-[15px] sm:group-data-[view=list]/results:min-h-0">
+                                    <a href="{{ route('listings.show', $listing) }}" class="after:absolute after:inset-0 after:content-[''] hover:text-[#7D5A50] focus:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[#7D5A50]">
+                                        {{ $listing->title }}
+                                    </a>
+                                </h3>
+
+                                <div class="flex flex-wrap items-baseline gap-x-1">
+                                    @if ($listing->price)
+                                        @if ($isRequest)<span class="w-full text-[11px] font-semibold text-[#6B5E57] sm:text-xs">Budget</span>@endif
+                                        <span class="text-base font-extrabold tracking-tight sm:text-xl">{{ $fcfa($listing->price) }}</span>
+                                        <span class="text-[11px] font-bold sm:text-[13px]">FCFA</span>
+                                        @if ($listing->unit)
+                                            <span class="w-full truncate text-[11px] text-[#6B5E57] min-[480px]:w-auto sm:text-[13px]">/ {{ $listing->unit }}</span>
                                         @endif
-                                        @if ($listing->is_negotiable)
-                                            • <span class="text-amber-700">Négociable</span>
-                                        @endif
-                                    </p>
-
-                                    <!-- Catégorie -->
-                                    <p class="text-[11px] font-semibold text-slate-600 truncate">
-                                        {{ $listing->category->name }}
-                                    </p>
-
-                                    <!-- Prix en rouge/bordeaux style Agriaffaires -->
-                                    <div class="mt-1">
-                                        @if ($listing->price)
-                                            <p class="text-xs sm:text-sm font-black text-[#b91c1c]">
-                                                {{ number_format((float) $listing->price, 0, ',', ' ') }} FCFA
-                                                @if ($listing->unit)
-                                                    <span class="text-[10px] font-normal text-slate-500">/ {{ $listing->unit }}</span>
-                                                @endif
-                                            </p>
-                                        @else
-                                            <p class="text-xs font-bold text-[#b91c1c]">Prix sur demande</p>
-                                        @endif
-                                    </div>
-
-                                    <!-- Vendeur & Région / Ville -->
-                                    <div class="mt-1 flex items-center gap-1 text-[10px] text-slate-500 truncate">
-                                        <svg class="h-3 w-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                        <span class="font-semibold text-slate-700 truncate">{{ $listing->user->name }}</span>
-                                        <span>•</span>
-                                        <span class="truncate">{{ $listing->location }}</span>
-                                        <span>•</span>
-                                        <span class="shrink-0" title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">{{ $listing->created_at?->diffForHumans() }}</span>
-                                    </div>
+                                    @else
+                                        <span class="text-sm font-bold sm:text-base">Prix sur demande</span>
+                                    @endif
                                 </div>
 
-                                <!-- Actions rapides sur mobile -->
-                                <div class="mt-2 flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                                @if ($listing->is_negotiable)
+                                    <span class="self-start rounded-md bg-[#F4ECE6] px-2 py-0.5 text-[11px] font-semibold text-[#7D5A50] sm:text-xs">Négociable</span>
+                                @endif
+
+                                <div class="mt-auto flex items-center gap-1.5 border-t border-[#EFE8E2] pt-2 sm:gap-2 sm:pt-2.5">
+                                    <div class="min-w-0 flex-1">
+                                        @if ($listing->location)
+                                            <p class="flex items-center gap-1 truncate text-[11px] text-[#3F3430] sm:text-[13px]">
+                                                <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#7D5A50] sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                                                <span class="truncate">{{ $listing->location }}</span>
+                                            </p>
+                                        @endif
+                                        <p class="hidden truncate text-xs text-[#6B5E57] sm:block">
+                                            {{ $sellerName }}@if ($sellerName && $listing->created_at) · @endif<span title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">{{ $listing->created_at?->diffForHumans() }}</span>
+                                        </p>
+                                    </div>
+
                                     @if ($phoneDigits)
-                                        <a href="https://wa.me/{{ $phoneDigits }}?text={{ $whatsAppMessage }}" target="_blank" rel="noopener" data-track-listing="{{ $listing->id }}" data-track-channel="whatsapp"
-                                            class="flex-1 flex items-center justify-center gap-1.5 rounded-md py-1 text-[11px] font-bold text-white shadow-sm transition hover:opacity-90" style="background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);">
-                                            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 175.216 175.552" xmlns="http://www.w3.org/2000/svg" fill="white"><path d="M87.44 0C38.986 0 .215 38.683.215 87.03c0 15.323 3.996 30.278 11.602 43.42L.001 175.552l46.3-12.14C59.126 170.68 73.14 174.19 87.44 174.19c48.455 0 87.776-38.683 87.776-87.03C175.216 38.683 135.895 0 87.44 0zm0 160.49c-13.457 0-26.636-3.62-38.07-10.46l-2.73-1.62-28.282 7.414 7.56-27.59-1.774-2.828C17.6 114.218 13.825 100.84 13.825 87.03c0-40.593 33.027-73.62 73.615-73.62 40.59 0 73.616 33.027 73.616 73.62 0 40.59-33.027 73.46-73.616 73.46z"/><path d="M129.08 104.918c-2.21-1.106-13.09-6.456-15.117-7.19-2.028-.737-3.504-1.106-4.98 1.106-1.476 2.21-5.718 7.19-7.011 8.666-1.292 1.476-2.584 1.66-4.797.554-2.21-1.106-9.335-3.44-17.78-10.975-6.572-5.868-11.013-13.113-12.305-15.323-1.292-2.21-.137-3.408 .97-4.51 .993-.993 2.21-2.585 3.317-3.878 1.106-1.292 1.476-2.21 2.21-3.686.737-1.476.37-2.769-.184-3.878-.554-1.106-4.98-12.027-6.826-16.46-1.797-4.325-3.624-3.737-4.98-3.804-1.292-.062-2.769-.075-4.244-.075-1.476 0-3.878.554-5.903 2.769-2.028 2.21-7.747 7.57-7.747 18.49s7.932 21.443 9.038 22.919c1.106 1.476 15.606 23.84 37.825 33.43 5.286 2.284 9.414 3.646 12.63 4.667 5.306 1.687 10.137 1.448 13.955.877 4.257-.636 13.09-5.351 14.937-10.516 1.845-5.165 1.845-9.593 1.291-10.516-.554-.922-2.028-1.476-4.24-2.582z"/></svg>
-                                            <span>WhatsApp</span>
+                                        <a href="https://wa.me/{{ $phoneDigits }}?text={{ $whatsAppMessage }}" target="_blank" rel="noopener"
+                                           data-track-listing="{{ $listing->id }}" data-track-channel="whatsapp"
+                                           class="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#CFE6D7] bg-[#EEF7F1] text-[#1E7A45] transition hover:bg-[#DDF0E3] sm:h-10 sm:w-10"
+                                           aria-label="Contacter {{ $sellerName ?: 'le vendeur' }} sur WhatsApp" title="WhatsApp">
+                                            <svg class="h-[18px] w-[18px]" viewBox="0 0 175.216 175.552" fill="currentColor" aria-hidden="true"><path d="M87.44 0C38.986 0 .215 38.683.215 87.03c0 15.323 3.996 30.278 11.602 43.42L.001 175.552l46.3-12.14C59.126 170.68 73.14 174.19 87.44 174.19c48.455 0 87.776-38.683 87.776-87.03C175.216 38.683 135.895 0 87.44 0zm0 160.49c-13.457 0-26.636-3.62-38.07-10.46l-2.73-1.62-28.282 7.414 7.56-27.59-1.774-2.828C17.6 114.218 13.825 100.84 13.825 87.03c0-40.593 33.027-73.62 73.615-73.62 40.59 0 73.616 33.027 73.616 73.62 0 40.59-33.027 73.46-73.616 73.46z"/><path d="M129.08 104.918c-2.21-1.106-13.09-6.456-15.117-7.19-2.028-.737-3.504-1.106-4.98 1.106-1.476 2.21-5.718 7.19-7.011 8.666-1.292 1.476-2.584 1.66-4.797.554-2.21-1.106-9.335-3.44-17.78-10.975-6.572-5.868-11.013-13.113-12.305-15.323-1.292-2.21-.137-3.408.97-4.51.993-.993 2.21-2.585 3.317-3.878 1.106-1.292 1.476-2.21 2.21-3.686.737-1.476.37-2.769-.184-3.878-.554-1.106-4.98-12.027-6.826-16.46-1.797-4.325-3.624-3.737-4.98-3.804-1.292-.062-2.769-.075-4.244-.075-1.476 0-3.878.554-5.903 2.769-2.028 2.21-7.747 7.57-7.747 18.49s7.932 21.443 9.038 22.919c1.106 1.476 15.606 23.84 37.825 33.43 5.286 2.284 9.414 3.646 12.63 4.667 5.306 1.687 10.137 1.448 13.955.877 4.257-.636 13.09-5.351 14.937-10.516 1.845-5.165 1.845-9.593 1.291-10.516-.554-.922-2.028-1.476-4.24-2.582z"/></svg>
                                         </a>
                                         <a href="tel:{{ $telPhone }}" data-track-listing="{{ $listing->id }}" data-track-channel="phone"
-                                            class="flex-1 flex items-center justify-center gap-1 rounded border border-slate-300 bg-white py-1 text-[11px] font-semibold text-slate-800 shadow-2xs hover:bg-slate-50">
-                                            <svg class="h-3 w-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                                            <span>Appeler</span>
-                                        </a>
-                                        <a href="{{ route('listings.show', $listing) }}"
-                                            class="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
-                                            Détails
-                                        </a>
-                                    @else
-                                        <a href="{{ route('listings.show', $listing) }}"
-                                            class="flex-1 flex items-center justify-center rounded bg-[#7D5A50] py-1 text-[11px] font-semibold text-white">
-                                            Voir l'annonce &rarr;
+                                           class="relative z-10 hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E8E0D9] bg-white text-[#3F3430] transition hover:bg-[#FAF8F5] sm:flex"
+                                           aria-label="Appeler {{ $sellerName ?: 'le vendeur' }}" title="Appeler">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
                                         </a>
                                     @endif
                                 </div>
                             </div>
-                        </div>
+                        </article>
+                    @endforeach
+                </div>
 
-                        <!-- DESKTOP : Colonne Photo (lg) -->
-                        <div class="hidden lg:block">
-                            <a href="{{ route('listings.show', $listing) }}" class="relative block h-22 w-28 overflow-hidden rounded bg-slate-100 border border-slate-200 shrink-0">
-                                <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $listing->title }}"
-                                    onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
-                                    class="h-full w-full object-cover transition duration-150 group-hover:scale-105">
-                                
-                                @if ($listing->photos->count() > 1)
-                                    <span class="absolute bottom-1 right-1 rounded bg-black/75 px-1 py-0.5 text-[9px] font-semibold text-white">
-                                        {{ $listing->photos->count() }} photos
-                                    </span>
-                                @endif
-                            </a>
+                {{-- Mobile : chargement progressif --}}
+                @if ($listings->hasMorePages())
+                    <div class="mt-6 flex flex-col items-center gap-3 sm:hidden">
+                        <p class="text-[13px] text-[#5C4F49]">{{ $listings->lastItem() }} annonces vues sur {{ $listings->total() }}</p>
+                        <div class="h-1 w-44 overflow-hidden rounded bg-[#E8E0D9]" aria-hidden="true">
+                            <div class="h-full rounded bg-[#7D5A50]" style="width: {{ round(($listings->lastItem() ?? 0) / max(1, $listings->total()) * 100) }}%"></div>
                         </div>
-
-                        <!-- DESKTOP : Colonne Titre & Infos -->
-                        <div class="hidden lg:block min-w-0">
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="font-bold text-[#7D5A50]">{{ $listing->category->name }}</span>
-                                <span class="text-slate-300">•</span>
-                                <span class="font-semibold text-slate-500">{{ $listing->type === 'offer' ? 'Offre' : 'Demande' }}</span>
-                            </div>
-                            <h3 class="mt-0.5 text-sm font-bold text-slate-900 leading-snug">
-                                <a href="{{ route('listings.show', $listing) }}" class="hover:text-[#7D5A50] transition">
-                                    {{ $listing->title }}
-                                </a>
-                            </h3>
-                            <p class="mt-0.5 text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-                                <span>Produit : <strong class="text-slate-700">{{ $listing->product }}</strong></span>
-                                @if ($listing->is_available_immediately)
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        Immédiat
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
-                                        Dispo {{ $listing->available_from->format('d/m/Y') }}
-                                    </span>
-                                @endif
-                            </p>
-                        </div>
-
-                        <!-- DESKTOP : Colonne Prix -->
-                        <div class="hidden lg:block">
-                            @if ($listing->price)
-                                <p class="text-sm font-bold text-[#b91c1c]">
-                                    {{ number_format((float) $listing->price, 0, ',', ' ') }} <span class="text-xs text-slate-600 font-normal">FCFA</span>
-                                    @if ($listing->unit)
-                                        <span class="block text-[10px] font-normal text-slate-500">/ {{ $listing->unit }}</span>
-                                    @endif
-                                </p>
-                            @else
-                                <span class="text-xs font-bold text-[#b91c1c]">Prix sur demande</span>
-                            @endif
-                        </div>
-
-                        <!-- DESKTOP : Colonne Quantité -->
-                        <div class="hidden lg:block">
-                            <p class="text-xs font-semibold text-slate-800">
-                                {{ $listing->quantity ? rtrim(rtrim($listing->quantity, '0'), '.').' '.$listing->unit : '—' }}
-                            </p>
-                        </div>
-
-                        <!-- DESKTOP : Colonne Localisation & Vendeur -->
-                        <div class="hidden lg:block min-w-0">
-                            <p class="flex items-center gap-1 text-xs font-semibold text-slate-800">
-                                <svg class="h-3 w-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span>{{ $listing->location }}</span>
-                            </p>
-                            <p class="truncate text-[11px] text-slate-500 mt-0.5">
-                                {{ $listing->user->name }}
-                            </p>
-                            <p class="text-[11px] text-slate-400 mt-0.5" title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">Publiée {{ $listing->created_at?->diffForHumans() }}</p>
-                        </div>
-
-                        <!-- DESKTOP : Colonne Actions -->
-                        <div class="hidden lg:block">
-                            @if ($phoneDigits)
-                                <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                                    <a href="https://wa.me/{{ $phoneDigits }}?text={{ $whatsAppMessage }}" target="_blank" rel="noopener" data-track-listing="{{ $listing->id }}" data-track-channel="whatsapp"
-                                        class="flex items-center justify-center gap-1 rounded bg-[#25D366] px-2 py-1.5 text-xs font-bold text-slate-900 transition hover:bg-[#20ba59]" title="WhatsApp">
-                                        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 175.216 175.552" xmlns="http://www.w3.org/2000/svg" fill="white"><path d="M87.44 0C38.986 0 .215 38.683.215 87.03c0 15.323 3.996 30.278 11.602 43.42L.001 175.552l46.3-12.14C59.126 170.68 73.14 174.19 87.44 174.19c48.455 0 87.776-38.683 87.776-87.03C175.216 38.683 135.895 0 87.44 0zm0 160.49c-13.457 0-26.636-3.62-38.07-10.46l-2.73-1.62-28.282 7.414 7.56-27.59-1.774-2.828C17.6 114.218 13.825 100.84 13.825 87.03c0-40.593 33.027-73.62 73.615-73.62 40.59 0 73.616 33.027 73.616 73.62 0 40.59-33.027 73.46-73.616 73.46z"/><path d="M129.08 104.918c-2.21-1.106-13.09-6.456-15.117-7.19-2.028-.737-3.504-1.106-4.98 1.106-1.476 2.21-5.718 7.19-7.011 8.666-1.292 1.476-2.584 1.66-4.797.554-2.21-1.106-9.335-3.44-17.78-10.975-6.572-5.868-11.013-13.113-12.305-15.323-1.292-2.21-.137-3.408 .97-4.51 .993-.993 2.21-2.585 3.317-3.878 1.106-1.292 1.476-2.21 2.21-3.686.737-1.476.37-2.769-.184-3.878-.554-1.106-4.98-12.027-6.826-16.46-1.797-4.325-3.624-3.737-4.98-3.804-1.292-.062-2.769-.075-4.244-.075-1.476 0-3.878.554-5.903 2.769-2.028 2.21-7.747 7.57-7.747 18.49s7.932 21.443 9.038 22.919c1.106 1.476 15.606 23.84 37.825 33.43 5.286 2.284 9.414 3.646 12.63 4.667 5.306 1.687 10.137 1.448 13.955.877 4.257-.636 13.09-5.351 14.937-10.516 1.845-5.165 1.845-9.593 1.291-10.516-.554-.922-2.028-1.476-4.24-2.582z"/></svg>
-                                        <span>WA</span>
-                                    </a>
-                                    <a href="tel:{{ $telPhone }}" data-track-listing="{{ $listing->id }}" data-track-channel="phone"
-                                        class="flex items-center justify-center gap-1 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50" title="Appeler">
-                                        <svg class="h-3 w-3 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                                        <span>Appel</span>
-                                    </a>
-                                    <a href="{{ route('listings.show', $listing) }}"
-                                        class="col-span-2 sm:col-span-1 flex items-center justify-center rounded border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                                        Détails
-                                    </a>
-                                </div>
-                            @else
-                                <a href="{{ route('listings.show', $listing) }}"
-                                    class="flex w-full items-center justify-center rounded bg-[#7D5A50] py-1.5 text-xs font-semibold text-white hover:bg-[#6b4d44]">
-                                    Consulter
-                                </a>
-                            @endif
-                        </div>
-                    </article>
-
-                    <!-- FORMAT GRILLE (Agriaffaires) -->
-                    <article class="agrikoom-card-grid hidden group rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden transition hover:border-slate-300">
-                        <div class="relative h-48 sm:h-52 w-full bg-slate-100 overflow-hidden">
-                            <img loading="lazy" decoding="async" src="{{ $imgSrc }}" alt="{{ $listing->title }}"
-                                onerror="this.onerror=null;this.src='{{ $fallbackSrc }}';"
-                                class="h-full w-full object-cover transition duration-150 group-hover:scale-102">
-                            <span class="absolute left-2.5 top-2.5 rounded px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white {{ $listing->type === 'offer' ? 'bg-[#7D5A50]' : 'bg-amber-600' }}">
-                                {{ $listing->type === 'offer' ? 'Offre' : 'Demande' }}
-                            </span>
-                            @if ($listing->photos->count() > 1)
-                                <span class="absolute right-2.5 top-2.5 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs">
-                                    {{ $listing->photos->count() }} photos
-                                </span>
-                            @endif
-                        </div>
-                        <div class="p-3.5">
-                            <div class="flex items-center justify-between text-xs text-slate-500">
-                                <span class="font-bold text-[#7D5A50]">{{ $listing->category->name }}</span>
-                                <span class="flex items-center gap-1 font-medium">
-                                    <svg class="h-3 w-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    {{ $listing->location }}
-                                </span>
-                            </div>
-                            <h3 class="mt-1 text-sm font-bold text-slate-900 line-clamp-1">
-                                <a href="{{ route('listings.show', $listing) }}" class="hover:text-[#7D5A50]">
-                                    {{ $listing->title }}
-                                </a>
-                            </h3>
-                            <p class="mt-0.5 text-[11px] text-slate-400" title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">Publiée {{ $listing->created_at?->diffForHumans() }}</p>
-                            <p class="mt-2 text-base font-bold text-slate-900">
-                                @if ($listing->price)
-                                    {{ number_format((float) $listing->price, 0, ',', ' ') }} <span class="text-xs text-[#7D5A50]">FCFA</span>
-                                @else
-                                    <span class="text-xs text-slate-500 font-semibold">Prix à débattre</span>
-                                @endif
-                            </p>
-                            <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-                                <span class="text-[11px] text-slate-500 truncate">{{ $listing->user->name }}</span>
-                                <a href="{{ route('listings.show', $listing) }}" class="font-bold text-[#7D5A50] hover:underline">
-                                    Voir détails &rarr;
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                @empty
-                    <div class="rounded-lg border border-slate-200 bg-white p-10 text-center">
-                        <p class="text-sm font-bold text-slate-900">Aucune annonce ne correspond à votre recherche</p>
-                        <p class="mt-1 text-xs text-slate-500">Modifiez vos mots-clés ou consultez tous les produits disponibles.</p>
-                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" wire:click="resetFilters" class="rounded bg-[#7D5A50] px-4 py-2 text-xs font-bold text-white hover:bg-[#6b4d44]">
-                                Voir tous les produits
-                            </button>
-                            <a href="{{ route('products.index') }}" class="rounded border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                                Catalogue complet
-                            </a>
-                        </div>
-                    </div>
-                @endforelse
-            </div>
-
-            <div class="pt-3">
-                {{ $listings->links(data: ['scrollTo' => '#liste-annonces']) }}
-            </div>
-
-            @if ($search || $type || $category || $location || $minPrice || $maxPrice || $availableNow)
-                <div class="rounded-lg border border-slate-200 bg-white p-4 text-center shadow-2xs">
-                    <p class="text-xs font-medium text-slate-600">Vous avez atteint la fin de cette catégorie ou sélection.</p>
-                    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                        <button type="button" wire:click="resetFilters" class="inline-flex items-center gap-1.5 rounded-md bg-[#7D5A50] px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#6b4d44] transition">
-                            <span>Voir tous les produits</span>
-                            <span aria-hidden="true">&rarr;</span>
+                        <button type="button" wire:click="loadMore" wire:loading.attr="disabled"
+                                class="flex h-12 w-full items-center justify-center rounded-xl border border-[#D7C7BC] bg-white text-[15px] font-bold">
+                            <span wire:loading.remove wire:target="loadMore">Afficher plus d'annonces</span>
+                            <span wire:loading wire:target="loadMore">Chargement…</span>
                         </button>
+                    </div>
+                @endif
+
+                {{-- Ordinateur et tablette : pagination --}}
+                <div class="mt-8 hidden sm:block">
+                    {{ $listings->links(data: ['scrollTo' => '#liste-annonces']) }}
+                </div>
+            @else
+                <div class="mt-2 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#D7C7BC] bg-white px-6 py-12 text-center">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#F4ECE6]">
+                        <svg class="h-6 w-6 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11h5"/></svg>
+                    </div>
+                    <h3 class="text-lg font-extrabold">
+                        Aucune annonce
+                        @if ($search !== '') pour « {{ $search }} »@endif
+                        @if ($location !== '') à {{ $location }}@endif
+                    </h3>
+                    <p class="max-w-md text-sm leading-relaxed text-[#5C4F49]">Élargissez la zone ou retirez un filtre. Vous pouvez aussi publier une demande : les vendeurs pourront vous contacter.</p>
+                    <div class="mt-1 flex flex-wrap justify-center gap-2">
+                        @if ($location !== '')
+                            <button type="button" wire:click="$set('location', '')" class="flex h-11 items-center rounded-xl border border-[#E1D7CF] bg-white px-4 text-sm font-bold hover:border-[#7D5A50]">Chercher dans tout le Sénégal</button>
+                        @endif
+                        <button type="button" wire:click="resetFilters" class="flex h-11 items-center rounded-xl border border-[#E1D7CF] bg-white px-4 text-sm font-bold hover:border-[#7D5A50]">Voir toutes les annonces</button>
+                        <a href="{{ route('listings.create') }}" class="flex h-11 items-center rounded-xl bg-[#7D5A50] px-4 text-sm font-bold text-white hover:bg-[#6b4d44]">Publier une annonce</a>
                     </div>
                 </div>
             @endif
         </section>
     </div>
-
-    <script>
-        window.agrikoomViewMode = window.agrikoomViewMode || 'list';
-
-        function setAgrikoomViewMode(mode) {
-            window.agrikoomViewMode = mode === 'grid' ? 'grid' : 'list';
-            var isGrid = window.agrikoomViewMode === 'grid';
-
-            var container = document.getElementById('agrikoom-listings-container');
-            var header = document.getElementById('agrikoom-list-header');
-            var btnList = document.getElementById('agrikoom-btn-list');
-            var btnGrid = document.getElementById('agrikoom-btn-grid');
-
-            if (container) {
-                if (isGrid) {
-                    container.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4';
-                } else {
-                    container.className = 'space-y-3 sm:space-y-2.5';
-                }
-            }
-
-            if (header) {
-                header.classList.toggle('lg:grid', !isGrid);
-            }
-
-            document.querySelectorAll('.agrikoom-card-list').forEach(function (el) {
-                el.classList.toggle('hidden', isGrid);
-                el.classList.toggle('lg:grid', !isGrid);
-            });
-            document.querySelectorAll('.agrikoom-card-grid').forEach(function (el) {
-                el.classList.toggle('hidden', !isGrid);
-            });
-
-            if (btnList && btnGrid) {
-                if (isGrid) {
-                    btnGrid.className = 'rounded p-1 bg-white text-slate-900 shadow-2xs';
-                    btnList.className = 'rounded p-1 text-slate-400 hover:text-slate-700';
-                } else {
-                    btnList.className = 'rounded p-1 bg-white text-slate-900 shadow-2xs';
-                    btnGrid.className = 'rounded p-1 text-slate-400 hover:text-slate-700';
-                }
-            }
-        }
-
-        document.addEventListener('livewire:init', function () {
-            if (window.Livewire && Livewire.hook) {
-                Livewire.hook('morph.updated', function () {
-                    setAgrikoomViewMode(window.agrikoomViewMode);
-                });
-            }
-        });
-    </script>
 </div>
