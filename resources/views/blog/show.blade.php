@@ -227,7 +227,7 @@
                     @if (count($toc) >= 2)
                         <nav aria-label="Sommaire" class="rounded-2xl border border-[#E8E0D9] bg-white p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-[#9A857A]">Sommaire</p>
-                            <ol class="mt-3 space-y-1">
+                            <ol class="mt-3 space-y-1" style="max-height:calc(100vh - 380px);min-height:120px;overflow-y:auto">
                                 @foreach ($toc as $item)
                                     <li><a href="#{{ $item['id'] }}" data-toc-link="{{ $item['id'] }}"
                                            class="block rounded-lg border-l-2 border-transparent py-1.5 pl-3 pr-2 text-sm leading-snug text-[#5C4A42] transition hover:text-[#7D5A50] {{ $item['level'] === 3 && collect($toc)->contains('level', 2) ? 'ml-3' : '' }}">{{ $item['text'] }}</a></li>
