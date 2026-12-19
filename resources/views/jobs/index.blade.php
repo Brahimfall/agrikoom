@@ -2,87 +2,89 @@
     title="Offres d'emploi agricole au Sénégal — Agrikoom"
     description="Consultez les offres d'emploi agricoles, agroalimentaires, terrain, production et commerce au Sénégal sur Agrikoom."
 >
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-            @include('jobs._tabs')
-            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
-                <div>
-                    <p class="text-sm font-extrabold uppercase tracking-wide text-[#7D5A50]">Emploi agricole</p>
-                    <h1 class="mt-2 text-3xl font-black text-slate-950">Offres d'emploi Agrikoom</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Opportunités agricoles, agroalimentaires, nutrition, terrain, production et commerce pour les profils du secteur.</p>
-                </div>
-                <div class="rounded-lg border border-[#7D5A50]/20 bg-[#7D5A50]/5 p-4">
-                    <p class="text-3xl font-black text-slate-950">{{ number_format($jobCount, 0, ',', ' ') }}</p>
-                    <p class="mt-1 text-sm font-bold text-[#5a3f38]">offres actives disponibles</p>
-                    @if (auth()->user()?->is_admin)
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            <a href="{{ route('admin.jobs.create') }}" class="inline-flex min-h-9 items-center rounded-md bg-[#7D5A50] px-3 text-xs font-bold text-white hover:bg-[#6b4d44]">+ Publier une offre</a>
-                            <a href="{{ route('admin.jobs.index') }}" class="inline-flex min-h-9 items-center rounded-md border border-[#7D5A50]/30 bg-white px-3 text-xs font-bold text-[#5a3f38] hover:bg-slate-50">Gérer les offres</a>
-                        </div>
-                    @endif
-                </div>
-            </div>
+    @php
+        $hasFilters = request()->filled('search') || request()->filled('location');
+        $chip = 'inline-flex h-8 items-center gap-0.5 rounded-full bg-[#F4ECE6] pl-3 pr-1 text-[13px] font-semibold text-[#5E4239]';
+        $chipX = 'flex h-7 w-7 items-center justify-center rounded-full text-base hover:bg-[#E9DCD2]';
+    @endphp
 
-            <form method="GET" action="{{ route('jobs.index') }}" class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_260px_120px]">
-                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Poste, entreprise, compétence..."
-                        class="min-h-11 rounded-md border-slate-300 text-sm shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
-                    <input type="text" name="location" value="{{ request('location') }}" placeholder="Lieu"
-                        class="min-h-11 rounded-md border-slate-300 text-sm shadow-sm focus:border-[#7D5A50] focus:ring-[#7D5A50]">
-                    <button class="min-h-11 rounded-md bg-[#7D5A50] px-4 text-sm font-extrabold text-white hover:bg-[#6b4d44]">Filtrer</button>
+    <div id="agk-emplois" class="bg-[#FAF8F5] text-[#2B211D]">
+    {{-- Styles de la page, générés par Tailwind et limités à #agk-emplois (aucune recompilation nécessaire) --}}
+    <style>@verbatim#agk-emplois .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}#agk-emplois .pointer-events-none{pointer-events:none}#agk-emplois .fixed{position:fixed}#agk-emplois .absolute{position:absolute}#agk-emplois .relative{position:relative}#agk-emplois .inset-x-0{left:0;right:0}#agk-emplois .bottom-0{bottom:0}#agk-emplois .left-3\.5{left:.875rem}#agk-emplois .top-1\/2{top:50%}#agk-emplois .z-10{z-index:10}#agk-emplois .z-40{z-index:40}#agk-emplois .mx-auto{margin-left:auto;margin-right:auto}#agk-emplois .-mb-px{margin-bottom:-1px}#agk-emplois .ml-1{margin-left:.25rem}#agk-emplois .mr-1{margin-right:.25rem}#agk-emplois .mt-0\.5{margin-top:.125rem}#agk-emplois .mt-1{margin-top:.25rem}#agk-emplois .mt-12{margin-top:3rem}#agk-emplois .mt-2{margin-top:.5rem}#agk-emplois .mt-3{margin-top:.75rem}#agk-emplois .mt-4{margin-top:1rem}#agk-emplois .mt-5{margin-top:1.25rem}#agk-emplois .mt-6{margin-top:1.5rem}#agk-emplois .mt-8{margin-top:2rem}#agk-emplois .mt-auto{margin-top:auto}#agk-emplois .line-clamp-2{-webkit-line-clamp:2}#agk-emplois .line-clamp-2,#agk-emplois .line-clamp-3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}#agk-emplois .line-clamp-3{-webkit-line-clamp:3}#agk-emplois .block{display:block}#agk-emplois .flex{display:flex}#agk-emplois .inline-flex{display:inline-flex}#agk-emplois .grid{display:grid}#agk-emplois .aspect-\[4\/3\]{aspect-ratio:4/3}#agk-emplois .h-10{height:2.5rem}#agk-emplois .h-11{height:2.75rem}#agk-emplois .h-12{height:3rem}#agk-emplois .h-14{height:3.5rem}#agk-emplois .h-3\.5{height:.875rem}#agk-emplois .h-4{height:1rem}#agk-emplois .h-6{height:1.5rem}#agk-emplois .h-7{height:1.75rem}#agk-emplois .h-8{height:2rem}#agk-emplois .h-9{height:2.25rem}#agk-emplois .h-\[18px\]{height:18px}#agk-emplois .h-full{height:100%}#agk-emplois .w-11{width:2.75rem}#agk-emplois .w-12{width:3rem}#agk-emplois .w-14{width:3.5rem}#agk-emplois .w-3\.5{width:.875rem}#agk-emplois .w-4{width:1rem}#agk-emplois .w-6{width:1.5rem}#agk-emplois .w-7{width:1.75rem}#agk-emplois .w-\[18px\]{width:18px}#agk-emplois .w-full{width:100%}#agk-emplois .min-w-0{min-width:0}#agk-emplois .max-w-2xl{max-width:42rem}#agk-emplois .max-w-6xl{max-width:72rem}#agk-emplois .max-w-7xl{max-width:80rem}#agk-emplois .max-w-full{max-width:100%}#agk-emplois .max-w-md{max-width:28rem}#agk-emplois .flex-1{flex:1 1 0%}#agk-emplois .shrink-0{flex-shrink:0}#agk-emplois .-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}#agk-emplois .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}#agk-emplois .flex-col{flex-direction:column}#agk-emplois .flex-wrap{flex-wrap:wrap}#agk-emplois .items-start{align-items:flex-start}#agk-emplois .items-end{align-items:flex-end}#agk-emplois .items-center{align-items:center}#agk-emplois .justify-center{justify-content:center}#agk-emplois .justify-between{justify-content:space-between}#agk-emplois .gap-0\.5{gap:.125rem}#agk-emplois .gap-1{gap:.25rem}#agk-emplois .gap-1\.5{gap:.375rem}#agk-emplois .gap-2{gap:.5rem}#agk-emplois .gap-3{gap:.75rem}#agk-emplois .gap-4{gap:1rem}#agk-emplois .gap-6{gap:1.5rem}#agk-emplois :is(.space-y-2>:not([hidden])~:not([hidden])){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}#agk-emplois :is(.space-y-7>:not([hidden])~:not([hidden])){--tw-space-y-reverse:0;margin-top:calc(1.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.75rem*var(--tw-space-y-reverse))}#agk-emplois .overflow-hidden{overflow:hidden}#agk-emplois .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#agk-emplois .whitespace-pre-line{white-space:pre-line}#agk-emplois .break-all{word-break:break-all}#agk-emplois .rounded-2xl{border-radius:1rem}#agk-emplois .rounded-full{border-radius:9999px}#agk-emplois .rounded-lg{border-radius:.5rem}#agk-emplois .rounded-md{border-radius:.375rem}#agk-emplois .rounded-xl{border-radius:.75rem}#agk-emplois .border{border-width:1px}#agk-emplois .border-b{border-bottom-width:1px}#agk-emplois .border-b-2{border-bottom-width:2px}#agk-emplois .border-t{border-top-width:1px}#agk-emplois .border-dashed{border-style:dashed}#agk-emplois .border-\[\#7D5A50\]{--tw-border-opacity:1;border-color:rgb(125 90 80/var(--tw-border-opacity,1))}#agk-emplois .border-\[\#D7C7BC\]{--tw-border-opacity:1;border-color:rgb(215 199 188/var(--tw-border-opacity,1))}#agk-emplois .border-\[\#E1D7CF\]{--tw-border-opacity:1;border-color:rgb(225 215 207/var(--tw-border-opacity,1))}#agk-emplois .border-\[\#E8E0D9\]{--tw-border-opacity:1;border-color:rgb(232 224 217/var(--tw-border-opacity,1))}#agk-emplois .border-\[\#EFE8E2\]{--tw-border-opacity:1;border-color:rgb(239 232 226/var(--tw-border-opacity,1))}#agk-emplois .border-transparent{border-color:transparent}#agk-emplois .bg-\[\#2B211D\]{--tw-bg-opacity:1;background-color:rgb(43 33 29/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#7D5A50\]{--tw-bg-opacity:1;background-color:rgb(125 90 80/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#EFE8E2\]{--tw-bg-opacity:1;background-color:rgb(239 232 226/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#F1ECE7\]{--tw-bg-opacity:1;background-color:rgb(241 236 231/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#F4ECE6\]{--tw-bg-opacity:1;background-color:rgb(244 236 230/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#F4EFEA\]{--tw-bg-opacity:1;background-color:rgb(244 239 234/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#FAF8F5\]{--tw-bg-opacity:1;background-color:rgb(250 248 245/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#FBEDEA\]{--tw-bg-opacity:1;background-color:rgb(251 237 234/var(--tw-bg-opacity,1))}#agk-emplois .bg-\[\#FEF3E2\]{--tw-bg-opacity:1;background-color:rgb(254 243 226/var(--tw-bg-opacity,1))}#agk-emplois .bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}#agk-emplois .bg-white\/95{background-color:hsla(0,0%,100%,.95)}#agk-emplois .object-cover{-o-object-fit:cover;object-fit:cover}#agk-emplois .p-2{padding:.5rem}#agk-emplois .p-3{padding:.75rem}#agk-emplois .p-5{padding:1.25rem}#agk-emplois .px-2{padding-left:.5rem;padding-right:.5rem}#agk-emplois .px-2\.5{padding-left:.625rem;padding-right:.625rem}#agk-emplois .px-3{padding-left:.75rem;padding-right:.75rem}#agk-emplois .px-4{padding-left:1rem;padding-right:1rem}#agk-emplois .px-5{padding-left:1.25rem;padding-right:1.25rem}#agk-emplois .px-6{padding-left:1.5rem;padding-right:1.5rem}#agk-emplois .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}#agk-emplois .py-1{padding-top:.25rem;padding-bottom:.25rem}#agk-emplois .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}#agk-emplois .py-12{padding-top:3rem;padding-bottom:3rem}#agk-emplois .py-2\.5{padding-top:.625rem;padding-bottom:.625rem}#agk-emplois .py-3{padding-top:.75rem;padding-bottom:.75rem}#agk-emplois .pb-16{padding-bottom:4rem}#agk-emplois .pb-24{padding-bottom:6rem}#agk-emplois .pb-3{padding-bottom:.75rem}#agk-emplois .pl-11{padding-left:2.75rem}#agk-emplois .pl-3{padding-left:.75rem}#agk-emplois .pr-1{padding-right:.25rem}#agk-emplois .pt-1{padding-top:.25rem}#agk-emplois .pt-14{padding-top:3.5rem}#agk-emplois .pt-3{padding-top:.75rem}#agk-emplois .pt-4{padding-top:1rem}#agk-emplois .pt-6{padding-top:1.5rem}#agk-emplois .text-center{text-align:center}#agk-emplois .text-2xl{font-size:1.5rem;line-height:2rem}#agk-emplois .text-\[11px\]{font-size:11px}#agk-emplois .text-\[13px\]{font-size:13px}#agk-emplois .text-\[15px\]{font-size:15px}#agk-emplois .text-base{font-size:1rem;line-height:1.5rem}#agk-emplois .text-lg{font-size:1.125rem;line-height:1.75rem}#agk-emplois .text-sm{font-size:.875rem;line-height:1.25rem}#agk-emplois .text-xl{font-size:1.25rem;line-height:1.75rem}#agk-emplois .text-xs{font-size:.75rem;line-height:1rem}#agk-emplois .font-bold{font-weight:700}#agk-emplois .font-extrabold{font-weight:800}#agk-emplois .font-medium{font-weight:500}#agk-emplois .font-semibold{font-weight:600}#agk-emplois .uppercase{text-transform:uppercase}#agk-emplois .leading-7{line-height:1.75rem}#agk-emplois .leading-relaxed{line-height:1.625}#agk-emplois .leading-snug{line-height:1.375}#agk-emplois .leading-tight{line-height:1.25}#agk-emplois .tracking-tight{letter-spacing:-.025em}#agk-emplois .tracking-wider{letter-spacing:.05em}#agk-emplois .text-\[\#1E7A45\]{--tw-text-opacity:1;color:rgb(30 122 69/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#2B211D\]{--tw-text-opacity:1;color:rgb(43 33 29/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#3F3430\]{--tw-text-opacity:1;color:rgb(63 52 48/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#5C4F49\]{--tw-text-opacity:1;color:rgb(92 79 73/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#5E4239\]{--tw-text-opacity:1;color:rgb(94 66 57/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#6B5E57\]{--tw-text-opacity:1;color:rgb(107 94 87/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#7D5A50\]{--tw-text-opacity:1;color:rgb(125 90 80/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#A1361F\]{--tw-text-opacity:1;color:rgb(161 54 31/var(--tw-text-opacity,1))}#agk-emplois .text-\[\#B45309\]{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}#agk-emplois .text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}#agk-emplois .backdrop-blur{--tw-backdrop-blur:blur(8px);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}#agk-emplois .transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}#agk-emplois .duration-200{transition-duration:.2s}#agk-emplois .duration-300{transition-duration:.3s}#agk-emplois .placeholder\:text-\[\#8A7A71\]::-moz-placeholder{--tw-text-opacity:1;color:rgb(138 122 113/var(--tw-text-opacity,1))}#agk-emplois .placeholder\:text-\[\#8A7A71\]::placeholder{--tw-text-opacity:1;color:rgb(138 122 113/var(--tw-text-opacity,1))}#agk-emplois .after\:absolute:after{content:var(--tw-content);position:absolute}#agk-emplois .after\:inset-0:after{content:var(--tw-content);inset:0}#agk-emplois .after\:content-\[\'\'\]:after{--tw-content:"";content:var(--tw-content)}#agk-emplois .hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}#agk-emplois .hover\:border-\[\#7D5A50\]:hover{--tw-border-opacity:1;border-color:rgb(125 90 80/var(--tw-border-opacity,1))}#agk-emplois .hover\:border-\[\#D7C7BC\]:hover{--tw-border-opacity:1;border-color:rgb(215 199 188/var(--tw-border-opacity,1))}#agk-emplois .hover\:bg-\[\#3d2b26\]:hover{--tw-bg-opacity:1;background-color:rgb(61 43 38/var(--tw-bg-opacity,1))}#agk-emplois .hover\:bg-\[\#6b4d44\]:hover{--tw-bg-opacity:1;background-color:rgb(107 77 68/var(--tw-bg-opacity,1))}#agk-emplois .hover\:bg-\[\#E9DCD2\]:hover{--tw-bg-opacity:1;background-color:rgb(233 220 210/var(--tw-bg-opacity,1))}#agk-emplois .hover\:text-\[\#2B211D\]:hover{--tw-text-opacity:1;color:rgb(43 33 29/var(--tw-text-opacity,1))}#agk-emplois .hover\:underline:hover{text-decoration-line:underline}#agk-emplois .hover\:shadow-\[0_10px_24px_rgba\(43\2c 33\2c 29\2c 0\.10\)\]:hover{--tw-shadow:0 10px 24px rgba(43,33,29,.1);--tw-shadow-colored:0 10px 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}#agk-emplois .hover\:shadow-\[0_10px_24px_rgba\(43\2c 33\2c 29\2c 0\.12\)\]:hover{--tw-shadow:0 10px 24px rgba(43,33,29,.12);--tw-shadow-colored:0 10px 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}#agk-emplois .focus\:border-\[\#7D5A50\]:focus{--tw-border-opacity:1;border-color:rgb(125 90 80/var(--tw-border-opacity,1))}#agk-emplois .focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}#agk-emplois .focus\:ring-\[\#7D5A50\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(125 90 80/var(--tw-ring-opacity,1))}#agk-emplois .focus-visible\:after\:rounded-2xl:focus-visible:after{content:var(--tw-content);border-radius:1rem}#agk-emplois .focus-visible\:after\:ring-2:focus-visible:after{content:var(--tw-content);--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}#agk-emplois .focus-visible\:after\:ring-\[\#7D5A50\]:focus-visible:after{content:var(--tw-content);--tw-ring-opacity:1;--tw-ring-color:rgb(125 90 80/var(--tw-ring-opacity,1))}#agk-emplois :is(.group:hover .group-hover\:scale-\[1\.04\]){--tw-scale-x:1.04;--tw-scale-y:1.04;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}#agk-emplois :is(.group:hover .group-hover\:text-\[\#7D5A50\]){--tw-text-opacity:1;color:rgb(125 90 80/var(--tw-text-opacity,1))}@media (prefers-reduced-motion:reduce){#agk-emplois .motion-reduce\:transition-none{transition-property:none}#agk-emplois .motion-reduce\:hover\:translate-y-0:hover{--tw-translate-y:0px;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}}@media (min-width:640px){#agk-emplois .sm\:grid-cols-\[minmax\(0\2c 2fr\)_minmax\(0\2c 1fr\)_auto\]{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto}#agk-emplois .sm\:gap-4{gap:1rem}#agk-emplois .sm\:p-3\.5{padding:.875rem}#agk-emplois .sm\:p-7{padding:1.75rem}#agk-emplois .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}#agk-emplois .sm\:pt-16{padding-top:4rem}#agk-emplois .sm\:pt-8{padding-top:2rem}#agk-emplois .sm\:text-2xl{font-size:1.5rem;line-height:2rem}#agk-emplois .sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}#agk-emplois .sm\:text-\[15px\]{font-size:15px}#agk-emplois .sm\:text-\[17px\]{font-size:17px}#agk-emplois .sm\:text-lg{font-size:1.125rem;line-height:1.75rem}#agk-emplois .sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){#agk-emplois .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){#agk-emplois .lg\:sticky{position:sticky}#agk-emplois .lg\:top-28{top:7rem}#agk-emplois .lg\:hidden{display:none}#agk-emplois .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}#agk-emplois .lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}#agk-emplois .lg\:grid-cols-\[minmax\(0\2c 1fr\)_320px\]{grid-template-columns:minmax(0,1fr) 320px}#agk-emplois .lg\:gap-8{gap:2rem}#agk-emplois .lg\:self-start{align-self:flex-start}#agk-emplois .lg\:px-8{padding-left:2rem;padding-right:2rem}#agk-emplois .lg\:pb-0{padding-bottom:0}}@media (min-width:1280px){#agk-emplois .xl\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@endverbatim</style>
+
+    <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        @include('jobs._tabs')
+
+        <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Emploi agricole</p>
+                <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Offres d'emploi agricole et agroalimentaire</h1>
+                <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">
+                    <strong class="text-[#2B211D]">{{ number_format($jobCount, 0, ',', ' ') }} offre{{ $jobCount > 1 ? 's' : '' }} ouverte{{ $jobCount > 1 ? 's' : '' }}</strong>
+                    en production, agroalimentaire, nutrition, terrain et commerce au Sénégal.
+                </p>
+            </div>
+            @if (auth()->user()?->is_admin)
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('admin.jobs.create') }}" class="inline-flex h-10 items-center rounded-lg bg-[#2B211D] px-4 text-sm font-bold text-white hover:bg-[#3d2b26]">+ Publier une offre</a>
+                    <a href="{{ route('admin.jobs.index') }}" class="inline-flex h-10 items-center rounded-lg border border-[#E1D7CF] bg-white px-4 text-sm font-bold hover:border-[#7D5A50]">Gérer les offres</a>
                 </div>
-            </form>
+            @endif
         </div>
-    </section>
 
-    <section class="bg-slate-50 py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid gap-4 lg:grid-cols-2">
-                @forelse ($jobs as $job)
-                    <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div>
-                                <a href="{{ route('jobs.show', $job) }}" class="text-lg font-black text-slate-950 hover:text-[#7D5A50]">{{ $job->title }}</a>
-                                <p class="mt-1 text-sm font-semibold text-slate-600">{{ $job->company ?? 'Entreprise non renseignee' }}</p>
-                            </div>
-                            @if ($job->deadline)
-                                <span class="w-fit rounded-md bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">Avant {{ $job->deadline->format('d/m/Y') }}</span>
-                            @endif
-                        </div>
-
-                        <div class="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-600">
-                            @if ($job->location)
-                                <span class="rounded-md bg-slate-100 px-2.5 py-1">{{ $job->location }}</span>
-                            @endif
-                            @if ($job->contract_type)
-                                <span class="rounded-md bg-slate-100 px-2.5 py-1">{{ $job->contract_type }}</span>
-                            @endif
-                        </div>
-
-                        <p class="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">{{ $job->summary }}</p>
-
-                        <div class="mt-5 flex flex-wrap gap-2">
-                            <a href="{{ route('jobs.show', $job) }}" class="inline-flex min-h-10 items-center rounded-md border border-slate-300 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">Voir détails</a>
-                            @if ($job->apply_email)
-                                <a href="mailto:{{ $job->apply_email }}?subject=Candidature - {{ rawurlencode($job->title) }}" class="inline-flex min-h-10 items-center rounded-md bg-[#7D5A50] px-4 text-sm font-bold text-white hover:bg-[#6b4d44]">Postuler par email</a>
-                            @elseif ($job->apply_url)
-                                <a href="{{ $job->apply_url }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center rounded-md bg-[#7D5A50] px-4 text-sm font-bold text-white hover:bg-[#6b4d44]">Postuler</a>
-                            @endif
-                        </div>
-                    </article>
-                @empty
-                    <div class="rounded-lg border border-slate-200 bg-white p-8 text-center lg:col-span-2">
-                        <p class="font-bold text-slate-950">Aucune offre ne correspond à votre recherche.</p>
-                        <a href="{{ route('jobs.index') }}" class="mt-3 inline-flex text-sm font-bold text-[#7D5A50] hover:text-[#5a3f38]">Voir toutes les offres</a>
-                    </div>
-                @endforelse
+        {{-- Recherche --}}
+        <form method="GET" action="{{ route('jobs.index') }}" role="search"
+              class="mt-5 grid gap-2 rounded-2xl border border-[#E1D7CF] bg-white p-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
+            <div class="relative">
+                <label for="job-search" class="sr-only">Poste, entreprise ou compétence</label>
+                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                <input id="job-search" type="search" name="search" value="{{ request('search') }}" placeholder="Poste, entreprise, compétence…"
+                       class="h-12 w-full rounded-xl border-transparent bg-[#FAF8F5] pl-11 text-[15px] placeholder:text-[#8A7A71] focus:border-[#7D5A50] focus:ring-[#7D5A50]">
             </div>
-
-            <div class="mt-6">
-                {{ $jobs->links() }}
+            <div class="relative">
+                <label for="job-location" class="sr-only">Lieu</label>
+                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                <input id="job-location" type="text" name="location" value="{{ request('location') }}" placeholder="Dakar, Thiès…"
+                       class="h-12 w-full rounded-xl border-transparent bg-[#FAF8F5] pl-11 text-[15px] placeholder:text-[#8A7A71] focus:border-[#7D5A50] focus:ring-[#7D5A50]">
             </div>
+            <button type="submit" class="h-12 rounded-xl bg-[#7D5A50] px-6 text-[15px] font-bold text-white transition hover:bg-[#6b4d44]">Rechercher</button>
+        </form>
+
+        {{-- Résultats --}}
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+            <h2 class="mr-1 text-sm sm:text-[15px]"><strong>{{ $jobs->total() }} offre{{ $jobs->total() > 1 ? 's' : '' }}</strong>
+                @if ($jobs->lastPage() > 1)<span class="text-[#6B5E57]">· page {{ $jobs->currentPage() }} sur {{ $jobs->lastPage() }}</span>@endif
+            </h2>
+            @if (request()->filled('search'))
+                <span class="{{ $chip }}">« {{ request('search') }} »<a href="{{ request()->fullUrlWithQuery(['search' => null, 'page' => null]) }}" class="{{ $chipX }}" aria-label="Retirer la recherche">×</a></span>
+            @endif
+            @if (request()->filled('location'))
+                <span class="{{ $chip }}">{{ request('location') }}<a href="{{ request()->fullUrlWithQuery(['location' => null, 'page' => null]) }}" class="{{ $chipX }}" aria-label="Retirer le lieu">×</a></span>
+            @endif
+            @if ($hasFilters)
+                <a href="{{ route('jobs.index') }}" class="ml-1 text-[13px] font-bold text-[#7D5A50] hover:underline">Tout effacer</a>
+            @endif
         </div>
-    </section>
+
+        @if ($jobs->count())
+            <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                @foreach ($jobs as $job)
+                    @include('jobs._card', ['job' => $job])
+                @endforeach
+            </div>
+            <div class="mt-8">{{ $jobs->links() }}</div>
+        @else
+            <div class="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#D7C7BC] bg-white px-6 py-12 text-center">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#F4ECE6]">
+                    <svg class="h-6 w-6 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11h5"/></svg>
+                </div>
+                <h3 class="text-lg font-extrabold">Aucune offre ne correspond à votre recherche</h3>
+                <p class="max-w-md text-sm leading-relaxed text-[#5C4F49]">Essayez un autre mot-clé ou élargissez le lieu. De nouvelles offres sont publiées régulièrement.</p>
+                <a href="{{ route('jobs.index') }}" class="flex h-11 items-center rounded-xl bg-[#7D5A50] px-5 text-sm font-bold text-white hover:bg-[#6b4d44]">Voir toutes les offres</a>
+            </div>
+        @endif
+    </div>
 
     @include('jobs._marketplace')
+    </div>
 </x-app-layout>

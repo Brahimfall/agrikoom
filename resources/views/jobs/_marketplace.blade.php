@@ -1,36 +1,41 @@
 @if (($marketplaceListings ?? collect())->isNotEmpty())
-    <section class="border-t border-slate-200 bg-white py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex items-end justify-between gap-4">
-                <div>
-                    <p class="text-xs font-extrabold uppercase tracking-wide text-[#7D5A50]">Marketplace agricole</p>
-                    <h2 class="mt-1 text-lg font-black text-slate-950">Jetez un coup d'œil aux dernières annonces</h2>
-                    <p class="mt-1 text-sm text-slate-600">Matériel, bétail, récoltes et intrants vendus directement par les producteurs du Sénégal.</p>
-                </div>
-                <a href="{{ route('home') }}#categories" class="hidden shrink-0 text-sm font-bold text-[#7D5A50] hover:underline sm:block">Voir les {{ $listingCount }} annonces &rarr;</a>
+    @php
+        $mkLabels = ['Cereales' => 'Céréales', 'Legumes' => 'Légumes', 'Elevage' => 'Élevage', 'Materiel agricole' => 'Matériel agricole', 'Legumineuses' => 'Légumineuses'];
+    @endphp
+    <section class="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pt-16 lg:px-8" aria-labelledby="jobs-marketplace">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Marketplace agricole</p>
+                <h2 id="jobs-marketplace" class="mt-1 text-2xl font-extrabold tracking-tight">Les dernières annonces</h2>
+                <p class="mt-1 text-sm text-[#5C4F49]">Matériel, bétail, récoltes et intrants vendus directement par les producteurs du Sénégal.</p>
             </div>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($marketplaceListings as $item)
-                    @php
-                        $photo = $item->photos->first();
-                        $img = $photo ? Storage::url($photo->path) : $item->category?->image_url;
-                    @endphp
-                    <a href="{{ route('listings.show', $item) }}" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300 hover:shadow-md">
-                        <div class="aspect-[4/3] bg-slate-100">
-                            @if ($img)
-                                <img src="{{ $img }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
-                            @endif
-                        </div>
-                        <div class="p-3.5">
-                            <p class="text-[11px] font-semibold uppercase text-[#7D5A50]">{{ $item->category->name ?? '' }}</p>
-                            <h3 class="mt-1 line-clamp-2 text-sm font-bold text-slate-950">{{ $item->title }}</h3>
-                            <p class="mt-1.5 text-sm font-bold text-slate-900">{{ $item->price ? number_format((float) $item->price, 0, ',', ' ').' FCFA' : 'Prix à négocier' }}</p>
-                            <p class="mt-1 text-[11px] text-slate-500">{{ $item->location }} · Publiée {{ $item->created_at?->diffForHumans() }}</p>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-            <a href="{{ route('home') }}#categories" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#7D5A50]/30 text-sm font-bold text-[#5a3f38] hover:bg-slate-50 sm:hidden">Voir les {{ $listingCount }} annonces</a>
+            <a href="{{ route('home') }}#categories" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
+                Voir les {{ $listingCount }} annonces
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            @foreach ($marketplaceListings as $item)
+                @php
+                    $photo = $item->photos->first();
+                    $img = $photo ? \Illuminate\Support\Facades\Storage::url($photo->path) : $item->category?->image_url;
+                @endphp
+                <a href="{{ route('listings.show', $item) }}" class="group flex flex-col overflow-hidden rounded-2xl border border-[#E8E0D9] bg-white transition hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.12)] motion-reduce:hover:translate-y-0">
+                    <div class="aspect-[4/3] overflow-hidden bg-[#F1ECE7]">
+                        @if ($img)
+                            <img src="{{ $img }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] motion-reduce:transition-none">
+                        @endif
+                    </div>
+                    <div class="flex flex-1 flex-col gap-1 p-3 sm:p-3.5">
+                        @if ($item->category)
+                            <p class="text-xs font-bold text-[#7D5A50]">{{ $mkLabels[$item->category->name] ?? $item->category->name }}</p>
+                        @endif
+                        <h3 class="line-clamp-2 text-[13px] font-bold leading-snug sm:text-[15px]">{{ $item->title }}</h3>
+                        <p class="text-base font-extrabold sm:text-lg">{{ $item->price ? number_format((float) $item->price, 0, ',', ' ') : 'Prix sur demande' }} @if ($item->price)<span class="text-[11px] font-bold sm:text-xs">FCFA</span>@endif</p>
+                        <p class="mt-auto truncate pt-1 text-[11px] text-[#6B5E57] sm:text-xs">{{ $item->location }}</p>
+                    </div>
+                </a>
+            @endforeach
         </div>
     </section>
 @endif
