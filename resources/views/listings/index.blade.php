@@ -1,203 +1,152 @@
 <x-app-layout :canonical="route('home')">
-    {{-- HERO SECTION with background image --}}
-    <section class="relative w-full overflow-hidden" style="min-height: 320px;">
-        <div class="absolute inset-0">
-            <img src="{{ asset('assets/home/agri_tracteur.jpg') }}"
-                 alt="Agriculture au Sénégal"
-                 class="h-full w-full object-cover object-center"
-                 style="filter: brightness(0.42);">
-        </div>
-        <div class="absolute inset-0 bg-gradient-to-b from-[#4a342e]/70 via-[#4a342e]/30 to-[#4a342e]/80"></div>
+    {{-- ══════════════════════════════════════════════════════════════
+         PAGE D'ACCUEIL — refonte UX/UI
+         Mêmes données, mêmes liens et mêmes paramètres de recherche qu'avant.
+    ══════════════════════════════════════════════════════════════ --}}
+    @php
+        $catLabels = ['Cereales' => 'Céréales', 'Legumes' => 'Légumes', 'Elevage' => 'Élevage', 'Materiel agricole' => 'Matériel agricole', 'Legumineuses' => 'Légumineuses'];
+        $catLabel = fn (?string $name) => $name ? ($catLabels[$name] ?? $name) : '';
+        $heroField = 'h-12 w-full rounded-xl border-[#E1D7CF] bg-white text-[15px] text-[#2B211D] focus:border-[#7D5A50] focus:ring-[#7D5A50]';
+    @endphp
 
-        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="pt-9 pb-4 sm:pt-12 sm:pb-5">
-                <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl" style="text-shadow: 0 2px 8px rgba(0,0,0,0.5);">
-                    Le marché agricole du Sénégal
-                </h1>
-                <p class="mt-2 text-sm sm:text-base text-white/85 max-w-2xl">
-                    Achetez et vendez directement : matériel, bétail, céréales, légumes et intrants.
-                    <span class="font-semibold text-white">{{ number_format($stats['active'] ?? 0, 0, ',', ' ') }} annonces actives</span>
-                    &bull;
-                    <span class="font-semibold text-white/90">14 régions couvertes</span>
-                </p>
+    <div id="agk-accueil" class="bg-[#FAF8F5] text-[#2B211D]">
+    {{-- Styles de la page, générés par Tailwind et limités à #agk-accueil (aucune recompilation nécessaire) --}}
+    <style>@verbatim#agk-accueil .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}#agk-accueil .pointer-events-none{pointer-events:none}#agk-accueil .fixed{position:fixed}#agk-accueil .absolute{position:absolute}#agk-accueil .relative{position:relative}#agk-accueil .inset-0{inset:0}#agk-accueil .inset-x-0{left:0;right:0}#agk-accueil .bottom-0{bottom:0}#agk-accueil .bottom-2{bottom:.5rem}#agk-accueil .left-2{left:.5rem}#agk-accueil .left-3\.5{left:.875rem}#agk-accueil .right-2{right:.5rem}#agk-accueil .top-1\/2{top:50%}#agk-accueil .top-2{top:.5rem}#agk-accueil .z-10{z-index:10}#agk-accueil .z-50{z-index:50}#agk-accueil .-mx-4{margin-left:-1rem;margin-right:-1rem}#agk-accueil .mx-auto{margin-left:auto;margin-right:auto}#agk-accueil .mb-2{margin-bottom:.5rem}#agk-accueil .mb-2\.5{margin-bottom:.625rem}#agk-accueil .mb-5{margin-bottom:1.25rem}#agk-accueil .ml-1{margin-left:.25rem}#agk-accueil .ml-auto{margin-left:auto}#agk-accueil .mr-1{margin-right:.25rem}#agk-accueil .mt-0\.5{margin-top:.125rem}#agk-accueil .mt-1{margin-top:.25rem}#agk-accueil .mt-1\.5{margin-top:.375rem}#agk-accueil .mt-2{margin-top:.5rem}#agk-accueil .mt-3{margin-top:.75rem}#agk-accueil .mt-4{margin-top:1rem}#agk-accueil .mt-5{margin-top:1.25rem}#agk-accueil .mt-6{margin-top:1.5rem}#agk-accueil .mt-7{margin-top:1.75rem}#agk-accueil .mt-8{margin-top:2rem}#agk-accueil .mt-auto{margin-top:auto}#agk-accueil .line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#agk-accueil .block{display:block}#agk-accueil .flex{display:flex}#agk-accueil .inline-flex{display:inline-flex}#agk-accueil .table{display:table}#agk-accueil .grid{display:grid}#agk-accueil .hidden{display:none}#agk-accueil .aspect-\[16\/9\]{aspect-ratio:16/9}#agk-accueil .aspect-\[4\/3\]{aspect-ratio:4/3}#agk-accueil .h-1{height:.25rem}#agk-accueil .h-10{height:2.5rem}#agk-accueil .h-11{height:2.75rem}#agk-accueil .h-12{height:3rem}#agk-accueil .h-14{height:3.5rem}#agk-accueil .h-2{height:.5rem}#agk-accueil .h-3\.5{height:.875rem}#agk-accueil .h-4{height:1rem}#agk-accueil .h-5{height:1.25rem}#agk-accueil .h-6{height:1.5rem}#agk-accueil .h-7{height:1.75rem}#agk-accueil .h-8{height:2rem}#agk-accueil .h-9{height:2.25rem}#agk-accueil .h-\[18px\]{height:18px}#agk-accueil .h-\[3px\]{height:3px}#agk-accueil .h-full{height:100%}#agk-accueil .h-px{height:1px}#agk-accueil .max-h-\[88vh\]{max-height:88vh}#agk-accueil .min-h-\[2\.75em\]{min-height:2.75em}#agk-accueil .min-h-\[2\.7em\]{min-height:2.7em}#agk-accueil .w-1\/2{width:50%}#agk-accueil .w-10{width:2.5rem}#agk-accueil .w-14{width:3.5rem}#agk-accueil .w-2{width:.5rem}#agk-accueil .w-3\.5{width:.875rem}#agk-accueil .w-4{width:1rem}#agk-accueil .w-44{width:11rem}#agk-accueil .w-5{width:1.25rem}#agk-accueil .w-6{width:1.5rem}#agk-accueil .w-7{width:1.75rem}#agk-accueil .w-8{width:2rem}#agk-accueil .w-9{width:2.25rem}#agk-accueil .w-\[18px\]{width:18px}#agk-accueil .w-\[270px\]{width:270px}#agk-accueil .w-full{width:100%}#agk-accueil .min-w-0{min-width:0}#agk-accueil .min-w-\[1\.25rem\]{min-width:1.25rem}#agk-accueil .max-w-2xl{max-width:42rem}#agk-accueil .max-w-3xl{max-width:48rem}#agk-accueil .max-w-7xl{max-width:80rem}#agk-accueil .max-w-md{max-width:28rem}#agk-accueil .flex-1{flex:1 1 0%}#agk-accueil .shrink-0{flex-shrink:0}#agk-accueil .-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}#agk-accueil .animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}#agk-accueil .cursor-pointer{cursor:pointer}#agk-accueil .snap-x{scroll-snap-type:x var(--tw-scroll-snap-strictness)}#agk-accueil .snap-mandatory{--tw-scroll-snap-strictness:mandatory}#agk-accueil .snap-start{scroll-snap-align:start}#agk-accueil .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}#agk-accueil .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}#agk-accueil .flex-col{flex-direction:column}#agk-accueil .flex-wrap{flex-wrap:wrap}#agk-accueil .items-start{align-items:flex-start}#agk-accueil .items-end{align-items:flex-end}#agk-accueil .items-center{align-items:center}#agk-accueil .items-baseline{align-items:baseline}#agk-accueil .justify-end{justify-content:flex-end}#agk-accueil .justify-center{justify-content:center}#agk-accueil .justify-between{justify-content:space-between}#agk-accueil .gap-0\.5{gap:.125rem}#agk-accueil .gap-1{gap:.25rem}#agk-accueil .gap-1\.5{gap:.375rem}#agk-accueil .gap-2{gap:.5rem}#agk-accueil .gap-2\.5{gap:.625rem}#agk-accueil .gap-3{gap:.75rem}#agk-accueil .gap-4{gap:1rem}#agk-accueil .gap-5{gap:1.25rem}#agk-accueil .gap-6{gap:1.5rem}#agk-accueil .gap-x-1{-moz-column-gap:.25rem;column-gap:.25rem}#agk-accueil .gap-x-6{-moz-column-gap:1.5rem;column-gap:1.5rem}#agk-accueil .gap-y-3{row-gap:.75rem}#agk-accueil :is(.space-y-1>:not([hidden])~:not([hidden])){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}#agk-accueil :is(.space-y-5>:not([hidden])~:not([hidden])){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}#agk-accueil .self-start{align-self:flex-start}#agk-accueil .overflow-hidden{overflow:hidden}#agk-accueil .overflow-x-auto{overflow-x:auto}#agk-accueil .overflow-y-auto{overflow-y:auto}#agk-accueil .truncate{overflow:hidden;text-overflow:ellipsis}#agk-accueil .truncate,#agk-accueil .whitespace-nowrap{white-space:nowrap}#agk-accueil .rounded{border-radius:.25rem}#agk-accueil .rounded-2xl{border-radius:1rem}#agk-accueil .rounded-3xl{border-radius:1.5rem}#agk-accueil .rounded-full{border-radius:9999px}#agk-accueil .rounded-lg{border-radius:.5rem}#agk-accueil .rounded-md{border-radius:.375rem}#agk-accueil .rounded-xl{border-radius:.75rem}#agk-accueil .rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}#agk-accueil .border{border-width:1px}#agk-accueil .border-b{border-bottom-width:1px}#agk-accueil .border-t{border-top-width:1px}#agk-accueil .border-dashed{border-style:dashed}#agk-accueil .border-\[\#7D5A50\]\/20{border-color:rgba(125,90,80,.2)}#agk-accueil .border-\[\#C9B8AC\]{--tw-border-opacity:1;border-color:rgb(201 184 172/var(--tw-border-opacity,1))}#agk-accueil .border-\[\#CFE6D7\]{--tw-border-opacity:1;border-color:rgb(207 230 215/var(--tw-border-opacity,1))}#agk-accueil .border-\[\#D7C7BC\]{--tw-border-opacity:1;border-color:rgb(215 199 188/var(--tw-border-opacity,1))}#agk-accueil .border-\[\#E1D7CF\]{--tw-border-opacity:1;border-color:rgb(225 215 207/var(--tw-border-opacity,1))}#agk-accueil .border-\[\#E8E0D9\]{--tw-border-opacity:1;border-color:rgb(232 224 217/var(--tw-border-opacity,1))}#agk-accueil .border-\[\#EFE8E2\]{--tw-border-opacity:1;border-color:rgb(239 232 226/var(--tw-border-opacity,1))}#agk-accueil .border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}#agk-accueil .border-emerald-500\/30{border-color:rgba(16,185,129,.3)}#agk-accueil .border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}#agk-accueil .border-rose-500\/30{border-color:rgba(244,63,94,.3)}#agk-accueil .border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}#agk-accueil .border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}#agk-accueil .border-transparent{border-color:transparent}#agk-accueil .border-white\/15{border-color:hsla(0,0%,100%,.15)}#agk-accueil .border-white\/25{border-color:hsla(0,0%,100%,.25)}#agk-accueil .bg-\[\#2B211D\]{--tw-bg-opacity:1;background-color:rgb(43 33 29/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#2B211D\]\/80{background-color:rgba(43,33,29,.8)}#agk-accueil .bg-\[\#2E9457\]{--tw-bg-opacity:1;background-color:rgb(46 148 87/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#7D5A50\]{--tw-bg-opacity:1;background-color:rgb(125 90 80/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#8A7A71\]{--tw-bg-opacity:1;background-color:rgb(138 122 113/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#B45309\]{--tw-bg-opacity:1;background-color:rgb(180 83 9/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#C8472B\]{--tw-bg-opacity:1;background-color:rgb(200 71 43/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#E8E0D9\]{--tw-bg-opacity:1;background-color:rgb(232 224 217/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#EAF5EE\]{--tw-bg-opacity:1;background-color:rgb(234 245 238/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#EEF7F1\]{--tw-bg-opacity:1;background-color:rgb(238 247 241/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#EFE8E2\]{--tw-bg-opacity:1;background-color:rgb(239 232 226/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#EFEAE6\]{--tw-bg-opacity:1;background-color:rgb(239 234 230/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#F1ECE7\]{--tw-bg-opacity:1;background-color:rgb(241 236 231/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#F4ECE6\]{--tw-bg-opacity:1;background-color:rgb(244 236 230/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#F4EFEA\]{--tw-bg-opacity:1;background-color:rgb(244 239 234/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#FAF8F5\]{--tw-bg-opacity:1;background-color:rgb(250 248 245/var(--tw-bg-opacity,1))}#agk-accueil .bg-\[\#FBEDEA\]{--tw-bg-opacity:1;background-color:rgb(251 237 234/var(--tw-bg-opacity,1))}#agk-accueil .bg-black\/50{background-color:rgba(0,0,0,.5)}#agk-accueil .bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}#agk-accueil .bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}#agk-accueil .bg-emerald-950\/70{background-color:rgba(2,44,34,.7)}#agk-accueil .bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}#agk-accueil .bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}#agk-accueil .bg-rose-950\/70{background-color:rgba(76,5,25,.7)}#agk-accueil .bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}#agk-accueil .bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}#agk-accueil .bg-slate-800\/80{background-color:rgba(30,41,59,.8)}#agk-accueil .bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}#agk-accueil .bg-white\/10{background-color:hsla(0,0%,100%,.1)}#agk-accueil .bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}#agk-accueil .bg-gradient-to-t{background-image:linear-gradient(to top,var(--tw-gradient-stops))}#agk-accueil .from-\[\#2B211D\]\/60{--tw-gradient-from:rgba(43,33,29,.6) var(--tw-gradient-from-position);--tw-gradient-to:rgba(43,33,29,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}#agk-accueil .from-\[\#2B211D\]\/85{--tw-gradient-from:rgba(43,33,29,.85) var(--tw-gradient-from-position);--tw-gradient-to:rgba(43,33,29,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}#agk-accueil .via-\[\#2B211D\]\/25{--tw-gradient-to:rgba(43,33,29,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),rgba(43,33,29,.25) var(--tw-gradient-via-position),var(--tw-gradient-to)}#agk-accueil .via-\[\#3d2b26\]\/50{--tw-gradient-to:rgba(61,43,38,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),rgba(61,43,38,.5) var(--tw-gradient-via-position),var(--tw-gradient-to)}#agk-accueil .to-\[\#2B211D\]\/90{--tw-gradient-to:rgba(43,33,29,.9) var(--tw-gradient-to-position)}#agk-accueil .to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}#agk-accueil .object-cover{-o-object-fit:cover;object-fit:cover}#agk-accueil .object-center{-o-object-position:center;object-position:center}#agk-accueil .p-1{padding:.25rem}#agk-accueil .p-2{padding:.5rem}#agk-accueil .p-2\.5{padding:.625rem}#agk-accueil .p-3{padding:.75rem}#agk-accueil .p-4{padding:1rem}#agk-accueil .p-6{padding:1.5rem}#agk-accueil .px-1{padding-left:.25rem;padding-right:.25rem}#agk-accueil .px-1\.5{padding-left:.375rem;padding-right:.375rem}#agk-accueil .px-2{padding-left:.5rem;padding-right:.5rem}#agk-accueil .px-3{padding-left:.75rem;padding-right:.75rem}#agk-accueil .px-4{padding-left:1rem;padding-right:1rem}#agk-accueil .px-5{padding-left:1.25rem;padding-right:1.25rem}#agk-accueil .px-6{padding-left:1.5rem;padding-right:1.5rem}#agk-accueil .py-0{padding-top:0;padding-bottom:0}#agk-accueil .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}#agk-accueil .py-1{padding-top:.25rem;padding-bottom:.25rem}#agk-accueil .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}#agk-accueil .py-12{padding-top:3rem;padding-bottom:3rem}#agk-accueil .py-3{padding-top:.75rem;padding-bottom:.75rem}#agk-accueil .py-5{padding-top:1.25rem;padding-bottom:1.25rem}#agk-accueil .py-8{padding-top:2rem;padding-bottom:2rem}#agk-accueil .pb-16{padding-bottom:4rem}#agk-accueil .pb-2{padding-bottom:.5rem}#agk-accueil .pb-3{padding-bottom:.75rem}#agk-accueil .pb-6{padding-bottom:1.5rem}#agk-accueil .pb-8{padding-bottom:2rem}#agk-accueil .pl-11{padding-left:2.75rem}#agk-accueil .pl-3{padding-left:.75rem}#agk-accueil .pr-1{padding-right:.25rem}#agk-accueil .pr-8{padding-right:2rem}#agk-accueil .pt-10{padding-top:2.5rem}#agk-accueil .pt-12{padding-top:3rem}#agk-accueil .pt-14{padding-top:3.5rem}#agk-accueil .pt-2{padding-top:.5rem}#agk-accueil .pt-3{padding-top:.75rem}#agk-accueil .pt-4{padding-top:1rem}#agk-accueil .pt-5{padding-top:1.25rem}#agk-accueil .text-center{text-align:center}#agk-accueil .text-2xl{font-size:1.5rem;line-height:2rem}#agk-accueil .text-3xl{font-size:1.875rem;line-height:2.25rem}#agk-accueil .text-\[11px\]{font-size:11px}#agk-accueil .text-\[13px\]{font-size:13px}#agk-accueil .text-\[15px\]{font-size:15px}#agk-accueil .text-base{font-size:1rem;line-height:1.5rem}#agk-accueil .text-lg{font-size:1.125rem;line-height:1.75rem}#agk-accueil .text-sm{font-size:.875rem;line-height:1.25rem}#agk-accueil .text-xl{font-size:1.25rem;line-height:1.75rem}#agk-accueil .text-xs{font-size:.75rem;line-height:1rem}#agk-accueil .font-bold{font-weight:700}#agk-accueil .font-extrabold{font-weight:800}#agk-accueil .font-medium{font-weight:500}#agk-accueil .font-semibold{font-weight:600}#agk-accueil .uppercase{text-transform:uppercase}#agk-accueil .leading-relaxed{line-height:1.625}#agk-accueil .leading-snug{line-height:1.375}#agk-accueil .leading-tight{line-height:1.25}#agk-accueil .tracking-\[0\.12em\]{letter-spacing:.12em}#agk-accueil .tracking-tight{letter-spacing:-.025em}#agk-accueil .tracking-wider{letter-spacing:.05em}#agk-accueil .text-\[\#1E6B3E\]{--tw-text-opacity:1;color:rgb(30 107 62/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#1E7A45\]{--tw-text-opacity:1;color:rgb(30 122 69/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#2B211D\]{--tw-text-opacity:1;color:rgb(43 33 29/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#3F3430\]{--tw-text-opacity:1;color:rgb(63 52 48/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#5C4F49\]{--tw-text-opacity:1;color:rgb(92 79 73/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#5E4239\]{--tw-text-opacity:1;color:rgb(94 66 57/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#5a3f38\]{--tw-text-opacity:1;color:rgb(90 63 56/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#6B5E57\]{--tw-text-opacity:1;color:rgb(107 94 87/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#7D5A50\]{--tw-text-opacity:1;color:rgb(125 90 80/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#8A7A71\]{--tw-text-opacity:1;color:rgb(138 122 113/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#A1361F\]{--tw-text-opacity:1;color:rgb(161 54 31/var(--tw-text-opacity,1))}#agk-accueil .text-\[\#E8D5C8\]{--tw-text-opacity:1;color:rgb(232 213 200/var(--tw-text-opacity,1))}#agk-accueil .text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}#agk-accueil .text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}#agk-accueil .text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}#agk-accueil .text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}#agk-accueil .text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}#agk-accueil .text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}#agk-accueil .text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}#agk-accueil .text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}#agk-accueil .text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}#agk-accueil .text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}#agk-accueil .text-white\/70{color:hsla(0,0%,100%,.7)}#agk-accueil .text-white\/80{color:hsla(0,0%,100%,.8)}#agk-accueil .text-white\/85{color:hsla(0,0%,100%,.85)}#agk-accueil .underline{text-decoration-line:underline}#agk-accueil .line-through{text-decoration-line:line-through}#agk-accueil .opacity-40{opacity:.4}#agk-accueil .opacity-60{opacity:.6}#agk-accueil .opacity-70{opacity:.7}#agk-accueil .shadow-\[0_20px_50px_rgba\(0\2c 0\2c 0\2c 0\.25\)\]{--tw-shadow:0 20px 50px rgba(0,0,0,.25);--tw-shadow-colored:0 20px 50px var(--tw-shadow-color)}#agk-accueil .shadow-\[0_20px_50px_rgba\(0\2c 0\2c 0\2c 0\.25\)\],#agk-accueil .shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}#agk-accueil .shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}#agk-accueil .ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}#agk-accueil .ring-emerald-500\/20{--tw-ring-color:rgba(16,185,129,.2)}#agk-accueil .ring-rose-500\/20{--tw-ring-color:rgba(244,63,94,.2)}#agk-accueil .filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}#agk-accueil .transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}#agk-accueil .transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}#agk-accueil .duration-200{transition-duration:.2s}#agk-accueil .duration-300{transition-duration:.3s}#agk-accueil .\[scrollbar-width\:none\]{scrollbar-width:none}#agk-accueil .placeholder\:text-\[\#8A7A71\]::-moz-placeholder{--tw-text-opacity:1;color:rgb(138 122 113/var(--tw-text-opacity,1))}#agk-accueil .placeholder\:text-\[\#8A7A71\]::placeholder{--tw-text-opacity:1;color:rgb(138 122 113/var(--tw-text-opacity,1))}#agk-accueil .after\:absolute:after{content:var(--tw-content);position:absolute}#agk-accueil .after\:inset-0:after{content:var(--tw-content);inset:0}#agk-accueil .after\:content-\[\'\'\]:after{--tw-content:"";content:var(--tw-content)}#agk-accueil .hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}#agk-accueil .hover\:border-\[\#7D5A50\]:hover{--tw-border-opacity:1;border-color:rgb(125 90 80/var(--tw-border-opacity,1))}#agk-accueil .hover\:border-\[\#D7C7BC\]:hover{--tw-border-opacity:1;border-color:rgb(215 199 188/var(--tw-border-opacity,1))}#agk-accueil .hover\:bg-\[\#3d2b26\]:hover{--tw-bg-opacity:1;background-color:rgb(61 43 38/var(--tw-bg-opacity,1))}#agk-accueil .hover\:bg-\[\#6b4d44\]:hover{--tw-bg-opacity:1;background-color:rgb(107 77 68/var(--tw-bg-opacity,1))}#agk-accueil .hover\:bg-\[\#DDF0E3\]:hover{--tw-bg-opacity:1;background-color:rgb(221 240 227/var(--tw-bg-opacity,1))}#agk-accueil .hover\:bg-\[\#E9DCD2\]:hover{--tw-bg-opacity:1;background-color:rgb(233 220 210/var(--tw-bg-opacity,1))}#agk-accueil .hover\:bg-\[\#FAF8F5\]:hover{--tw-bg-opacity:1;background-color:rgb(250 248 245/var(--tw-bg-opacity,1))}#agk-accueil .hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}#agk-accueil .hover\:text-\[\#2B211D\]:hover{--tw-text-opacity:1;color:rgb(43 33 29/var(--tw-text-opacity,1))}#agk-accueil .hover\:text-\[\#7D5A50\]:hover{--tw-text-opacity:1;color:rgb(125 90 80/var(--tw-text-opacity,1))}#agk-accueil .hover\:underline:hover{text-decoration-line:underline}#agk-accueil .hover\:shadow-\[0_10px_24px_rgba\(43\2c 33\2c 29\2c 0\.10\)\]:hover{--tw-shadow:0 10px 24px rgba(43,33,29,.1);--tw-shadow-colored:0 10px 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}#agk-accueil .hover\:shadow-\[0_10px_24px_rgba\(43\2c 33\2c 29\2c 0\.12\)\]:hover{--tw-shadow:0 10px 24px rgba(43,33,29,.12);--tw-shadow-colored:0 10px 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}#agk-accueil .hover\:shadow-\[0_10px_24px_rgba\(43\2c 33\2c 29\2c 0\.15\)\]:hover{--tw-shadow:0 10px 24px rgba(43,33,29,.15);--tw-shadow-colored:0 10px 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}#agk-accueil .focus\:border-\[\#7D5A50\]:focus{--tw-border-opacity:1;border-color:rgb(125 90 80/var(--tw-border-opacity,1))}#agk-accueil .focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}#agk-accueil .focus\:ring-\[\#7D5A50\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(125 90 80/var(--tw-ring-opacity,1))}#agk-accueil .focus-visible\:after\:rounded-2xl:focus-visible:after{content:var(--tw-content);border-radius:1rem}#agk-accueil .focus-visible\:after\:ring-2:focus-visible:after{content:var(--tw-content);--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}#agk-accueil .focus-visible\:after\:ring-\[\#7D5A50\]:focus-visible:after{content:var(--tw-content);--tw-ring-opacity:1;--tw-ring-color:rgb(125 90 80/var(--tw-ring-opacity,1))}#agk-accueil :is(.group:hover .group-hover\:scale-\[1\.04\]){--tw-scale-x:1.04;--tw-scale-y:1.04;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}#agk-accueil :is(.group:hover .group-hover\:text-\[\#7D5A50\]){--tw-text-opacity:1;color:rgb(125 90 80/var(--tw-text-opacity,1))}@media (prefers-reduced-motion:reduce){#agk-accueil .motion-reduce\:transition-none{transition-property:none}#agk-accueil .motion-reduce\:hover\:translate-y-0:hover{--tw-translate-y:0px;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}}@media (min-width:480px){#agk-accueil .min-\[480px\]\:w-auto{width:auto}}@media (min-width:640px){#agk-accueil .sm\:not-sr-only{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}#agk-accueil .sm\:mx-0{margin-left:0;margin-right:0}#agk-accueil .sm\:block{display:block}#agk-accueil .sm\:flex{display:flex}#agk-accueil .sm\:inline-flex{display:inline-flex}#agk-accueil .sm\:grid{display:grid}#agk-accueil .sm\:hidden{display:none}#agk-accueil .sm\:h-10{height:2.5rem}#agk-accueil .sm\:w-10{width:2.5rem}#agk-accueil .sm\:w-auto{width:auto}#agk-accueil .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}#agk-accueil .sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}#agk-accueil .sm\:grid-cols-\[minmax\(0\2c 1fr\)_auto\]{grid-template-columns:minmax(0,1fr) auto}#agk-accueil .sm\:flex-row{flex-direction:row}#agk-accueil .sm\:flex-wrap{flex-wrap:wrap}#agk-accueil .sm\:items-center{align-items:center}#agk-accueil .sm\:justify-between{justify-content:space-between}#agk-accueil .sm\:gap-1\.5{gap:.375rem}#agk-accueil .sm\:gap-2{gap:.5rem}#agk-accueil .sm\:gap-4{gap:1rem}#agk-accueil .sm\:gap-5{gap:1.25rem}#agk-accueil .sm\:gap-x-8{-moz-column-gap:2rem;column-gap:2rem}#agk-accueil .sm\:overflow-visible{overflow:visible}#agk-accueil .sm\:p-10{padding:2.5rem}#agk-accueil .sm\:p-3\.5{padding:.875rem}#agk-accueil .sm\:p-4{padding:1rem}#agk-accueil .sm\:p-5{padding:1.25rem}#agk-accueil .sm\:px-0{padding-left:0;padding-right:0}#agk-accueil .sm\:px-10{padding-left:2.5rem;padding-right:2.5rem}#agk-accueil .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}#agk-accueil .sm\:py-10{padding-top:2.5rem}#agk-accueil .sm\:pb-10,#agk-accueil .sm\:py-10{padding-bottom:2.5rem}#agk-accueil .sm\:pb-20{padding-bottom:5rem}#agk-accueil .sm\:pt-14{padding-top:3.5rem}#agk-accueil .sm\:pt-16{padding-top:4rem}#agk-accueil .sm\:pt-2\.5{padding-top:.625rem}#agk-accueil .sm\:pt-20{padding-top:5rem}#agk-accueil .sm\:text-2xl{font-size:1.5rem;line-height:2rem}#agk-accueil .sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}#agk-accueil .sm\:text-5xl{font-size:3rem;line-height:1}#agk-accueil .sm\:text-\[13px\]{font-size:13px}#agk-accueil .sm\:text-\[15px\]{font-size:15px}#agk-accueil .sm\:text-base{font-size:1rem;line-height:1.5rem}#agk-accueil .sm\:text-lg{font-size:1.125rem;line-height:1.75rem}#agk-accueil .sm\:text-sm{font-size:.875rem;line-height:1.25rem}#agk-accueil .sm\:text-xl{font-size:1.25rem;line-height:1.75rem}#agk-accueil .sm\:text-xs{font-size:.75rem;line-height:1rem}#agk-accueil .sm\:text-\[\#6B5E57\]{--tw-text-opacity:1;color:rgb(107 94 87/var(--tw-text-opacity,1))}#agk-accueil .sm\:data-\[view\=list\]\:grid-cols-1[data-view=list]{grid-template-columns:repeat(1,minmax(0,1fr))}#agk-accueil :is(.group\/results[data-view=list] .sm\:group-data-\[view\=list\]\/results\:min-h-0){min-height:0}#agk-accueil :is(.group\/results[data-view=list] .sm\:group-data-\[view\=list\]\/results\:w-56){width:14rem}#agk-accueil :is(.group\/results[data-view=list] .sm\:group-data-\[view\=list\]\/results\:flex-row){flex-direction:row}}@media (min-width:768px){#agk-accueil .md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}#agk-accueil .md\:flex-row{flex-direction:row}#agk-accueil .md\:items-center{align-items:center}#agk-accueil .md\:justify-between{justify-content:space-between}#agk-accueil .md\:gap-8{gap:2rem}}@media (min-width:1024px){#agk-accueil .lg\:sticky{position:sticky}#agk-accueil .lg\:top-28{top:7rem}#agk-accueil .lg\:block{display:block}#agk-accueil .lg\:inline-block{display:inline-block}#agk-accueil .lg\:hidden{display:none}#agk-accueil .lg\:h-10{height:2.5rem}#agk-accueil .lg\:max-h-none{max-height:none}#agk-accueil .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}#agk-accueil .lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}#agk-accueil .lg\:grid-cols-\[248px_minmax\(0\2c 1fr\)\]{grid-template-columns:248px minmax(0,1fr)}#agk-accueil .lg\:grid-cols-\[minmax\(0\2c 2fr\)_minmax\(0\2c 1\.1fr\)_minmax\(0\2c 1fr\)_minmax\(0\2c 1fr\)_auto\]{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) auto}#agk-accueil .lg\:gap-7{gap:1.75rem}#agk-accueil .lg\:self-start{align-self:flex-start}#agk-accueil .lg\:rounded-2xl{border-radius:1rem}#agk-accueil .lg\:border{border-width:1px}#agk-accueil .lg\:border-\[\#E1D7CF\]{--tw-border-opacity:1;border-color:rgb(225 215 207/var(--tw-border-opacity,1))}#agk-accueil .lg\:border-\[\#E8E0D9\]{--tw-border-opacity:1;border-color:rgb(232 224 217/var(--tw-border-opacity,1))}#agk-accueil .lg\:px-8{padding-left:2rem;padding-right:2rem}#agk-accueil .lg\:text-sm{font-size:.875rem;line-height:1.25rem}#agk-accueil :is(.group\/results[data-view=list] .lg\:group-data-\[view\=list\]\/results\:w-64){width:16rem}}@media (min-width:1280px){#agk-accueil .xl\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}#agk-accueil .xl\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}#agk-accueil .\[\&\:\:-webkit-scrollbar\]\:hidden::-webkit-scrollbar{display:none}@endverbatim</style>
+
+    {{-- ── 1. Bandeau de recherche ── --}}
+    <section class="relative overflow-hidden bg-[#2B211D]">
+        <img src="{{ asset('assets/home/agri_tracteur.jpg') }}" alt="" aria-hidden="true" fetchpriority="high"
+             class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#2B211D]/60 via-[#3d2b26]/50 to-[#2B211D]/90"></div>
+
+        <div class="relative mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14 lg:px-8">
+            <p class="text-xs font-bold uppercase tracking-[0.12em] text-[#E8D5C8]">Marketplace agricole</p>
+            <h1 class="mt-2 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+                Le marché agricole du Sénégal
+            </h1>
+            <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85 sm:text-lg">
+                Achetez et vendez directement : matériel, bétail, céréales, légumes et intrants.
+            </p>
+
+            <form method="GET" action="{{ route('listings.index') }}#categories"
+                  class="mt-6 grid gap-2 rounded-2xl bg-white p-2 shadow-[0_20px_50px_rgba(0,0,0,0.25)] sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+                <div class="relative">
+                    <label for="search-input" class="sr-only">Mot-clé ou produit</label>
+                    <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                    <input id="search-input" name="search" type="search" value="{{ request('search') }}"
+                           placeholder="Tracteur, motopompe, riz, mouton, oignons…"
+                           class="{{ $heroField }} border-transparent pl-11 placeholder:text-[#8A7A71] lg:border-[#E1D7CF]">
+                </div>
+                <div class="hidden lg:block">
+                    <label for="search-category" class="sr-only">Catégorie</label>
+                    <select id="search-category" name="category" class="{{ $heroField }}">
+                        <option value="">Toutes les catégories</option>
+                        @foreach ($categoryTiles as $cat)
+                            <option value="{{ $cat->id }}" @selected((string) request('category') === (string) $cat->id)>{{ $catLabel($cat->name) }} ({{ $cat->active_listings_count }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="hidden lg:block">
+                    <label for="search-location" class="sr-only">Région ou ville</label>
+                    <input id="search-location" name="location" type="text" value="{{ request('location') }}" placeholder="Région ou ville"
+                           class="{{ $heroField }} placeholder:text-[#8A7A71]">
+                </div>
+                <div class="hidden lg:block">
+                    <label for="search-type" class="sr-only">Type d'annonce</label>
+                    <select id="search-type" name="type" class="{{ $heroField }}">
+                        <option value="">Offres et demandes</option>
+                        <option value="offer" @selected(request('type') === 'offer')>Offres de vente</option>
+                        <option value="request" @selected(request('type') === 'request')>Demandes d'achat</option>
+                    </select>
+                </div>
+                <button type="submit" class="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#7D5A50] px-6 text-[15px] font-bold text-white transition hover:bg-[#6b4d44]">
+                    Rechercher
+                </button>
+            </form>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
+                <span class="font-semibold text-white/70">Recherches fréquentes :</span>
+                @foreach (['Tracteur' => 'Tracteurs', 'Motopompe' => 'Motopompes', 'Riz' => 'Riz de la vallée', 'Mouton' => 'Moutons', 'Oignons' => 'Oignons', 'Engrais' => 'Engrais'] as $q => $label)
+                    <a href="{{ route('listings.index', ['search' => $q]) }}#categories"
+                       class="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white hover:text-[#2B211D]">{{ $label }}</a>
+                @endforeach
             </div>
 
-            <div class="pb-8">
-                <form method="GET" action="{{ route('listings.index') }}#categories"
-                      class="rounded-xl bg-white shadow-2xl border border-white/30 p-4 sm:p-5"
-                      style="backdrop-filter: blur(8px);">
-                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1.2fr_1.1fr_1fr_auto]">
-                        <div>
-                            <label for="search-input" class="block text-xs font-semibold text-slate-700 mb-1">Mot-clé / Produit</label>
-                            <div class="relative">
-                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                </span>
-                                <input id="search-input" name="search" type="search" value="{{ request('search') }}"
-                                    placeholder="Tracteur, motopompe, riz, mouton, oignons..."
-                                    class="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 shadow-xs focus:border-[#7D5A50] focus:ring-2 focus:ring-[#7D5A50]/20 focus:outline-none">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="search-category" class="block text-xs font-semibold text-slate-700 mb-1">Catégorie</label>
-                            <select id="search-category" name="category"
-                                class="w-full rounded-lg border border-slate-300 bg-white py-2.5 px-3 text-sm text-slate-900 shadow-xs focus:border-[#7D5A50] focus:ring-2 focus:ring-[#7D5A50]/20 focus:outline-none">
-                                <option value="">Toutes les catégories</option>
-                                @foreach ($categoryTiles as $cat)
-                                    <option value="{{ $cat->id }}" @selected((string) request('category') === (string) $cat->id)>
-                                        {{ $cat->name }} ({{ $cat->active_listings_count }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="hidden sm:block">
-                            <label for="search-location" class="block text-xs font-semibold text-slate-700 mb-1">Région / Ville</label>
-                            <div class="relative">
-                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                </span>
-                                <input id="search-location" name="location" type="text" value="{{ request('location') }}"
-                                    placeholder="Toute la région"
-                                    class="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 shadow-xs focus:border-[#7D5A50] focus:ring-2 focus:ring-[#7D5A50]/20 focus:outline-none">
-                            </div>
-                        </div>
-
-                        <div class="hidden sm:block">
-                            <label for="search-type" class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
-                            <select id="search-type" name="type"
-                                class="w-full rounded-lg border border-slate-300 bg-white py-2.5 px-3 text-sm text-slate-900 shadow-xs focus:border-[#7D5A50] focus:ring-2 focus:ring-[#7D5A50]/20 focus:outline-none">
-                                <option value="">Offres &amp; Demandes</option>
-                                <option value="offer" @selected(request('type') === 'offer')>Offres de vente</option>
-                                <option value="request" @selected(request('type') === 'request')>Demandes d'achat</option>
-                            </select>
-                        </div>
-
-                        <div class="flex items-end">
-                            <button type="submit"
-                                class="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7D5A50] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#6b4d44] active:scale-[0.98]">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                Rechercher
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-200 text-xs">
-                        <span class="font-semibold text-slate-600">Accès rapide :</span>
-                        <a href="{{ route('listings.index', ['search' => 'Tracteur']) }}#categories" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition">Tracteurs</a>
-                        <a href="{{ route('listings.index', ['search' => 'Motopompe']) }}#categories" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition">Motopompes</a>
-                        <a href="{{ route('listings.index', ['search' => 'Riz']) }}#categories" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition">Riz vallée</a>
-                        <a href="{{ route('listings.index', ['search' => 'Mouton']) }}#categories" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition">Élevage</a>
-                        <a href="{{ route('listings.index', ['search' => 'Oignons']) }}#categories" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition">Oignons</a>
-                        <a href="{{ route('listings.index', ['search' => 'Engrais']) }}#categories" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition">Intrants</a>
-                    </div>
-                </form>
-            </div>
+            <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/15 pt-5 text-[13px] text-white/85 sm:flex sm:flex-wrap sm:gap-x-8">
+                <li class="flex items-center gap-2"><strong class="text-base font-extrabold text-white">{{ number_format($stats['active'] ?? 0, 0, ',', ' ') }}</strong> annonces actives</li>
+                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-[#E8D5C8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Vente directe, sans commission</li>
+                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-[#E8D5C8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Contact WhatsApp et téléphone</li>
+                <li class="flex items-center gap-2"><svg class="h-4 w-4 shrink-0 text-[#E8D5C8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Publication gratuite</li>
+            </ul>
         </div>
     </section>
 
-    {{-- Reassurance Bar --}}
-    <div class="border-b border-slate-200 bg-white py-3 shadow-xs">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 gap-3 text-xs text-slate-700 sm:grid-cols-4">
-                <div class="flex items-center gap-2">
-                    <svg class="h-4 w-4 text-[#7D5A50] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    <span>Spécialisé agriculture &amp; rural</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <svg class="h-4 w-4 text-[#7D5A50] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                    <span>Direct vendeurs sans commission</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <svg class="h-4 w-4 text-[#7D5A50] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    <span>Contact WhatsApp &amp; téléphone</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <svg class="h-4 w-4 text-[#7D5A50] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    <span>Publication gratuite</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Category Grid with real photos (Pointe directement vers la page de produits) --}}
-    <section class="border-b border-slate-200 bg-white py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between mb-4">
+    {{-- ── 2. Catégories ── --}}
+    @if ($categoryTiles->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8" aria-labelledby="home-cats">
+            <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900 sm:text-lg">Parcourir les produits par catégorie</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Accédez directement aux offres de producteurs et distributeurs</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Catégories</p>
+                    <h2 id="home-cats" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Parcourir par catégorie</h2>
                 </div>
-                <a href="{{ route('products.index') }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-[#7D5A50] hover:border-[#7D5A50] transition">
-                    <span>Tous les produits</span>
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
+                    Tous les produits
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
-
-            <div class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
                 @foreach ($categoryTiles as $categoryTile)
                     <a href="{{ route('products.index', ['category' => $categoryTile->slug ?: $categoryTile->id]) }}"
-                       class="group relative block overflow-hidden rounded-lg border border-slate-200 shadow-xs transition hover:shadow-md hover:border-[#7D5A50]"
-                       style="aspect-ratio: 4/3;">
-                        <img loading="lazy" decoding="async" src="{{ $categoryTile->image_url }}"
-                             alt="{{ $categoryTile->name }}"
+                       class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#E8E0D9] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(43,33,29,0.15)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                        <img loading="lazy" decoding="async" src="{{ $categoryTile->image_url }}" alt=""
                              onerror="this.onerror=null;this.src='{{ asset('assets/home/prod_legumes.jpg') }}';"
-                             class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                        <span class="absolute top-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.2 text-[9px] font-bold text-white">
-                            {{ $categoryTile->active_listings_count }} ann.
-                        </span>
-                        <div class="absolute bottom-0 left-0 right-0 p-2 sm:p-3">
-                            <h3 class="text-xs sm:text-sm font-extrabold text-white leading-tight" style="text-shadow:0 1px 4px rgba(0,0,0,0.6);">{{ $categoryTile->name }}</h3>
-                            <p class="hidden sm:block mt-0.5 text-[10px] text-white/80 line-clamp-1">{{ $categoryTile->subtitle }}</p>
+                             class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] motion-reduce:transition-none">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#2B211D]/85 via-[#2B211D]/25 to-transparent"></div>
+                        <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                            <h3 class="text-[15px] font-extrabold leading-tight text-white sm:text-base">{{ $catLabel($categoryTile->name) }}</h3>
+                            <p class="mt-0.5 text-xs font-semibold text-white/80">{{ $categoryTile->active_listings_count }} annonce{{ $categoryTile->active_listings_count > 1 ? 's' : '' }}</p>
                         </div>
                     </a>
                 @endforeach
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
-    {{-- Comment ça marche --}}
-    <section class="border-b border-slate-200 bg-white py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 class="text-lg font-bold text-slate-950">Comment ça marche ?</h2>
-            <p class="mt-1 text-sm text-slate-600">Agrikoom met en relation directe acheteurs et vendeurs agricoles, sans intermédiaire ni commission.</p>
-            <div class="mt-5 grid gap-4 md:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#7D5A50] text-lg font-bold text-white">1</span>
-                    <h3 class="mt-3 text-sm font-bold text-slate-900">Cherchez un produit</h3>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-600">Par mot-clé, catégorie ou région : céréales, légumes, bétail, intrants, matériel.</p>
-                </div>
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#7D5A50] text-lg font-bold text-white">2</span>
-                    <h3 class="mt-3 text-sm font-bold text-slate-900">Contactez le vendeur</h3>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-600">Directement sur WhatsApp ou par téléphone, depuis la fiche de l'annonce.</p>
-                </div>
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#7D5A50] text-lg font-bold text-white">3</span>
-                    <h3 class="mt-3 text-sm font-bold text-slate-900">Concluez en direct</h3>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-600">Vérifiez la marchandise sur place avant de payer. Vous vendez ? <a href="{{ route('listings.create') }}" class="font-semibold text-[#7D5A50] underline">Publiez gratuitement</a>.</p>
-                </div>
+    {{-- ── 3. Annonces (Livewire) ── --}}
+    <section id="categories" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" style="scroll-margin-top: 110px;">
+        @if (session('status'))
+            <div class="mb-5 rounded-xl border border-[#7D5A50]/20 bg-[#F4ECE6] px-4 py-3 text-sm font-semibold text-[#5a3f38]">
+                {{ session('status') }}
             </div>
+        @endif
+
+        <livewire:listing-search />
+    </section>
+
+    {{-- ── 4. Comment ça marche ── --}}
+    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8" aria-labelledby="home-how">
+        <div class="rounded-3xl border border-[#E8E0D9] bg-white p-6 sm:p-10">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Comment ça marche</p>
+            <h2 id="home-how" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Acheteurs et vendeurs en direct</h2>
+            <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">Agrikoom met en relation directe acheteurs et vendeurs agricoles, sans intermédiaire ni commission.</p>
+            <ol class="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
+                <li class="flex gap-4">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2B211D] text-base font-extrabold text-white">1</span>
+                    <div><h3 class="text-base font-bold">Cherchez un produit</h3><p class="mt-1 text-sm leading-relaxed text-[#5C4F49]">Par mot-clé, catégorie ou région : céréales, légumes, bétail, intrants, matériel.</p></div>
+                </li>
+                <li class="flex gap-4">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2B211D] text-base font-extrabold text-white">2</span>
+                    <div><h3 class="text-base font-bold">Contactez le vendeur</h3><p class="mt-1 text-sm leading-relaxed text-[#5C4F49]">Directement sur WhatsApp ou par téléphone, depuis la fiche de l'annonce.</p></div>
+                </li>
+                <li class="flex gap-4">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2B211D] text-base font-extrabold text-white">3</span>
+                    <div><h3 class="text-base font-bold">Concluez en direct</h3><p class="mt-1 text-sm leading-relaxed text-[#5C4F49]">Vérifiez la marchandise sur place avant de payer. Vous vendez ? <a href="{{ route('listings.create') }}" class="font-bold text-[#7D5A50] underline">Publiez gratuitement</a>.</p></div>
+                </li>
+            </ol>
         </div>
     </section>
 
-    {{-- Listing Search (Livewire) --}}
-    <div id="categories" class="bg-slate-50 py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div class="mb-5 rounded-md border border-[#7D5A50]/20 bg-[#7D5A50]/10 px-4 py-3 text-xs font-semibold text-[#5a3f38]">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            <livewire:listing-search />
-        </div>
-    </div>
-
-    {{-- Mercuriale & cours indicatifs des marchés locaux (Bourse Agricole Experte) --}}
+    {{-- ── 5. Prix du marché ── --}}
     @php
         $pricesList = ($marketPrices ?? collect())->isNotEmpty() ? $marketPrices : collect([
             (object) [
@@ -399,538 +348,169 @@
         $stableCount = max(0, $pricesList->count() - $cheaperCount - $expensiveCount);
     @endphp
 
-    <section id="mercuriale" class="border-b border-slate-200 bg-slate-50/60 py-8" x-data="{ activeCategory: 'all', viewMode: 'cards' }">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <!-- Définitions SVG réutilisables pour les graphiques de tendance (Sparklines) -->
-            <svg class="hidden" width="0" height="0">
-                <defs>
-                    <linearGradient id="grad-spark-green" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/>
-                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
-                    </linearGradient>
-                    <linearGradient id="grad-spark-red" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.3"/>
-                        <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.0"/>
-                    </linearGradient>
-                    <linearGradient id="grad-spark-gray" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.2"/>
-                        <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.0"/>
-                    </linearGradient>
-                </defs>
-            </svg>
-
-            <!-- Ticker Tape Boursier Continu (Ruban défilant premium) -->
-            <div class="mb-5 overflow-hidden rounded-2xl bg-slate-950 border border-slate-800 text-white shadow-lg">
-                <div class="flex items-center">
-                    <!-- Pastille LIVE fixe à gauche -->
-                    <div class="z-10 flex shrink-0 items-center gap-2 bg-[#7D5A50] px-4 py-3 text-xs font-black uppercase tracking-wider text-white shadow-sm">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                        </span>
-                        <span class="whitespace-nowrap tracking-wide">Bourse Live</span>
-                    </div>
-
-                    <!-- Ruban défilant continu -->
-                    <div class="relative overflow-hidden w-full py-2.5 bg-slate-900/90 text-xs">
-                        <div class="animate-ticker flex items-center space-x-8 text-slate-200">
-                            {{-- Boucle 1 --}}
-                            @foreach ($pricesList as $priceTicker)
-                                <div class="inline-flex items-center gap-2.5 whitespace-nowrap">
-                                    <span class="font-mono text-[10px] font-black uppercase tracking-wider text-amber-300 bg-black/60 px-1.5 py-0.5 rounded border border-amber-400/20">
-                                        {{ $priceTicker->ticker_display }}
-                                    </span>
-                                    <span class="font-extrabold text-white text-xs uppercase">{{ $priceTicker->product_name }}</span>
-                                    <span class="font-black text-[#e0a96d]">{{ $priceTicker->price_range }}</span>
-                                    <span class="font-mono text-[11px] font-black {{ $priceTicker->bourse_percent_text_color }}">
-                                        {{ $priceTicker->bourse_percent_display }}
-                                    </span>
-                                    <span class="text-slate-600 font-bold">&bull;</span>
-                                </div>
-                            @endforeach
-
-                            {{-- Boucle 2 (Duplicata pour raccord infini parfait) --}}
-                            @foreach ($pricesList as $priceTicker)
-                                <div class="inline-flex items-center gap-2.5 whitespace-nowrap">
-                                    <span class="font-mono text-[10px] font-black uppercase tracking-wider text-amber-300 bg-black/60 px-1.5 py-0.5 rounded border border-amber-400/20">
-                                        {{ $priceTicker->ticker_display }}
-                                    </span>
-                                    <span class="font-extrabold text-white text-xs uppercase">{{ $priceTicker->product_name }}</span>
-                                    <span class="font-black text-[#e0a96d]">{{ $priceTicker->price_range }}</span>
-                                    <span class="font-mono text-[11px] font-black {{ $priceTicker->bourse_percent_text_color }}">
-                                        {{ $priceTicker->bourse_percent_display }}
-                                    </span>
-                                    <span class="text-slate-600 font-bold">&bull;</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
+    @if ($pricesList->isNotEmpty())
+        <section id="mercuriale" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8" x-data="{ activeCategory: 'all' }" aria-labelledby="home-prices">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Prix du marché</p>
+                    <h2 id="home-prices" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Cours indicatifs des marchés locaux</h2>
+                    <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">
+                        Relevés bord-champ, auprès des coopératives et sur les loumas hebdomadaires.
+                        @if (!empty($marketPricesLastUpdated))
+                            <span class="whitespace-nowrap text-[#6B5E57]">Actualisé {{ \Carbon\Carbon::parse($marketPricesLastUpdated)->diffForHumans() }}.</span>
+                        @endif
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[13px] font-semibold">
+                    @if ($cheaperCount)<span class="inline-flex items-center gap-1.5 rounded-full bg-[#EAF5EE] px-3 py-1 text-[#1E6B3E]"><span class="h-2 w-2 rounded-full bg-[#2E9457]"></span>{{ $cheaperCount }} en baisse</span>@endif
+                    @if ($expensiveCount)<span class="inline-flex items-center gap-1.5 rounded-full bg-[#FBEDEA] px-3 py-1 text-[#A1361F]"><span class="h-2 w-2 rounded-full bg-[#C8472B]"></span>{{ $expensiveCount }} en hausse</span>@endif
+                    @if ($stableCount)<span class="inline-flex items-center gap-1.5 rounded-full bg-[#EFEAE6] px-3 py-1 text-[#5C4F49]"><span class="h-2 w-2 rounded-full bg-[#8A7A71]"></span>{{ $stableCount }} stable{{ $stableCount > 1 ? 's' : '' }}</span>@endif
+                    @auth
+                        @if (Auth::user()->is_admin)
+                            <a href="{{ route('admin.mercuriale.index') }}" class="inline-flex h-9 items-center rounded-lg bg-[#2B211D] px-3 text-[13px] font-bold text-white hover:bg-[#3d2b26]">Gérer les prix</a>
+                        @endif
+                    @endauth
                 </div>
             </div>
 
-            <!-- Bloc Principal Bourse & Prix du Marché -->
-            <div class="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-xs">
-                
-                <!-- Header : Titre + Sentiment du Marché + Basculeurs de Vue -->
-                <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-6">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#7D5A50]/10 border border-[#7D5A50]/20 px-3 py-1 text-xs font-bold text-[#7D5A50]">
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                                Bourse Agricole du Sénégal
-                            </span>
-                            @if (!empty($marketPricesLastUpdated))
-                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
-                                    Actualisé {{ \Carbon\Carbon::parse($marketPricesLastUpdated)->diffForHumans() }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <h2 class="mt-2.5 text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-                            Les prix du marché en direct
-                        </h2>
-                        <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-2xl">
-                            Cotations relevées bord-champ, auprès des coopératives et sur les loumas hebdomadaires du Sénégal.
-                        </p>
-
-                        <!-- Baromètre du Marché (Sentiment Boursier) -->
-                        <div class="mt-4 flex flex-wrap items-center gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Tendance globale :</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-black text-emerald-700 shadow-2xs">
-                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                                <span>{{ $cheaperCount }} denrées en baisse</span>
-                                <span class="text-[10px] font-semibold text-emerald-600/80">(Opportunité acheteurs)</span>
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-xs font-black text-rose-700 shadow-2xs">
-                                <span class="h-2 w-2 rounded-full bg-rose-500"></span>
-                                <span>{{ $expensiveCount }} en hausse</span>
-                            </span>
-                            @if ($stableCount > 0)
-                                <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 shadow-2xs">
-                                    <span class="h-2 w-2 rounded-full bg-slate-400"></span>
-                                    <span>{{ $stableCount }} stables</span>
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Contrôles : Sélecteur de vue (Cartes vs Liste) & Bouton Admin -->
-                    <div class="flex flex-wrap items-center gap-3 self-start lg:self-center shrink-0">
-                        <!-- Sélecteur de Vue Cartes / Tableau -->
-                        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold text-slate-600 shadow-2xs">
-                            <button type="button"
-                                    @click="viewMode = 'cards'"
-                                    :class="viewMode === 'cards' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'"
-                                    class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition">
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                                <span>Cartes</span>
-                            </button>
-                            <button type="button"
-                                    @click="viewMode = 'table'"
-                                    :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'"
-                                    class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition">
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                                <span>Bourse compacte</span>
-                            </button>
-                        </div>
-
-                        @auth
-                            @if (Auth::user()->is_admin)
-                                <a href="{{ route('admin.mercuriale.index') }}"
-                                   class="inline-flex items-center gap-1.5 rounded-xl border border-[#7D5A50] bg-[#7D5A50] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#6b4d44] transition active:scale-98">
-                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                    <span>⚙️ Gérer les prix</span>
-                                </a>
-                            @endif
-                        @endauth
-                    </div>
-                </div>
-
-                <!-- Onglets interactifs par Catégorie (Filtre dynamique) -->
-                @if ($distinctCategories->count() > 1)
-                    <div class="mt-4 flex flex-wrap items-center gap-1.5 pt-1 overflow-x-auto scrollbar-none">
-                        <button type="button"
-                                @click="activeCategory = 'all'"
-                                :class="activeCategory === 'all' ? 'bg-[#7D5A50] text-white shadow-xs font-bold' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-semibold'"
-                                class="rounded-lg px-3 py-1.5 text-xs transition whitespace-nowrap">
-                            Toutes les cotations ({{ $pricesList->count() }})
-                        </button>
-                        @foreach ($distinctCategories as $catName)
-                            <button type="button"
-                                    @click="activeCategory = '{{ addslashes($catName) }}'"
-                                    :class="activeCategory === '{{ addslashes($catName) }}' ? 'bg-[#7D5A50] text-white shadow-xs font-bold' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-semibold'"
-                                    class="rounded-lg px-3 py-1.5 text-xs transition whitespace-nowrap">
-                                {{ $catName }}
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
-
-                <!-- VUE 1 : CARTES DE COTATIONS BOURSIÈRES (Vue par défaut avec sparklines, métriques & défilement fluide mobile) -->
-                <div x-show="viewMode === 'cards'"
-                     x-transition:enter="transition ease-out duration-200"
-                     x-transition:enter-start="opacity-0 translate-y-1"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     class="mt-5">
-                    
-                    <!-- Grille responsive : Défilement horizontal 'snap-x' sur mobile, Grille 4 colonnes sur desktop -->
-                    <div class="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 scrollbar-none">
-                        @foreach ($pricesList as $priceItem)
-                            <div x-show="activeCategory === 'all' || activeCategory === '{{ addslashes($priceItem->category) }}'"
-                                 x-transition:enter="transition ease-out duration-150"
-                                 x-transition:enter-start="opacity-0 scale-98"
-                                 x-transition:enter-end="opacity-100 scale-100"
-                                 class="snap-start shrink-0 w-[285px] sm:w-auto relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs hover:shadow-md hover:border-slate-300 transition-all group overflow-hidden {{ $priceItem->is_cheaper ? 'border-t-3 border-t-emerald-500' : ($priceItem->is_more_expensive ? 'border-t-3 border-t-rose-500' : 'border-t-3 border-t-slate-300') }}">
-                                
-                                <div>
-                                    <!-- En-tête de la carte : Ticker + Badge Bourse -->
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 tracking-wider">
-                                            {{ $priceItem->ticker_display }}
-                                        </span>
-
-                                        <!-- Badge Bourse (Vert si moins cher, Rouge si plus cher) -->
-                                        <span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-black font-mono border shadow-2xs {{ $priceItem->bourse_badge_classes }}">
-                                            <span class="text-[10px] leading-none">{{ $priceItem->bourse_arrow }}</span>
-                                            <span>{{ $priceItem->bourse_percent_display }}</span>
-                                        </span>
-                                    </div>
-
-                                    <!-- Nom du Produit & Catégorie -->
-                                    <div class="mt-3">
-                                        <a href="{{ route('listings.index', ['search' => explode(' ', $priceItem->product_name)[0]]) }}#categories"
-                                           class="font-black text-slate-900 text-sm tracking-tight uppercase hover:text-[#7D5A50] transition line-clamp-1"
-                                           title="{{ $priceItem->product_name }}">
-                                            {{ $priceItem->product_name }}
-                                        </a>
-                                        <div class="text-[11px] text-slate-500 font-medium truncate flex items-center gap-1.5 mt-0.5">
-                                            <span class="text-slate-700 font-semibold">{{ $priceItem->category }}</span>
-                                            @if ($priceItem->location)
-                                                <span>&bull;</span>
-                                                <span class="truncate text-slate-500">{{ $priceItem->location }}</span>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- Mini Sparkline Graphique SVG de Tendance (Animé & Dégradé) -->
-                                    <div class="my-3 py-1 bg-slate-50/60 rounded-lg px-2 border border-slate-100/80">
-                                        <div class="flex items-center justify-between text-[9px] font-mono text-slate-400 mb-1">
-                                            <span>Tendance 7j</span>
-                                            <span class="{{ $priceItem->bourse_percent_text_color }} font-bold">
-                                                {{ $priceItem->is_cheaper ? 'Baisse des prix' : ($priceItem->is_more_expensive ? 'Hausse des prix' : 'Cours stable') }}
-                                            </span>
-                                        </div>
-                                        <svg class="w-full h-7 overflow-visible" viewBox="0 0 120 28" preserveAspectRatio="none">
-                                            @if ($priceItem->is_cheaper)
-                                                <!-- Courbe baissière (prix en baisse = bon pour l'acheteur, tracé vert) -->
-                                                <path d="M0,8 Q30,4 60,14 T120,24" fill="none" stroke="{{ $priceItem->sparkline_color ?? '#64748b' }}" stroke-width="2" stroke-linecap="round"/>
-                                                <path d="M0,8 Q30,4 60,14 T120,24 L120,28 L0,28 Z" fill="url(#grad-spark-green)"/>
-                                                <circle cx="120" cy="24" r="2.5" fill="{{ $priceItem->sparkline_color ?? '#64748b' }}"/>
-                                            @elseif ($priceItem->is_more_expensive)
-                                                <!-- Courbe haussière (prix en hausse = tracé rouge) -->
-                                                <path d="M0,22 Q30,24 60,12 T120,4" fill="none" stroke="{{ $priceItem->sparkline_color ?? '#64748b' }}" stroke-width="2" stroke-linecap="round"/>
-                                                <path d="M0,22 Q30,24 60,12 T120,4 L120,28 L0,28 Z" fill="url(#grad-spark-red)"/>
-                                                <circle cx="120" cy="4" r="2.5" fill="{{ $priceItem->sparkline_color ?? '#64748b' }}"/>
-                                            @else
-                                                <!-- Courbe stable (tracé gris) -->
-                                                <path d="M0,14 Q30,12 60,16 T120,14" fill="none" stroke="{{ $priceItem->sparkline_color ?? '#64748b' }}" stroke-width="1.8" stroke-dasharray="3,3" stroke-linecap="round"/>
-                                                <path d="M0,14 Q30,12 60,16 T120,14 L120,28 L0,28 Z" fill="url(#grad-spark-gray)"/>
-                                                <circle cx="120" cy="14" r="2" fill="{{ $priceItem->sparkline_color ?? '#64748b' }}"/>
-                                            @endif
-                                        </svg>
-                                    </div>
-                                </div>
-
-                                <!-- Prix Actuel & Actions -->
-                                <div class="pt-2 border-t border-slate-100">
-                                    <div class="flex items-baseline justify-between gap-1">
-                                        <div>
-                                            <div class="font-black text-slate-900 text-sm sm:text-base font-mono tracking-tight">
-                                                {{ $priceItem->price_range }}
-                                            </div>
-                                            @if ($priceItem->previous_price)
-                                                <div class="text-[10px] text-slate-400">
-                                                    Réf préc. : <span class="line-through">{{ $priceItem->previous_price }}</span>
-                                                </div>
-                                            @elseif ($priceItem->unit)
-                                                <div class="text-[10px] text-slate-400">
-                                                    Base : <span class="font-medium text-slate-600">{{ $priceItem->unit }}</span>
-                                                </div>
-                                            @endif
-                                        </div>
-
-                                        @auth
-                                            @if (Auth::user()->is_admin && isset($priceItem->id))
-                                                <a href="{{ route('admin.mercuriale.edit', $priceItem->id) }}"
-                                                   title="Modifier ce cours"
-                                                   class="rounded-md border border-slate-200 bg-white p-1 text-slate-400 hover:text-[#7D5A50] hover:border-[#7D5A50] transition shadow-2xs">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                                </a>
-                                            @endif
-                                        @endauth
-                                    </div>
-
-                                    <!-- Bouton d'action direct vers les offres correspondantes -->
-                                    <a href="{{ route('listings.index', ['search' => explode(' ', $priceItem->product_name)[0]]) }}#categories"
-                                       class="mt-3 inline-flex items-center justify-center gap-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-[#7D5A50] hover:text-white hover:border-[#7D5A50] transition-colors shadow-2xs group-hover:border-[#7D5A50]/40">
-                                        <span>Consulter les offres</span>
-                                        <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                    </a>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <!-- Indication swipe pour mobile -->
-                    <div class="sm:hidden flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 mt-2">
-                        <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                        <span>Faites glisser horizontalement pour voir toutes les cotations</span>
-                    </div>
-                </div>
-
-                <!-- VUE 2 : TABLEAU DOUBLE COLONNE COMPACT STYLE BOURSE (Fidèle à la capture d'écran, sans étirement) -->
-                <div x-show="viewMode === 'table'"
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-200"
-                     x-transition:enter-start="opacity-0 translate-y-1"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     class="mt-5">
-                    
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        @php
-                            $halfCount = ceil($pricesList->count() / 2);
-                            $columns = [$pricesList->slice(0, $halfCount), $pricesList->slice($halfCount)];
-                        @endphp
-
-                        @foreach ($columns as $colIndex => $colItems)
-                            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                                <!-- En-tête boursier compact -->
-                                <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50/90 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                    <span>Indice / Produit</span>
-                                    <div class="flex items-center gap-8 text-right">
-                                        <span>Cours</span>
-                                        <span class="w-16">Variation</span>
-                                    </div>
-                                </div>
-
-                                <!-- Lignes boursières (style capture d'écran) -->
-                                <div class="divide-y divide-slate-100">
-                                    @foreach ($colItems as $priceItem)
-                                        <div x-show="activeCategory === 'all' || activeCategory === '{{ addslashes($priceItem->category) }}'"
-                                             x-transition:enter="transition ease-out duration-150"
-                                             x-transition:enter-start="opacity-0"
-                                             x-transition:enter-end="opacity-100"
-                                             class="relative flex items-center justify-between py-3 px-4 hover:bg-slate-50/80 transition-colors group">
-                                            
-                                            <!-- Barre latérale indicatrice verticale (Gauche : Vert = moins cher, Rouge = plus cher) -->
-                                            <div class="absolute left-0 top-0 bottom-0 w-1.5 {{ $priceItem->bourse_stripe_color }}"></div>
-
-                                            <!-- Carré coloré + Nom Produit en Majuscules (Style CAC 40 / DAX / NASDAQ) -->
-                                            <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                                                <span class="h-3 w-3 rounded-[2px] shrink-0 shadow-2xs"
-                                                      style="background-color: {{ $priceItem->bourse_square_color ?? '#1e3a8a' }};"></span>
-                                                <div class="min-w-0">
-                                                    <div class="flex items-center gap-1.5">
-                                                        <a href="{{ route('listings.index', ['search' => explode(' ', $priceItem->product_name)[0]]) }}#categories"
-                                                           class="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight uppercase hover:text-[#7D5A50] transition truncate">
-                                                            {{ $priceItem->product_name }}
-                                                        </a>
-                                                        <span class="hidden sm:inline-block font-mono text-[9px] font-bold text-slate-500 bg-slate-100 px-1 py-0.2 rounded border border-slate-200">
-                                                            {{ $priceItem->ticker_display }}
-                                                        </span>
-                                                    </div>
-                                                    <div class="text-[10px] text-slate-400 font-medium truncate flex items-center gap-1 mt-0.5">
-                                                        <span class="text-slate-600 font-semibold">{{ $priceItem->category }}</span>
-                                                        @if ($priceItem->location)
-                                                            <span>&bull;</span>
-                                                            <span class="truncate">{{ $priceItem->location }}</span>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Droite : Prix indicatif + Pourcentage Bourse (+0.09 %, -0.40 %) -->
-                                            <div class="flex items-center gap-4 sm:gap-6 shrink-0 text-right">
-                                                <div class="text-right">
-                                                    <span class="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight font-mono">
-                                                        {{ $priceItem->price_range }}
-                                                    </span>
-                                                    @if ($priceItem->previous_price)
-                                                        <div class="text-[9px] text-slate-400">
-                                                            Réf : <span class="line-through">{{ $priceItem->previous_price }}</span>
-                                                        </div>
-                                                    @elseif ($priceItem->unit)
-                                                        <div class="text-[9px] text-slate-400 uppercase">
-                                                            {{ $priceItem->unit }}
-                                                        </div>
-                                                    @endif
-                                                </div>
-
-                                                <!-- Variation en Pourcentage (Style exact capture Bourse) -->
-                                                <div class="w-16 sm:w-20 text-right">
-                                                    <span class="text-xs sm:text-sm font-black font-mono tracking-tight {{ $priceItem->bourse_percent_text_color }}">
-                                                        {{ $priceItem->bourse_percent_display }}
-                                                    </span>
-                                                </div>
-
-                                                <!-- Actions rapides -->
-                                                <div class="hidden sm:flex items-center gap-1 pl-1">
-                                                    <a href="{{ route('listings.index', ['search' => explode(' ', $priceItem->product_name)[0]]) }}#categories"
-                                                       title="Voir les offres"
-                                                       class="rounded border border-slate-200 bg-white p-1 text-slate-500 hover:text-[#7D5A50] hover:border-[#7D5A50] transition shadow-2xs">
-                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                                    </a>
-                                                    @auth
-                                                        @if (Auth::user()->is_admin && isset($priceItem->id))
-                                                            <a href="{{ route('admin.mercuriale.edit', $priceItem->id) }}"
-                                                               title="Modifier"
-                                                               class="rounded border border-slate-200 bg-white p-1 text-slate-400 hover:text-[#7D5A50] hover:border-[#7D5A50] transition shadow-2xs">
-                                                                <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                                            </a>
-                                                        @endif
-                                                    @endauth
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Bandeau d'information bas de section -->
-                <div class="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
-                    <div class="flex items-center gap-2">
-                        <svg class="h-4 w-4 text-[#7D5A50] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Ces cours indicatifs sont relevés auprès des loumas ruraux et bourses régionales. Les transactions réelles se concluent de gré à gré directement entre producteurs et acheteurs.</span>
-                    </div>
-                    <a href="{{ route('listings.create') }}" class="inline-flex items-center gap-1 font-bold text-[#7D5A50] hover:underline whitespace-nowrap shrink-0">
-                        <span>Publier une offre à ce cours</span>
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- Offres d'emploi agricole --}}
-    @if (($jobOffers ?? collect())->isNotEmpty())
-        <section class="border-b border-slate-200 bg-white py-6">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Offres d'emploi et recrutements agricoles</h2>
-                        <p class="text-[11px] text-slate-500">{{ number_format($jobOfferCount ?? 0, 0, ',', ' ') }} postes actuellement ouverts</p>
-                    </div>
-                    <a href="{{ route('jobs.index') }}" class="text-xs font-semibold text-[#7D5A50] hover:underline">Voir toutes les offres &rarr;</a>
-                </div>
-                <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    @foreach ($jobOffers as $job)
-                        <a href="{{ route('jobs.show', $job) }}" class="rounded border border-slate-200 bg-slate-50/50 p-3 transition hover:border-slate-300 hover:bg-white hover:shadow-xs">
-                            <div class="flex items-start justify-between gap-2">
-                                <h3 class="line-clamp-2 text-xs font-bold text-slate-900 leading-snug">{{ $job->title }}</h3>
-                                @if ($job->deadline)
-                                    <span class="shrink-0 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">{{ $job->deadline->format('d/m') }}</span>
-                                @endif
-                            </div>
-                            <p class="mt-2 text-xs text-slate-600 truncate">{{ $job->company ?? 'Exploitation agricole' }}</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500 truncate">{{ $job->location ?? 'Sénégal' }}</p>
-                        </a>
+            @if ($distinctCategories->count() > 1)
+                <div class="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                    <button type="button" @click="activeCategory = 'all'"
+                            :class="activeCategory === 'all' ? 'bg-[#2B211D] text-white font-bold' : 'bg-white border border-[#E1D7CF] font-semibold hover:border-[#7D5A50]'"
+                            class="h-9 shrink-0 rounded-full px-4 text-sm transition">Tous ({{ $pricesList->count() }})</button>
+                    @foreach ($distinctCategories as $catName)
+                        <button type="button" @click="activeCategory = @js($catName)"
+                                :class="activeCategory === @js($catName) ? 'bg-[#2B211D] text-white font-bold' : 'bg-white border border-[#E1D7CF] font-semibold hover:border-[#7D5A50]'"
+                                class="h-9 shrink-0 rounded-full px-4 text-sm transition">{{ $catName }}</button>
                     @endforeach
                 </div>
+            @endif
+
+            <div class="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-3 xl:grid-cols-4">
+                @foreach ($pricesList as $priceItem)
+                    @php
+                        $down = (bool) $priceItem->is_cheaper;
+                        $up = (bool) $priceItem->is_more_expensive;
+                        $searchWord = explode(' ', $priceItem->product_name)[0];
+                    @endphp
+                    <article x-show="activeCategory === 'all' || activeCategory === @js($priceItem->category)"
+                             class="flex w-[270px] shrink-0 snap-start flex-col rounded-2xl border border-[#E8E0D9] bg-white p-4 sm:w-auto">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="truncate text-base font-bold">{{ $priceItem->product_name }}</h3>
+                                <p class="truncate text-xs text-[#6B5E57]">{{ $priceItem->category }}@if ($priceItem->location) · {{ $priceItem->location }}@endif</p>
+                            </div>
+                            <span @class([
+                                'relative inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold',
+                                'bg-[#EAF5EE] text-[#1E6B3E]' => $down,
+                                'bg-[#FBEDEA] text-[#A1361F]' => $up,
+                                'bg-[#EFEAE6] text-[#5C4F49]' => !$down && !$up,
+                            ])>
+                                <span aria-hidden="true">{{ $down ? '↓' : ($up ? '↑' : '=') }}</span>{{ $priceItem->bourse_percent_display }}
+                                <span class="sr-only">{{ $down ? 'en baisse' : ($up ? 'en hausse' : 'stable') }}</span>
+                            </span>
+                        </div>
+                        <p class="mt-4 text-lg font-extrabold tracking-tight">{{ $priceItem->price_range }}</p>
+                        <p class="text-xs text-[#6B5E57]">
+                            @if ($priceItem->unit){{ $priceItem->unit }}@endif
+                            @if ($priceItem->previous_price)<span class="block">Avant : <span class="line-through">{{ $priceItem->previous_price }}</span></span>@endif
+                        </p>
+                        <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#EFE8E2] pt-3">
+                            <a href="{{ route('listings.index', ['search' => $searchWord]) }}#categories" class="text-sm font-bold text-[#7D5A50] hover:underline">Voir les offres →</a>
+                            @auth
+                                @if (Auth::user()->is_admin && isset($priceItem->id))
+                                    <a href="{{ route('admin.mercuriale.edit', $priceItem->id) }}" class="text-xs font-semibold text-[#6B5E57] hover:text-[#7D5A50]">Modifier</a>
+                                @endif
+                            @endauth
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="mt-4 flex flex-col gap-2 rounded-2xl bg-[#F4EFEA] px-4 py-3 text-[13px] leading-relaxed text-[#5C4F49] sm:flex-row sm:items-center sm:justify-between">
+                <p>Cours indicatifs : les transactions se concluent de gré à gré entre producteurs et acheteurs.</p>
+                <a href="{{ route('listings.create') }}" class="shrink-0 font-bold text-[#7D5A50] hover:underline">Publier une offre à ce cours →</a>
             </div>
         </section>
     @endif
 
-    {{-- CTA Banner --}}
-    <section class="border-b border-slate-200 bg-[#7D5A50] text-white py-7">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-            <div>
-                <h2 class="text-lg font-bold text-white sm:text-xl">Vous souhaitez vendre du matériel, du bétail ou une récolte ?</h2>
-                <p class="mt-1 text-xs sm:text-sm text-white/80 max-w-2xl">Publiez gratuitement votre annonce sur Agrikoom et entrez en relation directe avec les acheteurs et professionnels du Sénégal.</p>
-            </div>
-            <div class="shrink-0">
-                <a href="{{ route('listings.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#7D5A50] shadow hover:bg-slate-50 transition">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                    Publier une annonce gratuite
+    {{-- ── 6. Emplois agricoles ── --}}
+    @if (($jobOffers ?? collect())->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8" aria-labelledby="home-jobs">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Emploi agricole</p>
+                    <h2 id="home-jobs" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Offres d'emploi et recrutements</h2>
+                    <p class="mt-1 text-sm text-[#5C4F49]">{{ number_format($jobOfferCount ?? 0, 0, ',', ' ') }} poste{{ ($jobOfferCount ?? 0) > 1 ? 's' : '' }} actuellement ouvert{{ ($jobOfferCount ?? 0) > 1 ? 's' : '' }}</p>
+                </div>
+                <a href="{{ route('jobs.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
+                    Toutes les offres
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
-        </div>
-    </section>
-
-    {{-- Section Blog & Conseils agricoles (Placée en bas de la page d'accueil) --}}
-    @if (($latestArticles ?? collect())->isNotEmpty())
-        <section class="border-t border-slate-200 bg-white py-10">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#7D5A50]/10 border border-[#7D5A50]/20 px-3 py-1 text-xs font-bold text-[#7D5A50]">
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                                Blog Agrikoom
-                            </span>
-                            <span class="text-xs text-slate-500 font-medium">Conseils &amp; Bonnes pratiques agricoles</span>
+            <div class="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                @foreach ($jobOffers as $job)
+                    <a href="{{ route('jobs.show', $job) }}" class="group flex flex-col rounded-2xl border border-[#E8E0D9] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.10)] motion-reduce:hover:translate-y-0">
+                        <h3 class="line-clamp-2 min-h-[2.75em] text-[15px] font-bold leading-snug group-hover:text-[#7D5A50]">{{ $job->title }}</h3>
+                        <p class="mt-2 truncate text-sm text-[#3F3430]">{{ $job->company ?? 'Exploitation agricole' }}</p>
+                        <div class="mt-3 flex items-center justify-between gap-2 border-t border-[#EFE8E2] pt-3 text-xs text-[#6B5E57]">
+                            <span class="truncate">{{ $job->location ?? 'Sénégal' }}</span>
+                            @if ($job->deadline)
+                                <span class="shrink-0 rounded-md bg-[#F4ECE6] px-2 py-0.5 font-semibold text-[#7D5A50]">Jusqu'au {{ $job->deadline->format('d/m') }}</span>
+                            @endif
                         </div>
-                        <h2 class="text-xl font-black text-slate-950 tracking-tight sm:text-2xl">Guides pour réussir vos productions</h2>
-                        <p class="mt-1 text-xs text-slate-500 max-w-xl">Articles et retours d'expérience pour développer votre exploitation agricole au Sénégal.</p>
-                    </div>
-                    <a href="{{ route('blog.index') }}" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#7D5A50]/30 bg-[#7D5A50]/5 px-4 py-2 text-xs font-bold text-[#7D5A50] hover:bg-[#7D5A50] hover:text-white transition whitespace-nowrap">
-                        Voir tout le blog
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                     </a>
-                </div>
-
-                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($latestArticles as $art)
-                        <a href="{{ route('blog.show', $art->slug) }}"
-                           class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-[#7D5A50]/50 hover:shadow-lg hover:-translate-y-0.5 duration-200">
-                            <div>
-                                <div class="aspect-[16/9] overflow-hidden bg-slate-100 relative">
-                                    <img loading="lazy" decoding="async" src="{{ $art->image_url }}" alt="{{ $art->title }}"
-                                         class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-                                    <div class="absolute top-3 left-3">
-                                        <span class="rounded-full bg-[#7D5A50] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow">
-                                            {{ $art->category }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="p-4 sm:p-5">
-                                    <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-2">
-                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>{{ $art->reading_time }} min de lecture</span>
-                                        @if ($art->published_at)
-                                            <span>&bull;</span>
-                                            <span>{{ $art->published_at->format('d M Y') }}</span>
-                                        @endif
-                                    </div>
-                                    <h3 class="text-sm font-extrabold text-slate-950 group-hover:text-[#7D5A50] transition line-clamp-2 leading-snug mb-2">
-                                        {{ $art->title }}
-                                    </h3>
-                                    <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                                        {{ $art->excerpt }}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="px-4 pb-4 sm:px-5 sm:pb-5 flex items-center justify-between">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#7D5A50] group-hover:gap-2 transition-all">
-                                    Lire l'article
-                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                                </span>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-
-                {{-- Bouton mobile vers le blog --}}
-                <div class="mt-6 text-center sm:hidden">
-                    <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-[#7D5A50] px-5 py-2.5 text-xs font-bold text-white shadow hover:bg-[#6b4d44] transition">
-                        Voir tous les articles
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </div>
+                @endforeach
             </div>
         </section>
     @endif
+
+    {{-- ── 7. Appel à publier ── --}}
+    <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8">
+        <div class="flex flex-col gap-5 rounded-3xl bg-[#7D5A50] px-6 py-8 text-white sm:px-10 sm:py-10 md:flex-row md:items-center md:justify-between">
+            <div>
+                <h2 class="text-xl font-extrabold text-white sm:text-2xl">Vous vendez du matériel, du bétail ou une récolte ?</h2>
+                <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-white/85">Publiez gratuitement votre annonce et entrez en relation directe avec les acheteurs et professionnels du Sénégal.</p>
+            </div>
+            <a href="{{ route('listings.create') }}" class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[15px] font-bold text-[#7D5A50] transition hover:bg-[#FAF8F5]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Publier une annonce gratuite
+            </a>
+        </div>
+    </section>
+
+    {{-- ── 8. Blog ── --}}
+    @if (($latestArticles ?? collect())->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:px-8" aria-labelledby="home-blog">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Blog et conseils</p>
+                    <h2 id="home-blog" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Guides pour réussir vos productions</h2>
+                </div>
+                <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
+                    Tout le blog
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                @foreach ($latestArticles as $art)
+                    <a href="{{ route('blog.show', $art->slug) }}" class="group flex flex-col overflow-hidden rounded-2xl border border-[#E8E0D9] bg-white transition hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.12)] motion-reduce:hover:translate-y-0">
+                        <div class="aspect-[16/9] overflow-hidden bg-[#F1ECE7]">
+                            <img loading="lazy" decoding="async" src="{{ $art->image_url }}" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] motion-reduce:transition-none">
+                        </div>
+                        <div class="flex flex-1 flex-col p-4 sm:p-5">
+                            <p class="text-xs font-bold text-[#7D5A50]">{{ $art->category }}</p>
+                            <h3 class="mt-1 line-clamp-2 text-base font-bold leading-snug group-hover:text-[#7D5A50]">{{ $art->title }}</h3>
+                            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[#5C4F49]">{{ $art->excerpt }}</p>
+                            <p class="mt-auto pt-3 text-xs text-[#6B5E57]">{{ $art->reading_time }} min de lecture @if ($art->published_at)· {{ $art->published_at->translatedFormat('j M Y') }}@endif</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @else
+        <div class="pb-16 sm:pb-20"></div>
+    @endif
+
+    </div>
 </x-app-layout>
