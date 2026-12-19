@@ -86,6 +86,9 @@
 
         <style>
             [x-cloak] { display: none !important; }
+            .agk-pad { padding-top: 102px; }
+            @media (min-width: 640px) { .agk-pad { padding-top: 142px; } }
+            .agk-nav-scroll::-webkit-scrollbar { display: none; }
             body {
                 font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             }
@@ -96,9 +99,9 @@
         @livewireStyles
     </head>
     <body class="bg-white text-slate-900 antialiased selection:bg-[#7D5A50]/20 selection:text-slate-950 overflow-x-hidden">
-        {{-- pt compense la hauteur du header fixe (barre utilitaire ~32px + nav ~64px + strip ~34px) --}}
+        {{-- .agk-pad compense la hauteur du header fixe (mobile : 56 + 44 px ; ordinateur : 32 + 64 + 44 px) --}}
         <div class="min-h-screen flex flex-col justify-between w-full overflow-x-hidden">
-            <div class="pt-[112px] sm:pt-[130px]">
+            <div class="agk-pad">
                 @include('layouts.navigation')
 
                 <!-- Page Heading -->
