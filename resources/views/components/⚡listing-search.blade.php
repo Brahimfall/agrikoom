@@ -53,6 +53,12 @@ new class extends Component
         $this->resetPage();
     }
 
+    public function browseCategory(string $categoryId): void
+    {
+        $this->resetFilters();
+        $this->category = $categoryId;
+    }
+
     public function loadMore(): void
     {
         $this->perPage += 12;
@@ -498,6 +504,34 @@ new class extends Component
                         <a href="{{ route('listings.create') }}" class="flex h-11 items-center rounded-xl bg-[#7D5A50] px-4 text-sm font-bold text-white hover:bg-[#6b4d44]">Publier une annonce</a>
                     </div>
                 </div>
+            @endif
+
+            {{-- Continuer avec une autre catégorie --}}
+            @if ($selectedCat)
+                <nav aria-labelledby="ls-other-cats" class="mt-10 rounded-2xl border border-[#E8E0D9] bg-white p-5 sm:p-6">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Vous avez parcouru {{ $catLabel($selectedCat->name) }}</p>
+                    <h3 id="ls-other-cats" class="mt-1 text-lg font-extrabold sm:text-xl">Continuer avec une autre catégorie</h3>
+                    <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
+                        @foreach ($visibleCategories as $cat)
+                            @continue($cat->id === $selectedCat->id)
+                            <li wire:key="other-{{ $cat->id }}">
+                                <button type="button" wire:click="browseCategory('{{ $cat->id }}')" @click="document.getElementById('liste-annonces').scrollIntoView({ behavior: 'smooth' })"
+                                        class="group flex w-full items-center gap-3 rounded-xl border border-[#E8E0D9] p-2 text-left transition hover:border-[#7D5A50] hover:bg-[#FAF8F5]">
+                                    <img src="{{ $cat->image_url }}" alt="" loading="lazy" decoding="async" class="h-11 w-11 shrink-0 rounded-lg bg-[#F1ECE7] object-cover">
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-bold leading-tight group-hover:text-[#7D5A50]">{{ $catLabel($cat->name) }}</span>
+                                        <span class="block text-xs text-[#6B5E57]">{{ $cat->active_listings_count }} annonce{{ $cat->active_listings_count > 1 ? 's' : '' }}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <button type="button" wire:click="resetFilters" @click="document.getElementById('liste-annonces').scrollIntoView({ behavior: 'smooth' })"
+                            class="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-[#7D5A50] px-5 text-sm font-bold text-white transition hover:bg-[#6b4d44]">
+                        Voir toutes les annonces ({{ $totalActive }})
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </nav>
             @endif
         </section>
     </div>
