@@ -420,31 +420,39 @@ new class extends Component
                                     <span class="self-start rounded-md bg-[#F4ECE6] px-2 py-0.5 text-[11px] font-semibold text-[#7D5A50] sm:text-xs">Négociable</span>
                                 @endif
 
-                                <div class="mt-auto flex items-center gap-1.5 border-t border-[#EFE8E2] pt-2 sm:gap-2 sm:pt-2.5">
-                                    <div class="min-w-0 flex-1">
-                                        @if ($listing->location)
-                                            <p class="flex items-center gap-1 truncate text-[11px] text-[#3F3430] sm:text-[13px]">
-                                                <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#7D5A50] sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-                                                <span class="truncate">{{ $listing->location }}</span>
-                                            </p>
-                                        @endif
-                                        <p class="hidden truncate text-xs text-[#6B5E57] sm:block">
-                                            {{ $sellerName }}@if ($sellerName && $listing->created_at) · @endif<span title="Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}">{{ $listing->created_at?->diffForHumans() }}</span>
+                                <div class="mt-auto flex flex-col gap-1 border-t border-[#EFE8E2] pt-2 sm:pt-2.5">
+                                    @if ($listing->location)
+                                        <p class="flex items-center gap-1.5 text-[11px] text-[#3F3430] sm:text-[13px]">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                                            <span class="truncate">{{ $listing->location }}</span>
                                         </p>
-                                    </div>
-
+                                    @endif
+                                    @if ($sellerName)
+                                        <p class="flex items-center gap-1.5 text-[11px] font-semibold text-[#2B211D] sm:text-[13px]">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 21a8 8 0 0116 0"/></svg>
+                                            <span class="truncate">{{ $sellerName }}</span>
+                                        </p>
+                                    @endif
+                                    @if ($listing->created_at)
+                                        <p class="flex items-center gap-1.5 text-[11px] text-[#6B5E57] sm:text-xs" title="Publiée le {{ $listing->created_at->translatedFormat('j F Y à H:i') }}">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                                            <span class="truncate">Publiée le {{ $listing->created_at->translatedFormat('j M Y') }}</span>
+                                        </p>
+                                    @endif
                                     @if ($phoneDigits)
-                                        <a href="https://wa.me/{{ $phoneDigits }}?text={{ $whatsAppMessage }}" target="_blank" rel="noopener"
+                                        <div class="mt-1.5 flex items-center gap-2">
+                                            <a href="https://wa.me/{{ $phoneDigits }}?text={{ $whatsAppMessage }}" target="_blank" rel="noopener"
                                            data-track-listing="{{ $listing->id }}" data-track-channel="whatsapp"
                                            class="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#CFE6D7] bg-[#EEF7F1] text-[#1E7A45] transition hover:bg-[#DDF0E3] sm:h-10 sm:w-10"
                                            aria-label="Contacter {{ $sellerName ?: 'le vendeur' }} sur WhatsApp" title="WhatsApp">
                                             <svg class="h-[18px] w-[18px]" viewBox="0 0 175.216 175.552" fill="currentColor" aria-hidden="true"><path d="M87.44 0C38.986 0 .215 38.683.215 87.03c0 15.323 3.996 30.278 11.602 43.42L.001 175.552l46.3-12.14C59.126 170.68 73.14 174.19 87.44 174.19c48.455 0 87.776-38.683 87.776-87.03C175.216 38.683 135.895 0 87.44 0zm0 160.49c-13.457 0-26.636-3.62-38.07-10.46l-2.73-1.62-28.282 7.414 7.56-27.59-1.774-2.828C17.6 114.218 13.825 100.84 13.825 87.03c0-40.593 33.027-73.62 73.615-73.62 40.59 0 73.616 33.027 73.616 73.62 0 40.59-33.027 73.46-73.616 73.46z"/><path d="M129.08 104.918c-2.21-1.106-13.09-6.456-15.117-7.19-2.028-.737-3.504-1.106-4.98 1.106-1.476 2.21-5.718 7.19-7.011 8.666-1.292 1.476-2.584 1.66-4.797.554-2.21-1.106-9.335-3.44-17.78-10.975-6.572-5.868-11.013-13.113-12.305-15.323-1.292-2.21-.137-3.408.97-4.51.993-.993 2.21-2.585 3.317-3.878 1.106-1.292 1.476-2.21 2.21-3.686.737-1.476.37-2.769-.184-3.878-.554-1.106-4.98-12.027-6.826-16.46-1.797-4.325-3.624-3.737-4.98-3.804-1.292-.062-2.769-.075-4.244-.075-1.476 0-3.878.554-5.903 2.769-2.028 2.21-7.747 7.57-7.747 18.49s7.932 21.443 9.038 22.919c1.106 1.476 15.606 23.84 37.825 33.43 5.286 2.284 9.414 3.646 12.63 4.667 5.306 1.687 10.137 1.448 13.955.877 4.257-.636 13.09-5.351 14.937-10.516 1.845-5.165 1.845-9.593 1.291-10.516-.554-.922-2.028-1.476-4.24-2.582z"/></svg>
                                         </a>
-                                        <a href="tel:{{ $telPhone }}" data-track-listing="{{ $listing->id }}" data-track-channel="phone"
-                                           class="relative z-10 hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E8E0D9] bg-white text-[#3F3430] transition hover:bg-[#FAF8F5] sm:flex"
+                                            <a href="tel:{{ $telPhone }}" data-track-listing="{{ $listing->id }}" data-track-channel="phone"
+                                           class="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E8E0D9] bg-white text-[#3F3430] transition hover:bg-[#FAF8F5] sm:h-10 sm:w-10"
                                            aria-label="Appeler {{ $sellerName ?: 'le vendeur' }}" title="Appeler">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
                                         </a>
+                                        </div>
                                     @endif
                                 </div>
                             </div>
