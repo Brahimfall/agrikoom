@@ -50,6 +50,11 @@
                                 <svg class="h-4 w-4 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>Publiée le {{ $job->created_at->translatedFormat('j F Y') }}
                             </li>
                         @endif
+                        @if ((int) $job->views_count > 0)
+                            <li class="inline-flex items-center gap-1.5 rounded-lg bg-[#F4EFEA] px-2.5 py-1.5">
+                                <svg class="h-4 w-4 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ number_format((int) $job->views_count, 0, ',', ' ') }} vue{{ $job->views_count > 1 ? 's' : '' }}
+                            </li>
+                        @endif
                     </ul>
                 </header>
 

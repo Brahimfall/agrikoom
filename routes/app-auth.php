@@ -66,3 +66,9 @@ Route::get('annonces/{listing}/vue', function (\App\Models\Listing $listing) {
 
     return response()->json(['vues' => (int) $listing->views_count])->header('Cache-Control', 'no-store');
 })->middleware('throttle:120,1')->name('app.vue');
+Route::get('emplois/{jobOffer}/vue', function (\App\Models\JobOffer $jobOffer) {
+    abort_unless($jobOffer->status === 'active', 404);
+    \App\Support\JobOfferViews::record($jobOffer);
+
+    return response()->json(['vues' => (int) $jobOffer->views_count])->header('Cache-Control', 'no-store');
+})->middleware('throttle:120,1')->name('app.vue-offre');

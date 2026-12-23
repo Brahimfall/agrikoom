@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobOffer;
 use App\Models\Listing;
+use App\Support\JobOfferViews;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -40,6 +41,11 @@ class JobOfferController extends Controller
     public function show(JobOffer $jobOffer): View
     {
         abort_unless($jobOffer->status === 'active', 404);
+
+        // L'application lit aussi cette page en arrière-plan : elle signale ses vues à part (app.vue-offre).
+        if (request()->header('Sec-Fetch-Dest') !== 'empty') {
+            JobOfferViews::record($jobOffer);
+        }
 
         $relatedJobs = JobOffer::query()
             ->active()
