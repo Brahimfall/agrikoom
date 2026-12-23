@@ -457,7 +457,7 @@
                         <h3 class="line-clamp-2 min-h-[2.75em] text-[15px] font-bold leading-snug group-hover:text-[#7D5A50]">{{ $job->title }}</h3>
                         <p class="mt-2 truncate text-sm text-[#3F3430]">{{ $job->company ?? 'Exploitation agricole' }}</p>
                         <div class="mt-3 flex items-center justify-between gap-2 border-t border-[#EFE8E2] pt-3 text-xs text-[#6B5E57]">
-                            <span class="truncate">{{ $job->location ?? 'Sénégal' }}@if ((int) $job->views_count > 0) · {{ number_format((int) $job->views_count, 0, ',', ' ') }} vue{{ $job->views_count > 1 ? 's' : '' }}@endif</span>
+                            <span class="truncate">{{ $job->location ?? 'Sénégal' }}@if ((int) $job->views_count > 10) · {{ number_format((int) $job->views_count, 0, ',', ' ') }} vue{{ $job->views_count > 1 ? 's' : '' }}@endif</span>
                             @if ($job->deadline)
                                 <span class="shrink-0 rounded-md bg-[#F4ECE6] px-2 py-0.5 font-semibold text-[#7D5A50]">Jusqu'au {{ $job->deadline->format('d/m') }}</span>
                             @endif

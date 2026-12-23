@@ -128,7 +128,7 @@
                         <p class="mt-3 text-xs text-slate-500">
                             Publiée le {{ $listing->created_at?->translatedFormat('j F Y') }}
                             @if ($listing->expires_at) · visible jusqu'au {{ $listing->expires_at->translatedFormat('j F Y') }} @endif
-                            @if ((int) $listing->views_count > 0) · {{ number_format((int) $listing->views_count, 0, ',', ' ') }} vue{{ $listing->views_count > 1 ? 's' : '' }} @endif
+                            @if ((int) $listing->views_count > 10) · {{ number_format((int) $listing->views_count, 0, ',', ' ') }} vue{{ $listing->views_count > 1 ? 's' : '' }} @endif
                         </p>
                     </section>
 

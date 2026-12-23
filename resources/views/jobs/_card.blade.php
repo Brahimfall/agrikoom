@@ -41,7 +41,7 @@
                     Publiée le {{ $job->created_at->translatedFormat('j M Y') }}
                 </span>
             @endif
-            @if ((int) $job->views_count > 0)
+            @if ((int) $job->views_count > 10)
                 <span class="inline-flex items-center gap-1.5 text-[#6B5E57]">
                     <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                     {{ number_format((int) $job->views_count, 0, ',', ' ') }} vue{{ $job->views_count > 1 ? 's' : '' }}
