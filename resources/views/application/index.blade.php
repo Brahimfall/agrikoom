@@ -1,4 +1,4 @@
-<x-app-layout title="Télécharger l'application Agrikoom pour Android" description="Téléchargez l'application Agrikoom pour Android : annonces agricoles, prix, emplois et contact direct avec les vendeurs au Sénégal." :canonical="route('app.page')">
+<x-app-layout title="Installer l'application Agrikoom" description="Installez l'application Agrikoom sur Android ou iPhone : annonces agricoles, prix, emplois et contact direct avec les vendeurs au Sénégal." :canonical="route('app.page')">
 <style>@verbatim
 .agk-ap{background:#FAF8F5;color:#2B211D;padding:28px 16px 64px}.agk-ap>div{max-width:920px;margin:0 auto}
 .agk-ap h1{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 20px}
@@ -11,23 +11,24 @@
 @endverbatim</style>
 <div class="agk-ap"><div>
     <h1>L'application Agrikoom</h1>
-    @if (is_file(public_path('assets/app/agrikoom.apk')))
-        @include('application._bloc')
-        <h2 class="t">Installer l'application</h2>
+    @include('application._bloc')
+        <h2 class="t" id="installer" style="scroll-margin-top:120px">Sur Android</h2>
         <ol>
-            <li><b class="n">1</b><div><strong>Téléchargez le fichier</strong><span>Touchez « Télécharger l'application » depuis votre téléphone Android.</span></div></li>
-            <li><b class="n">2</b><div><strong>Ouvrez-le</strong><span>Touchez la notification de téléchargement, ou cherchez agrikoom.apk dans vos téléchargements.</span></div></li>
-            <li><b class="n">3</b><div><strong>Autorisez l'installation</strong><span>Android demande votre accord, car l'application n'est pas encore sur le Play Store. Autorisez votre navigateur, puis revenez en arrière.</span></div></li>
-            <li><b class="n">4</b><div><strong>Touchez « Installer »</strong><span>Agrikoom apparaît ensuite avec vos autres applications.</span></div></li>
+            <li><b class="n">1</b><div><strong>Touchez « Installer l'application »</strong><span>Utilisez Chrome, puis acceptez l'installation.</span></div></li>
+            <li><b class="n">2</b><div><strong>Rien ne s'affiche ?</strong><span>Ouvrez le menu ⋮ de Chrome, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</span></div></li>
         </ol>
-        <h2 class="t">Avant d'installer</h2>
-        <p class="p">Téléchargez Agrikoom uniquement sur agrikoom.sn. Une fois l'application installée, vous pouvez retirer l'autorisation donnée à votre navigateur dans les paramètres du téléphone.</p>
-        <p class="p">Cette version ne se met pas à jour toute seule. Revenez sur cette page de temps en temps pour prendre la dernière.</p>
-    @else
-        <p class="p">L'application Android arrive bientôt. En attendant, toutes les annonces sont sur le <a href="{{ route('listings.index') }}">site Agrikoom</a>.</p>
-    @endif
-    <h2 class="t">Vous avez un iPhone ?</h2>
-    <p class="p">L'application n'existe que sur Android pour le moment. Sur iPhone, utilisez le <a href="{{ route('listings.index') }}">site Agrikoom</a> dans Safari.</p>
+        <h2 class="t">Sur iPhone</h2>
+        <ol>
+            <li><b class="n">1</b><div><strong>Ouvrez cette page dans Safari</strong><span>L'installation ne marche pas depuis WhatsApp ou Facebook.</span></div></li>
+            <li><b class="n">2</b><div><strong>Touchez Partager</strong><span>C'est le carré avec une flèche vers le haut.</span></div></li>
+            <li><b class="n">3</b><div><strong>Choisissez «&nbsp;Sur l'écran d'accueil&nbsp;»</strong><span>Puis touchez « Ajouter ».</span></div></li>
+        </ol>
+        <h2 class="t">Bon à savoir</h2>
+        <p class="p">L'application prend très peu de place et se met à jour toute seule. {{ is_file(base_path('mobile/index.html')) ? 'Les dernières annonces restent visibles sans réseau.' : 'Une connexion Internet est nécessaire.' }}</p>
+        @if (is_file(public_path('assets/app/agrikoom.apk')))
+            <h2 class="t">Avec le fichier APK (Android)</h2>
+            <p class="p"><a href="{{ route('app.apk') }}">Téléchargez agrikoom.apk</a>, ouvrez-le, puis autorisez votre navigateur à installer l'application quand Android le demande. Cette version ne se met pas à jour toute seule. Téléchargez-la uniquement sur agrikoom.sn.</p>
+        @endif
     <h2 class="t">Besoin d'aide ?</h2>
     <p class="p">Écrivez-nous sur <a href="https://wa.me/221774882987?text={{ rawurlencode('Bonjour Agrikoom, j\'ai besoin d\'aide pour installer l\'application.') }}" target="_blank" rel="noopener">WhatsApp</a>. Consultez aussi notre <a href="{{ route('app.confidentialite') }}">politique de confidentialité</a>.</p>
 </div></div>

@@ -33,3 +33,26 @@ Route::get('telecharger/agrikoom.apk', function () {
 
     return response()->download($apk, 'agrikoom.apk', ['Content-Type' => 'application/vnd.android.package-archive', 'Cache-Control' => 'no-cache']);
 })->name('app.apk');
+
+/* Rend le site installable sur téléphone. L'identifiant ne change pas : à l'arrivée du dossier mobile/, l'application installée ouvre la version complète. */
+Route::get('application.webmanifest', function () {
+    $icone = fn (string $f, string $t, string $p) => ['src' => asset($f), 'sizes' => $t, 'type' => 'image/png', 'purpose' => $p];
+
+    return response()->json([
+        'id' => '/mobile/',
+        'name' => 'Agrikoom, le marché agricole du Sénégal',
+        'short_name' => 'Agrikoom',
+        'description' => "Achetez et vendez des produits agricoles, consultez les offres d'emploi et les conseils agricoles.",
+        'lang' => 'fr',
+        'start_url' => is_file(base_path('mobile/index.html')) ? '/mobile/index.html' : '/',
+        'scope' => '/',
+        'display' => 'standalone',
+        'background_color' => '#FFFFFF',
+        'theme_color' => '#FFFFFF',
+        'icons' => [
+            $icone('favicon-192x192.png', '192x192', 'any'),
+            $icone('assets/app/icone-512.png', '512x512', 'any'),
+            $icone('assets/app/icone-masque-512.png', '512x512', 'maskable'),
+        ],
+    ], 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'no-cache'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+})->name('app.manifest');

@@ -24,6 +24,9 @@
         <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
         <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
         <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+        <link rel="manifest" href="{{ route('app.manifest') }}">
+        <meta name="apple-mobile-web-app-title" content="Agrikoom">
+        <meta name="theme-color" content="#FFFFFF">
 
         <!-- Open Graph / Réseaux sociaux -->
         <meta property="og:locale" content="fr_SN">
@@ -188,7 +191,7 @@
                             <li><a href="{{ route('blog.index') }}" class="hover:text-white">Blog &amp; Conseils agricoles</a></li>
                             <li><a href="{{ route('jobs.index') }}" class="hover:text-white">Offres d'emploi agricole</a></li>
                             <li><a href="{{ route('listings.index') }}" class="hover:text-white">Consulter toutes les annonces</a></li>
-                            <li><a href="{{ route('app.page') }}" class="hover:text-white">Application Android</a></li>
+                            <li><a href="{{ route('app.page') }}" class="hover:text-white">Application mobile</a></li>
                             <li><a href="{{ route('app.confidentialite') }}" class="hover:text-white">Confidentialité</a></li>
                             <li><a href="{{ route('app.conditions') }}" class="hover:text-white">Conditions d'utilisation</a></li>
                             <li><a href="{{ route('credits') }}" class="hover:text-white">Crédits photos</a></li>
