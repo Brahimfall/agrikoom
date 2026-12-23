@@ -6,8 +6,8 @@ return [
 
     /* Affiché dans les pages légales. À compléter dans le .env. */
     'editeur' => env('AGRIKOOM_EDITEUR', 'Agrikoom Sénégal'),
-    'adresse' => env('AGRIKOOM_ADRESSE', 'Sénégal'),
-    'email' => env('AGRIKOOM_EMAIL'),
+    'adresse' => env('AGRIKOOM_ADRESSE', 'Dakar 17000, Sénégal'),
+    'email' => env('AGRIKOOM_EMAIL', 'agrikoomsn@gmail.com'),
     'whatsapp_aide' => '221774882987',
 
     'whatsapp' => [
