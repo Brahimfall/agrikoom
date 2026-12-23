@@ -24,3 +24,12 @@ Route::view('confidentialite', 'app-legal.confidentialite')->name('app.confident
 Route::view('conditions', 'app-legal.conditions')->name('app.conditions');
 Route::get('suppression-compte', [AppCompteController::class, 'suppression'])->name('app.suppression');
 Route::post('suppression-compte', [AppCompteController::class, 'supprimer'])->middleware(['auth', 'throttle:6,1'])->name('app.supprimer');
+
+/* Application Android à télécharger. Le fichier se dépose dans public/assets/app/agrikoom.apk. */
+Route::view('application', 'application.index')->name('app.page');
+Route::get('telecharger/agrikoom.apk', function () {
+    $apk = public_path('assets/app/agrikoom.apk');
+    abort_unless(is_file($apk), 404);
+
+    return response()->download($apk, 'agrikoom.apk', ['Content-Type' => 'application/vnd.android.package-archive', 'Cache-Control' => 'no-cache']);
+})->name('app.apk');

@@ -146,6 +146,11 @@
         </div>
     </section>
 
+    {{-- ── Application mobile ── --}}
+    @if (is_file(public_path('assets/app/agrikoom.apk')))
+        <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8">@include('application._bloc')</section>
+    @endif
+
     {{-- ── 5. Prix du marché ── --}}
     @php
         $pricesList = ($marketPrices ?? collect())->isNotEmpty() ? $marketPrices : collect([

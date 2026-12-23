@@ -48,6 +48,12 @@
             'active' => request()->routeIs('blog.*'),
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h3"/>',
         ],
+        [
+            'label' => 'Application',
+            'href' => route('app.page'),
+            'active' => request()->routeIs('app.page'),
+            'icon' => '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path stroke-linecap="round" d="M11 18.500h2"/>',
+        ],
     ];
 @endphp
 
@@ -182,7 +188,7 @@
                     @foreach ($agkNavCategories as $i => $c)
                         @php $catActive = $agkIsProducts && $agkCurrentCat === $c['slug']; @endphp
                         <a href="{{ route('products.index', ['category' => $c['slug']]) }}" @if ($catActive) aria-current="page" @endif
-                           class="{{ $i >= 4 ? 'lg:hidden' : 'lg:hidden xl:inline-flex' }} inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition {{ $catActive ? 'border-[#7D5A50] bg-[#F4EFEA] text-[#7D5A50]' : 'border-[#E8E0D9] text-[#4A342E] hover:border-[#7D5A50] hover:text-[#7D5A50]' }}">
+                           class="{{ $i >= 3 ? 'lg:hidden' : 'lg:hidden xl:inline-flex' }} inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition {{ $catActive ? 'border-[#7D5A50] bg-[#F4EFEA] text-[#7D5A50]' : 'border-[#E8E0D9] text-[#4A342E] hover:border-[#7D5A50] hover:text-[#7D5A50]' }}">
                             {{ $agkNavLabels[$c['name']] ?? $c['name'] }}
                             <span class="text-[11px] font-semibold text-[#9A857A]">{{ $c['count'] }}</span>
                         </a>

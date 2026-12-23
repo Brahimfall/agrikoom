@@ -1,0 +1,2 @@
+Deposer ici le fichier agrikoom.apk (application Android).
+La rubrique de telechargement du site s'affiche des que ce fichier est present.
