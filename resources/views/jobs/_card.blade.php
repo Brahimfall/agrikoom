@@ -3,7 +3,7 @@
     $deadlineDays = $job->deadline ? (int) now()->startOfDay()->diffInDays($job->deadline->copy()->startOfDay(), false) : null;
     $initial = mb_strtoupper(mb_substr(trim((string) ($job->company ?: $job->title)), 0, 1));
 @endphp
-<article class="group relative flex flex-col rounded-2xl border border-[#E8E0D9] bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.10)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+<article class="group relative flex min-w-0 flex-col rounded-2xl border border-[#E8E0D9] bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.10)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
     <div class="flex items-start gap-3">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F4ECE6] text-base font-extrabold text-[#7D5A50]" aria-hidden="true">{{ $initial }}</span>
         <div class="min-w-0 flex-1">
