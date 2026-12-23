@@ -39,13 +39,13 @@
                 <label for="job-search" class="sr-only">Poste, entreprise ou compétence</label>
                 <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
                 <input id="job-search" type="search" name="search" value="{{ request('search') }}" placeholder="Poste, entreprise, compétence…"
-                       class="h-12 w-full rounded-xl border-transparent bg-[#FAF8F5] pl-11 text-[15px] placeholder:text-[#8A7A71] focus:border-[#7D5A50] focus:ring-[#7D5A50]">
+                       class="h-12 w-full rounded-xl border-transparent bg-[#FAF8F5] pl-11 text-base placeholder:text-[#8A7A71] focus:border-[#7D5A50] focus:ring-[#7D5A50]">
             </div>
             <div class="relative">
                 <label for="job-location" class="sr-only">Lieu</label>
                 <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
                 <input id="job-location" type="text" name="location" value="{{ request('location') }}" placeholder="Dakar, Thiès…"
-                       class="h-12 w-full rounded-xl border-transparent bg-[#FAF8F5] pl-11 text-[15px] placeholder:text-[#8A7A71] focus:border-[#7D5A50] focus:ring-[#7D5A50]">
+                       class="h-12 w-full rounded-xl border-transparent bg-[#FAF8F5] pl-11 text-base placeholder:text-[#8A7A71] focus:border-[#7D5A50] focus:ring-[#7D5A50]">
             </div>
             <button type="submit" class="h-12 rounded-xl bg-[#7D5A50] px-6 text-[15px] font-bold text-white transition hover:bg-[#6b4d44]">Rechercher</button>
         </form>
@@ -67,7 +67,7 @@
         </div>
 
         @if ($jobs->count())
-            <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($jobs as $job)
                     @include('jobs._card', ['job' => $job])
                 @endforeach
