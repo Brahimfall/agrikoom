@@ -23,8 +23,10 @@ class JobOfferController extends Controller
                 });
             })
             ->when($request->filled('location'), fn ($query) => $query->where('location', 'like', '%'.$request->string('location').'%'))
-            ->orderByRaw('CASE WHEN deadline IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('deadline')
+            // Offres encore ouvertes d'abord, offres dont la date limite est passée en bas de liste
+            ->orderByRaw('CASE WHEN deadline IS NOT NULL AND deadline < ? THEN 1 ELSE 0 END', [now()->toDateString()])
+            // Puis les offres mises en avant, puis les plus récentes
+            ->orderByDesc('is_featured')
             ->latest()
             ->paginate(12)
             ->withQueryString();
