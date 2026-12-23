@@ -332,7 +332,7 @@
                                     $detailUrl = route('listings.show', $product);
                                 @endphp
 
-                                <article data-product
+                                <article data-vues="{{ (int) $product->views_count }}" data-product
                                          class="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E8E0D9] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:group-data-[view=list]/results:flex-row">
 
                                     {{-- Image 4:3 --}}
@@ -398,6 +398,12 @@
                                                 <p class="flex items-center gap-1.5 text-[11px] text-[#6B5E57] sm:text-xs" title="Publiée le {{ $product->created_at->translatedFormat('j F Y à H:i') }}">
                                                     <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
                                                     <span class="truncate">Publiée le {{ $product->created_at->translatedFormat('j M Y') }}</span>
+                                                </p>
+                                            @endif
+                                            @if ((int) $product->views_count > 0)
+                                                <p class="flex items-center gap-1.5 text-[11px] text-[#6B5E57] sm:text-xs">
+                                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                    <span class="truncate">{{ number_format((int) $product->views_count, 0, ',', ' ') }} vue{{ $product->views_count > 1 ? 's' : '' }}</span>
                                                 </p>
                                             @endif
                                             @if ($phoneDigits)

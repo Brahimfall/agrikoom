@@ -52,5 +52,7 @@ class ListingViews
         session([$key => now()->timestamp]);
 
         Listing::query()->whereKey($listing->id)->increment('views_count');
+        $listing->views_count = (int) $listing->views_count + 1;
+        $listing->syncOriginalAttribute('views_count');
     }
 }

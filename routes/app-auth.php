@@ -56,3 +56,13 @@ Route::get('application.webmanifest', function () {
         ],
     ], 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'no-cache'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 })->name('app.manifest');
+
+/* L'application ouvre une annonce sans charger sa page : elle signale la vue ici. Mêmes règles que sur le site. */
+Route::get('annonces/{listing}/vue', function (\App\Models\Listing $listing) {
+    abort_unless($listing->status === 'active' && ($listing->expires_at === null || $listing->expires_at->isFuture()), 404);
+    if (auth()->id() !== $listing->user_id) {
+        \App\Support\ListingViews::record($listing);
+    }
+
+    return response()->json(['vues' => (int) $listing->views_count])->header('Cache-Control', 'no-store');
+})->middleware('throttle:120,1')->name('app.vue');
