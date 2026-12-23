@@ -1,0 +1,26 @@
+{
+  "id": "/mobile/",
+  "name": "Agrikoom, le marché agricole du Sénégal",
+  "short_name": "Agrikoom",
+  "description": "Achetez et vendez des produits agricoles, consultez les offres d'emploi et les conseils agricoles.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "categories": ["shopping", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Publier une annonce", "short_name": "Publier", "url": "index.html#publier", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Voir le marché", "short_name": "Marché", "url": "index.html#marche", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Emploi agricole", "short_name": "Emploi", "url": "index.html#emploi", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
