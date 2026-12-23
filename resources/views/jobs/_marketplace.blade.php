@@ -6,11 +6,11 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Marketplace agricole</p>
-                <h2 id="jobs-marketplace" class="mt-1 text-2xl font-extrabold tracking-tight">Les dernières annonces</h2>
+                <h2 id="jobs-marketplace" class="mt-1 text-2xl font-extrabold tracking-tight">À vendre en ce moment</h2>
                 <p class="mt-1 text-sm text-[#5C4F49]">Matériel, bétail, récoltes et intrants vendus directement par les producteurs du Sénégal.</p>
             </div>
-            <a href="{{ route('home') }}#categories" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
-                Voir les {{ $listingCount }} annonces
+            <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
+                Voir les {{ $listingCount }} produits
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </a>
         </div>
@@ -33,6 +33,9 @@
                         <h3 class="line-clamp-2 text-[13px] font-bold leading-snug sm:text-[15px]">{{ $item->title }}</h3>
                         <p class="text-base font-extrabold sm:text-lg">{{ $item->price ? number_format((float) $item->price, 0, ',', ' ') : 'Prix sur demande' }} @if ($item->price)<span class="text-[11px] font-bold sm:text-xs">FCFA</span>@endif</p>
                         <p class="mt-auto truncate pt-1 text-[11px] text-[#6B5E57] sm:text-xs">{{ $item->location }}</p>
+                        @if ($item->user?->name)
+                            <p class="truncate text-[11px] font-semibold text-[#3F3430] sm:text-xs">{{ $item->user->name }}</p>
+                        @endif
                     </div>
                 </a>
             @endforeach

@@ -76,9 +76,13 @@ class JobOfferController extends Controller
      */
     private function marketplacePreview(): array
     {
+        // Produits tirés au sort, un seul par vendeur : chacun profite des visites venues pour un emploi.
+        $offres = Listing::query()->active()->where('type', 'offer');
+
         return [
-            'marketplaceListings' => Listing::query()->active()->with(['category', 'photos'])->latest()->limit(4)->get(),
-            'listingCount' => Listing::query()->active()->count(),
+            'marketplaceListings' => (clone $offres)->whereHas('photos')->with(['category', 'photos', 'user'])
+                ->inRandomOrder()->limit(40)->get()->unique('user_id')->take(8)->values(),
+            'listingCount' => $offres->count(),
         ];
     }
 }

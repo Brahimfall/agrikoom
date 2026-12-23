@@ -131,21 +131,6 @@
                 </div>
             </aside>
         </div>
-
-        {{-- Offres similaires --}}
-        @if ($relatedJobs->isNotEmpty())
-            <section class="mt-12" aria-labelledby="related-jobs">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                    <h2 id="related-jobs" class="text-xl font-extrabold tracking-tight sm:text-2xl">Autres offres qui peuvent vous intéresser</h2>
-                    <a href="{{ route('jobs.index') }}" class="text-sm font-bold text-[#7D5A50] hover:underline">Toutes les offres →</a>
-                </div>
-                <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($relatedJobs as $relatedJob)
-                        @include('jobs._card', ['job' => $relatedJob])
-                    @endforeach
-                </div>
-            </section>
-        @endif
     </div>
 
     {{-- Barre de candidature fixe (mobile) --}}
@@ -159,5 +144,22 @@
     @endif
 
     @include('jobs._marketplace')
+
+    <div class="mx-auto max-w-6xl px-4 pb-24 sm:px-6 lg:px-8">
+        {{-- Offres similaires --}}
+        @if ($relatedJobs->isNotEmpty())
+            <section aria-labelledby="related-jobs">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <h2 id="related-jobs" class="text-xl font-extrabold tracking-tight sm:text-2xl">Autres offres qui peuvent vous intéresser</h2>
+                    <a href="{{ route('jobs.index') }}" class="text-sm font-bold text-[#7D5A50] hover:underline">Toutes les offres →</a>
+                </div>
+                <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($relatedJobs as $relatedJob)
+                        @include('jobs._card', ['job' => $relatedJob])
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
     </div>
 </x-app-layout>
