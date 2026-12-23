@@ -20,7 +20,7 @@
 <h2>Avec qui nous partageons</h2>
 <ul>
 <li>Notre hébergeur, qui stocke les données du site.</li>
-<li>Google, si vous choisissez la connexion avec Google. Le site web utilise aussi Google Analytics pour mesurer les visites. L'application ne l'utilise pas.</li>
+<li>Google, si vous choisissez la connexion avec Google. Le site, sur ordinateur comme dans le navigateur d'un téléphone, utilise aussi Google Analytics pour mesurer les visites. L'application installée ne l'utilise pas.</li>
 <li>WhatsApp (Meta), qui reçoit votre numéro pour vous envoyer un code de vérification, et quand vous écrivez à un vendeur.</li>
 </ul>
 <p>Nous ne vendons pas vos données et l'application n'affiche pas de publicité.</p>
