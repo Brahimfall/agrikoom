@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Support\ArticleViews;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ class ArticleController extends Controller
     public function index(Request $request): View
     {
         $this->authorizeAdmin($request);
+
+        ArticleViews::available();
 
         $query = Article::query();
 
