@@ -358,7 +358,7 @@
                     <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Prix du marché</p>
                     <h2 id="home-prices" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Cours indicatifs des marchés locaux</h2>
                     <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">
-                        Relevés bord-champ, auprès des coopératives et sur les loumas hebdomadaires.
+                        Fourchettes calculées à partir des prix publiés dans les annonces Agrikoom.
                         @if (!empty($marketPricesLastUpdated))
                             <span class="whitespace-nowrap text-[#6B5E57]">Actualisé {{ \Carbon\Carbon::parse($marketPricesLastUpdated)->diffForHumans() }}.</span>
                         @endif
