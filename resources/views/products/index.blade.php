@@ -1,6 +1,8 @@
 <x-app-layout
-    title="Tous les produits agricoles, matériel et élevage — Agrikoom Sénégal"
-    description="Parcourez les annonces de produits agricoles, tracteurs, matériel, élevage, céréales, légumes, fruits et intrants sur la marketplace Agrikoom Sénégal."
+    :title="$seo['title']"
+    :description="$seo['description']"
+    :canonical="$seo['canonical']"
+    :robots="$seo['robots']"
 >
     {{-- ══════════════════════════════════════════════════════════════
          MARKETPLACE — catalogue des produits (refonte UX/UI)
@@ -86,16 +88,26 @@
                 <nav aria-label="Fil d'Ariane" class="hidden items-center gap-1.5 text-xs text-[#6B5E57] sm:flex">
                     <a href="{{ route('home') }}" class="hover:text-[#7D5A50]">Accueil</a>
                     <span aria-hidden="true">›</span>
-                    <span class="font-semibold text-[#2B211D]">Produits agricoles</span>
+                    @if ($selectedCategory)
+                        <a href="{{ route('products.index') }}" class="hover:text-[#7D5A50]">Produits agricoles</a>
+                        <span aria-hidden="true">›</span>
+                        <span class="font-semibold text-[#2B211D]">{{ $catLabel($selectedCategory->name) }}</span>
+                    @else
+                        <span class="font-semibold text-[#2B211D]">Produits agricoles</span>
+                    @endif
                 </nav>
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Produits agricoles</h1>
+                    <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $seo['h1'] }}</h1>
                     <p class="text-sm text-[#5C4F49]">
                         <strong class="text-[#2B211D]">{{ $fcfa($totalProducts) }} offres actives</strong>
                         <span class="hidden sm:inline">de producteurs et vendeurs du Sénégal</span>
                     </p>
                 </div>
             </div>
+
+            @if ($seo['intro'] && $products->currentPage() === 1)
+                <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#5C4F49]">{{ $seo['intro'] }}</p>
+            @endif
 
             {{-- ── Catégories en pastilles ── --}}
             <nav aria-label="Catégories" class="-mx-4 mt-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">

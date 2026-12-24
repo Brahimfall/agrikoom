@@ -131,7 +131,7 @@
 @endphp
 
 <x-app-layout
-    :title="$article->title . ' — Blog Agrikoom'"
+    :title="$article->title . (mb_strlen($article->title) <= 55 ? ' | Agrikoom' : '')"
     :description="$metaDescription"
     :og-image="$article->image_url"
     og-type="article"
@@ -139,19 +139,18 @@
 >
     <x-slot name="head">
         <script type="application/ld+json">
-        {!! json_encode(array_filter([
-            '@context' => 'https://schema.org',
+        {!! \App\Support\Seo::json(array_filter([
             '@type' => 'Article',
             'headline' => $article->title,
             'description' => $metaDescription,
-            'image' => [$article->image_url],
+            'image' => [\App\Support\Seo::absolute($article->image_url)],
             'datePublished' => optional($article->published_at)->toAtomString(),
             'dateModified' => optional($article->updated_at)->toAtomString(),
             'author' => $article->author_name ? ['@type' => 'Person', 'name' => $article->author_name] : null,
             'publisher' => ['@type' => 'Organization', 'name' => 'Agrikoom', 'logo' => ['@type' => 'ImageObject', 'url' => asset('assets/brand/agrikoom-logo-cropped.png')]],
             'mainEntityOfPage' => $articleUrl,
             'articleSection' => $article->category,
-        ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        ])) !!}
         </script>
     </x-slot>
 

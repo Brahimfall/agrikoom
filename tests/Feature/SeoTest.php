@@ -1,0 +1,95 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\JobOffer;
+use App\Models\Listing;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SeoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function listing(array $data = []): Listing
+    {
+        $category = Category::firstOrCreate(['slug' => 'terrains'], ['name' => 'Terrains', 'is_active' => true]);
+
+        return Listing::create($data + [
+            'user_id' => User::factory()->create()->id, 'category_id' => $category->id, 'type' => 'offer',
+            'title' => 'Terrain de 2 hectares', 'product' => 'Terrain', 'description' => 'Source import: VEN-0014',
+            'price' => 5000000, 'location' => 'Mboro, Sénégal', 'status' => 'active',
+        ]);
+    }
+
+    private function schemas(string $html): array
+    {
+        preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $html, $m);
+
+        return array_map(function ($json) {
+            $data = json_decode(trim($json), true);
+            $this->assertSame('https://schema.org', $data['@context'] ?? null);
+
+            return $data;
+        }, $m[1]);
+    }
+
+    private function find(array $schemas, string $type): ?array
+    {
+        return collect($schemas)->flatMap(fn ($s) => $s['@graph'] ?? [$s])->firstWhere('@type', $type);
+    }
+
+    public function test_category_has_its_own_title_h1_and_canonical(): void
+    {
+        $this->listing();
+        $this->get('/produits?category=terrains')->assertOk()
+            ->assertSee('<title>Terrain agricole à vendre au Sénégal : champs et vergers | Agrikoom</title>', false)
+            ->assertSee('Terrains agricoles à vendre au Sénégal</h1>', false)
+            ->assertSee('<link rel="canonical" href="'.route('products.index', ['category' => 'terrains']).'">', false)
+            ->assertSee('content="index, follow, max-image-preview:large"', false);
+    }
+
+    public function test_filters_and_empty_categories_are_not_indexed(): void
+    {
+        $this->listing();
+        Category::create(['name' => 'Tubercules', 'slug' => 'tubercules', 'is_active' => true]);
+        foreach (['/produits?search=riz', '/produits?category=tubercules', '/produits?category=inconnue', '/login'] as $url) {
+            $this->get($url)->assertOk()->assertSee('content="noindex, follow"', false);
+        }
+        $this->get('/sitemap.xml')->assertOk()->assertSee('category=terrains')->assertDontSee('category=tubercules');
+    }
+
+    public function test_listing_has_valid_product_schema_and_clean_description(): void
+    {
+        $listing = $this->listing(['title' => 'Terrain </script><b>x']);
+        $html = $this->get(route('listings.show', $listing))->assertOk()->getContent();
+        $product = $this->find($this->schemas($html), 'Product');
+        $this->assertSame('5000000', $product['offers']['price']);
+        $this->assertSame('XOF', $product['offers']['priceCurrency']);
+        $this->assertStringNotContainsString('VEN-0014', $product['description']);
+        $this->assertNotNull($this->find($this->schemas($html), 'BreadcrumbList'));
+
+        $free = $this->listing(['price' => null]);
+        $this->assertNull($this->find($this->schemas($this->get(route('listings.show', $free))->getContent()), 'Product'));
+    }
+
+    public function test_job_schema_only_for_open_offers(): void
+    {
+        $data = ['title' => 'Magasinier', 'slug' => 'magasinier', 'company' => 'Test SARL', 'location' => 'Dakar', 'contract_type' => 'CDD',
+            'summary' => 'Gestion du stock', 'apply_email' => 'rh@example.com', 'status' => 'active', 'deadline' => now()->addWeek()];
+        $job = JobOffer::create($data);
+        $schema = $this->find($this->schemas($this->get(route('jobs.show', $job))->assertOk()->getContent()), 'JobPosting');
+        $this->assertSame('TEMPORARY', $schema['employmentType']);
+        $this->assertSame('SN', $schema['jobLocation']['address']['addressCountry']);
+
+        $job->update(['deadline' => now()->subDay()]);
+        $this->assertNull($this->find($this->schemas($this->get(route('jobs.show', $job))->getContent()), 'JobPosting'));
+    }
+
+    public function test_home_schema_is_valid(): void
+    {
+        $this->assertNotNull($this->find($this->schemas($this->get('/')->assertOk()->getContent()), 'Organization'));
+    }
+}

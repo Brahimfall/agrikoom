@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Listing;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -84,6 +85,8 @@ class ProductController extends Controller
                 : $categories->first(fn ($c) => $c->slug === $catVal || $c->slug === $catSlug || mb_strtolower($c->name) === mb_strtolower($catVal));
         }
 
-        return view('products.index', compact('products', 'categories', 'totalProducts', 'selectedCategory'));
+        $seo = Seo::products($request, $selectedCategory, $products->currentPage());
+
+        return view('products.index', compact('products', 'categories', 'totalProducts', 'selectedCategory', 'seo'));
     }
 }

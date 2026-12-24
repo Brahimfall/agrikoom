@@ -31,16 +31,15 @@ Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.
 Route::view('/credits-photos', 'credits')->name('credits');
 
 Route::get('/sitemap.xml', function () {
-    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.xml', 3600, function () {
+    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.v2', 3600, function () {
         $urls = [
             ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
-            ['loc' => route('listings.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
             ['loc' => route('products.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
             ['loc' => route('jobs.index'), 'priority' => '0.8', 'changefreq' => 'daily'],
             ['loc' => route('blog.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
         ];
 
-        foreach (\App\Models\Category::query()->where('is_active', true)->get(['slug', 'updated_at']) as $cat) {
+        foreach (\App\Models\Category::query()->where('is_active', true)->whereHas('listings', fn ($q) => $q->active()->where('type', 'offer'))->get(['slug', 'updated_at']) as $cat) {
             $urls[] = [
                 'loc' => route('products.index', ['category' => $cat->slug]),
                 'lastmod' => $cat->updated_at?->toAtomString(),

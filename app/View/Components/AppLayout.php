@@ -13,6 +13,7 @@ class AppLayout extends Component
         public ?string $ogImage = null,
         public ?string $ogType = 'website',
         public ?string $canonical = null,
+        public ?string $robots = null,
     ) {}
 
     /**

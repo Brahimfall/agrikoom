@@ -6,6 +6,7 @@
         @include('layouts.partials.version-mobile')
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <meta name="robots" content="noindex, follow">
         <title>{{ config('app.name', 'Agrikoom') }} — Connexion &amp; Espace vendeur</title>
 
         <meta name="description" content="Connectez-vous ou créez votre compte Agrikoom pour publier gratuitement vos annonces agricoles et suivre les demandes de vos acheteurs au Sénégal.">
