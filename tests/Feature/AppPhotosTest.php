@@ -32,4 +32,17 @@ class AppPhotosTest extends TestCase
         $this->assertSame(['id', 'name', 'location'], array_keys($response->json('data.0.user')));
         $this->assertSame(1, $response->json('last_page'));
     }
+
+    public function test_listings_created_at_the_same_time_keep_a_stable_order(): void
+    {
+        $category = Category::create(['name' => 'Fruits', 'slug' => 'fruits', 'is_active' => true]);
+        $user = User::factory()->create();
+        $this->freezeTime();
+        foreach (range(1, 25) as $i) {
+            Listing::create(['user_id' => $user->id, 'category_id' => $category->id, 'type' => 'offer', 'title' => 'A'.$i,
+                'product' => 'A', 'price' => 1, 'location' => 'Dakar', 'status' => 'active']);
+        }
+        $ids = array_merge(...array_map(fn ($p) => array_column($this->getJson('/api/listings?page='.$p)->json('data'), 'id'), [1, 2]));
+        $this->assertSame(range(25, 1), $ids);
+    }
 }

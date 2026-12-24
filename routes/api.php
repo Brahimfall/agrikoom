@@ -14,6 +14,7 @@ Route::get('/listings', function () {
         ->active()
         ->with(['category:id,name,slug,image', 'user:id,name,location', 'photos'])
         ->latest()
+        ->orderByDesc('id')
         ->paginate(20)
         ->through(function (Listing $listing) {
             // L'application lit ici la photo actuelle : une photo changée sur le site y arrive aussitôt.
