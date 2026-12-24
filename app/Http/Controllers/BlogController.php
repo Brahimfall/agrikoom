@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Support\ArticleViews;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -63,7 +64,10 @@ class BlogController extends Controller
 
         abort_if(! $isPublic && ! Auth::user()?->is_admin, 404);
 
-        $article->increment('views_count');
+        // L'application lit aussi cette page en arrière-plan : elle signale ses vues à part (app.vue-article).
+        if (! request()->has('app') && request()->header('Sec-Fetch-Dest') !== 'empty') {
+            ArticleViews::record($article);
+        }
 
         $relatedArticles = Article::query()->published()
             ->where('id', '!=', $article->id)

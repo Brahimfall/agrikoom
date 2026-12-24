@@ -72,3 +72,9 @@ Route::get('emplois/{jobOffer}/vue', function (\App\Models\JobOffer $jobOffer) {
 
     return response()->json(['vues' => (int) $jobOffer->views_count])->header('Cache-Control', 'no-store');
 })->middleware('throttle:120,1')->name('app.vue-offre');
+Route::get('blog/{article:slug}/vue', function (\App\Models\Article $article) {
+    abort_unless($article->status === 'published' && ($article->published_at === null || $article->published_at <= now()), 404);
+    \App\Support\ArticleViews::record($article);
+
+    return response()->json(['vues' => (int) $article->fresh()->views_count])->header('Cache-Control', 'no-store');
+})->middleware('throttle:120,1')->name('app.vue-article');

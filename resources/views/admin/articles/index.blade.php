@@ -55,7 +55,7 @@
                 <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lectures totales</p>
                     <p class="mt-2 text-2xl font-black text-slate-950">{{ number_format($stats['views'], 0, ',', ' ') }}</p>
-                    <p class="mt-1 text-[11px] text-slate-400">vues cumulées</p>
+                    <p class="mt-1 text-[11px] text-slate-400">vues depuis le 24/12/2026, hors robots et administrateurs</p>
                 </div>
             </div>
 
