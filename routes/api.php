@@ -3,6 +3,7 @@
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -11,7 +12,18 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::get('/listings', function () {
     return Listing::query()
         ->active()
-        ->with(['category:id,name,slug', 'user:id,name,location'])
+        ->with(['category:id,name,slug,image', 'user:id,name,location', 'photos'])
         ->latest()
-        ->paginate(20);
+        ->paginate(20)
+        ->through(function (Listing $listing) {
+            // L'application lit ici la photo actuelle : une photo changée sur le site y arrive aussitôt.
+            $photo = $listing->photos->first();
+            $category = $listing->category;
+
+            return array_merge($listing->withoutRelations()->toArray(), [
+                'photo' => $photo ? Storage::url($photo->path) : null,
+                'category' => $category ? $category->only(['id', 'name', 'slug']) + ['photo' => filled($category->image) ? $category->image_url : null] : null,
+                'user' => $listing->user?->only(['id', 'name', 'location']),
+            ]);
+        });
 });
