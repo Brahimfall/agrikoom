@@ -1,12 +1,44 @@
 @php
     // Mise en forme du contenu (Markdown simple, comme indiqué dans le formulaire d'administration) :
-    // ## et ### titres, - et 1. listes, > citation, **gras**, *italique*, [lien](https://…).
+    // ## et ### titres, - et 1. listes, > citation, **gras**, *italique*, [lien](https://…),
+    // ![description](adresse "légende") images, | a | b | tableaux.
     $agkInline = function (string $text): string {
         $html = e($text);
         $html = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $html);
         $html = preg_replace('/(?<![\*\w])\*(?!\s)(.+?)(?<!\s)\*(?![\*\w])/u', '<em>$1</em>', $html);
         $html = preg_replace('/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/u', '<a href="$2" target="_blank" rel="noopener">$1</a>', $html);
         return $html;
+    };
+
+    // Image seule sur sa ligne : adresse https:// ou fichier du site (/storage/…, /assets/…).
+    $agkImage = function (string $line) use ($agkInline): ?string {
+        if (! preg_match('~^!\[([^\]]*)\]\(((?:https?://|/(?:storage|assets)/)[^\s()]+)(?:\s+"([^"]*)")?\)$~u', $line, $m)) {
+            return null;
+        }
+        $caption = trim($m[3] ?? '');
+
+        return '<figure><img src="' . e($m[2]) . '" alt="' . e(trim($m[1])) . '" loading="lazy" decoding="async">'
+            . ($caption !== '' ? '<figcaption>' . $agkInline($caption) . '</figcaption>' : '')
+            . '</figure>';
+    };
+
+    // Tableau : une ligne d'en-têtes, une ligne de tirets, puis les lignes de données.
+    $agkCells = fn (string $row): array => array_map('trim', explode('|', preg_replace('/^\||\|$/', '', trim($row))));
+    $agkIsSeparator = fn (string $row): bool => (bool) preg_match('/^\|(\s*:?-+:?\s*\|)+$/', trim($row));
+    $agkTable = function (array $rows) use ($agkInline, $agkCells): string {
+        $head = $agkCells($rows[0]);
+        $columns = count($head);
+        $html = '<div class="agk-table"><table><thead><tr>';
+        foreach ($head as $cell) {
+            $html .= '<th scope="col">' . $agkInline($cell) . '</th>';
+        }
+        $html .= '</tr></thead><tbody>';
+        foreach (array_slice($rows, 2) as $row) {
+            $cells = array_slice(array_pad($agkCells($row), $columns, ''), 0, $columns);
+            $html .= '<tr>' . implode('', array_map(fn ($cell) => '<td>' . $agkInline($cell) . '</td>', $cells)) . '</tr>';
+        }
+
+        return $html . '</tbody></table></div>';
     };
 
     $blocks = [];
@@ -40,9 +72,24 @@
         $flushPara(); $flushList(); $flushQuote();
     };
 
-    foreach (preg_split('/\r\n|\r|\n/', (string) $article->content) as $rawLine) {
-        $line = trim($rawLine);
+    $lines = array_map('trim', preg_split('/\r\n|\r|\n/', (string) $article->content));
+    for ($i = 0, $total = count($lines); $i < $total; $i++) {
+        $line = $lines[$i];
         if ($line === '') { $flushAll(); continue; }
+
+        if (($image = $agkImage($line)) !== null) {
+            $flushAll();
+            $blocks[] = $image;
+            continue;
+        }
+        if (str_starts_with($line, '|') && $agkIsSeparator($lines[$i + 1] ?? '')) {
+            $flushAll();
+            $rows = [];
+            while ($i < $total && str_starts_with($lines[$i], '|')) { $rows[] = $lines[$i++]; }
+            $i--;
+            $blocks[] = $agkTable($rows);
+            continue;
+        }
 
         if (preg_match('/^(#{2,4})\s+(.+)$/u', $line, $m)) {
             $flushAll();
@@ -124,6 +171,14 @@
 #agk-blog .agk-prose li+li{margin-top:.45em}
 #agk-blog .agk-prose li::marker{color:#7D5A50;font-weight:700}
 #agk-blog .agk-prose blockquote{border-left:4px solid #7D5A50;background:#F4EFEA;border-radius:0 14px 14px 0;padding:1em 1.25em;color:#3B2E29}
+#agk-blog .agk-prose figure{margin-left:0;margin-right:0}
+#agk-blog .agk-prose figure img{display:block;max-width:100%;max-height:560px;width:auto;height:auto;margin:0 auto;border-radius:14px}
+#agk-blog .agk-prose figcaption{margin-top:.6em;font-size:.85em;line-height:1.5;text-align:center;color:#5C4A42}
+#agk-blog .agk-prose .agk-table{overflow-x:auto;border:1px solid #E8E0D9;border-radius:14px;background:#fff}
+#agk-blog .agk-prose table{width:100%;border-collapse:collapse;font-size:.9em;line-height:1.5}
+#agk-blog .agk-prose th,#agk-blog .agk-prose td{padding:.7em .9em;text-align:left;vertical-align:top;min-width:120px}
+#agk-blog .agk-prose th{background:#F4EFEA;color:#2B211D;font-weight:700}
+#agk-blog .agk-prose td{border-top:1px solid #E8E0D9}
 @media (max-width:640px){#agk-blog .agk-prose{font-size:16px}#agk-blog .agk-prose h2{font-size:1.4rem}#agk-blog .agk-prose h3{font-size:1.18rem}}
 @endverbatim</style>
 
