@@ -135,6 +135,13 @@
                         <span class="text-xs text-slate-400">Markdown supporté (### Titre, > Citation, - Puces)</span>
                     </div>
 
+                    <div class="flex flex-wrap items-center gap-2" data-article-tools data-upload-url="{{ route('admin.articles.images.store') }}">
+                        <button type="button" data-insert-image class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Insérer des images</button>
+                        <button type="button" data-insert-table class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Insérer un tableau</button>
+                        <input type="file" data-image-files accept="image/jpeg,image/png,image/webp" multiple class="hidden" aria-label="Images à insérer dans l'article">
+                        <span data-tools-status role="status" class="text-xs text-slate-500">Placez le curseur dans le texte, puis choisissez. JPEG, PNG ou WebP, 4 Mo maximum par image.</span>
+                    </div>
+
                     <div>
                         <textarea id="content" name="content" rows="16" required
                                   placeholder="Rédigez ici le contenu de votre article...&#10;&#10;### 1. Premier point important&#10;Explications détaillées...&#10;&#10;> Astuce d'expert ou conseil clé&#10;&#10;### 2. Deuxième étape..."
@@ -193,5 +200,59 @@
             </form>
         </div>
     </div>
-</x-app-layout>
 
+    <script>
+    (function () {
+        var tools = document.querySelector('[data-article-tools]');
+        var text = document.getElementById('content');
+        if (!tools || !text) return;
+        var files = tools.querySelector('[data-image-files]');
+        var button = tools.querySelector('[data-insert-image]');
+        var status = tools.querySelector('[data-tools-status]');
+        var token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        // Ajoute un bloc à l'emplacement du curseur, séparé du texte par des lignes vides.
+        function insert(block) {
+            var before = text.value.slice(0, text.selectionStart).replace(/\s+$/, '');
+            var after = text.value.slice(text.selectionEnd).replace(/^\s+/, '');
+            var start = before ? before + '\n\n' : '';
+            text.value = start + block + '\n\n' + after;
+            var end = start.length + block.length;
+            text.focus();
+            text.setSelectionRange(end, end);
+        }
+
+        tools.querySelector('[data-insert-table]').addEventListener('click', function () {
+            insert('| Colonne 1 | Colonne 2 |\n| --- | --- |\n| Valeur | Valeur |\n| Valeur | Valeur |');
+        });
+        button.addEventListener('click', function () { files.click(); });
+
+        files.addEventListener('change', async function () {
+            var list = Array.from(files.files), failed = [];
+            button.disabled = true;
+            for (var i = 0; i < list.length; i++) {
+                status.textContent = 'Envoi de l\'image ' + (i + 1) + ' sur ' + list.length + '…';
+                try {
+                    var data = new FormData();
+                    data.append('image', list[i]);
+                    var response = await fetch(tools.dataset.uploadUrl, {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                        body: data
+                    });
+                    if (!response.ok) throw new Error(response.status);
+                    var alt = list[i].name.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]+/, '').replace(/[-_\[\]]+/g, ' ').trim();
+                    insert('![' + alt + '](' + (await response.json()).url + ')');
+                } catch (error) {
+                    failed.push(list[i].name);
+                }
+            }
+            button.disabled = false;
+            files.value = '';
+            status.textContent = failed.length
+                ? 'Non envoyée(s) : ' + failed.join(', ') + '. Vérifiez le format et le poids (4 Mo maximum).'
+                : 'Terminé. Entre les crochets, décrivez chaque image en quelques mots.';
+        });
+    })();
+    </script>
+</x-app-layout>

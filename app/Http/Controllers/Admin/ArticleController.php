@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -155,6 +156,22 @@ class ArticleController extends Controller
         return redirect()
             ->route('admin.articles.index')
             ->with('status', 'Article supprimé.');
+    }
+
+    /**
+     * Enregistre une image à insérer dans le texte d'un article et renvoie son adresse.
+     */
+    public function uploadImage(Request $request): JsonResponse
+    {
+        $this->authorizeAdmin($request);
+
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $path = $request->file('image')->store('articles/contenu', 'public');
+
+        return response()->json(['url' => '/storage/'.$path], 201);
     }
 
     private function authorizeAdmin(Request $request): void

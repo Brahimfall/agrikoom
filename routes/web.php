@@ -124,6 +124,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/articles', [AdminArticleController::class, 'index'])->name('admin.articles.index');
     Route::get('/admin/articles/creer', [AdminArticleController::class, 'create'])->name('admin.articles.create');
     Route::post('/admin/articles', [AdminArticleController::class, 'store'])->name('admin.articles.store');
+    Route::post('/admin/articles/images', [AdminArticleController::class, 'uploadImage'])->name('admin.articles.images.store');
     Route::get('/admin/articles/{article}/modifier', [AdminArticleController::class, 'edit'])->name('admin.articles.edit');
     Route::patch('/admin/articles/{article}', [AdminArticleController::class, 'update'])->name('admin.articles.update');
     Route::patch('/admin/articles/{article}/toggle', [AdminArticleController::class, 'toggle'])->name('admin.articles.toggle');
