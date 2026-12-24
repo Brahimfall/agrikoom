@@ -22,7 +22,8 @@ Route::get('/produits', [ProductController::class, 'index'])->name('products.ind
 Route::get('/annonces/{listing}', [ListingController::class, 'show'])->name('listings.show');
 Route::post('/annonces/{listing}/contact', ContactSellerController::class)->middleware('throttle:6,1')->name('listings.contact');
 Route::get('/vendeurs/{user}', [SellerController::class, 'show'])->whereNumber('user')->name('sellers.show');
-Route::post('/annonces/{listing}/track-contact', TrackContactClickController::class)->name('listings.track-contact');
+Route::post('/annonces/{listing}/track-contact', TrackContactClickController::class)->middleware('throttle:60,1')->name('listings.track-contact');
+Route::post('/vendeurs/{user}/track-contact', [TrackContactClickController::class, 'seller'])->whereNumber('user')->middleware('throttle:60,1')->name('sellers.track-contact');
 Route::get('/emplois', [JobOfferController::class, 'index'])->name('jobs.index');
 Route::get('/emplois/{jobOffer}', [JobOfferController::class, 'show'])->name('jobs.show');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

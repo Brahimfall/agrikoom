@@ -24,8 +24,8 @@
                 </div>
                 @if ($sellerWa !== '' && $listings->total() > 0)
                     <div class="mt-4 flex gap-2 sm:mt-0">
-                        <a href="https://wa.me/{{ $sellerWa }}?text={{ urlencode('Bonjour, je vous contacte depuis Agrikoom à propos de vos annonces.') }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">WhatsApp</a>
-                        <a href="tel:{{ \App\Support\Phone::tel($seller->phone) }}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Appeler</a>
+                        <a href="https://wa.me/{{ $sellerWa }}?text={{ urlencode('Bonjour, je vous contacte depuis Agrikoom à propos de vos annonces.') }}" data-track-seller="{{ $seller->id }}" data-track-channel="whatsapp" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">WhatsApp</a>
+                        <a href="tel:{{ \App\Support\Phone::tel($seller->phone) }}" data-track-seller="{{ $seller->id }}" data-track-channel="phone" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Appeler</a>
                     </div>
                 @endif
             </section>

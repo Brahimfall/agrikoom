@@ -217,13 +217,15 @@
         </div>
         <script>
             document.addEventListener('click', function(e) {
-                const el = e.target.closest('[data-track-listing]');
+                const el = e.target.closest('[data-track-listing], [data-track-seller]');
                 if (!el) return;
                 const listingId = el.getAttribute('data-track-listing');
+                const sellerId = el.getAttribute('data-track-seller');
+                const cible = listingId ? '/annonces/' + listingId : (sellerId ? '/vendeurs/' + sellerId : null);
                 const channel = el.getAttribute('data-track-channel') || 'whatsapp';
                 const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                if (listingId) {
-                    fetch('/annonces/' + listingId + '/track-contact?channel=' + encodeURIComponent(channel), {
+                if (cible) {
+                    fetch(cible + '/track-contact?channel=' + encodeURIComponent(channel), {
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': token,
