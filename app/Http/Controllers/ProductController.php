@@ -66,6 +66,9 @@ class ProductController extends Controller
             default      => $query->latest(), // 'recent'
         };
 
+        // Départage les annonces publiées à la même heure : sans cela, certaines sautent d'une page à l'autre.
+        $query->orderByDesc('id');
+
         $products = $query->paginate(16)->withQueryString();
 
         $categories = Category::query()
