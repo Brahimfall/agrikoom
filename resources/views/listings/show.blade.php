@@ -1,14 +1,18 @@
 @php
     $firstSeoPhoto = $listing->photos->first();
     $seoImage = $firstSeoPhoto ? \Illuminate\Support\Facades\Storage::url($firstSeoPhoto->path) : asset('assets/brand/agrikoom-logo-cropped.png');
-    $seoDesc = \Illuminate\Support\Str::limit(strip_tags((string) ($listing->description ?: $listing->title)), 155);
+    $seoDesc = \App\Support\Seo::listingDescription($listing);
 @endphp
 <x-app-layout
-    :title="$listing->title . ' — Agrikoom Sénégal'"
+    :title="\App\Support\Seo::listingTitle($listing)"
     :description="$seoDesc"
     :og-image="$seoImage"
     og-type="product"
+    :canonical="route('listings.show', $listing)"
 >
+    <x-slot name="head">
+        <script type="application/ld+json">{!! \App\Support\Seo::json(\App\Support\Seo::listingSchema($listing)) !!}</script>
+    </x-slot>
     @php
         $phone = \App\Support\Phone::whatsapp($listing->user->phone ?? '');
         $telPhone = \App\Support\Phone::tel($listing->user->phone ?? '');
@@ -29,7 +33,7 @@
                     <a href="{{ route('listings.index') }}#categories" class="text-sm font-bold text-[#7D5A50] hover:text-[#4a342e]">Retour au marketplace</a>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         <span class="rounded-md px-2.5 py-1 text-xs font-bold text-white {{ $listing->type === 'offer' ? 'bg-[#7D5A50]' : 'bg-[#5d463c]' }}">{{ $listing->type === 'offer' ? 'Offre' : 'Demande' }}</span>
-                        <span class="rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-sm">{{ $listing->category->name }}</span>
+                        <a href="{{ route('products.index', ['category' => $listing->category->slug]) }}" class="rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-sm">{{ $listing->category->name }}</a>
                         @if ($listing->is_negotiable)
                             <span class="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Prix négociable</span>
                         @endif

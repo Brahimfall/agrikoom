@@ -1,7 +1,11 @@
 <x-app-layout
     :title="$job->title . ($job->company ? ' — ' . $job->company : '') . ' | Emploi Agrikoom'"
     :description="\Illuminate\Support\Str::limit(strip_tags((string) $job->summary), 155)"
+    :canonical="route('jobs.show', $job)"
 >
+    <x-slot name="head">
+        <script type="application/ld+json">{!! \App\Support\Seo::json(\App\Support\Seo::jobSchema($job)) !!}</script>
+    </x-slot>
     @php
         $deadlineDays = $job->deadline ? (int) now()->startOfDay()->diffInDays($job->deadline->copy()->startOfDay(), false) : null;
         $initial = mb_strtoupper(mb_substr(trim((string) ($job->company ?: $job->title)), 0, 1));

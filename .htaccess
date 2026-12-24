@@ -13,6 +13,15 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
+    # Une seule adresse pour Google : www.agrikoom.sn -> agrikoom.sn
+    RewriteCond %{HTTP_HOST} ^www\.agrikoom\.sn$ [NC]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^ https://agrikoom.sn%{REQUEST_URI} [L,R=301]
+
+    # /index.php/produits -> /produits (doublons)
+    RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/index\.php/([^?\s]+) [NC]
+    RewriteRule ^ https://%{HTTP_HOST}/%2 [L,R=301]
+
     # Force HTTPS
     RewriteCond %{HTTPS} off
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

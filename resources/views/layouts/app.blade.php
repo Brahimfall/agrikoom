@@ -7,16 +7,16 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         @php
-            $seoTitle = $title ?? (config('app.name', 'Agrikoom') . ' — Marketplace agricole au Sénégal : produits agricoles, matériel et élevage');
-            $seoDescription = $description ?? 'Agrikoom (agrikoom.sn) est la marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel agricole, tracteurs, élevage, bétail, intrants et récoltes en ligne. Contact direct entre producteurs, éleveurs et acheteurs au Sénégal.';
-            $seoImage = $ogImage ?? asset('assets/brand/agrikoom-logo-cropped.png');
+            $seoTitle = $title ?? (config('app.name', 'Agrikoom') . ' : marketplace agricole au Sénégal, achat et vente');
+            $seoDescription = $description ?? 'Achetez et vendez en direct au Sénégal : céréales, légumes, bétail, matériel, intrants et terrains agricoles. Publication gratuite, sans commission.';
+            $seoImage = \App\Support\Seo::absolute($ogImage ?? asset('assets/brand/agrikoom-logo-cropped.png'));
             $seoCanonical = $canonical ?? url()->current();
             $seoType = $ogType ?? 'website';
         @endphp
 
         <title>{{ $seoTitle }}</title>
         <meta name="description" content="{{ $seoDescription }}">
-        <meta name="robots" content="index, follow, max-image-preview:large">
+        <meta name="robots" content="{{ $robots ?? 'index, follow, max-image-preview:large' }}">
         <meta name="application-name" content="Agrikoom">
         <link rel="canonical" href="{{ $seoCanonical }}">
 
@@ -46,8 +46,7 @@
 
         <!-- Données structurées JSON-LD (Google Search) -->
         <script type="application/ld+json">
-        {!! json_encode([
-            '@context' => 'https://schema.org',
+        {!! \App\Support\Seo::json([
             '@graph' => [
                 [
                     '@type' => 'Organization',
@@ -74,7 +73,7 @@
                     ],
                 ],
             ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        ]) !!}
         </script>
 
         @isset($head)
