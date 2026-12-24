@@ -59,8 +59,9 @@ class Seo
         $title = Str::limit(trim(preg_replace('/\s+/u', ' ', $listing->title)), 70);
         $town = self::town($listing->location);
         $extras = array_filter([
-            $listing->price > 0 ? number_format((float) $listing->price, 0, ',', ' ').' FCFA' : null,
-            $town && ! Str::contains(Str::lower($title), Str::lower($town)) ? $town : null,
+            // Pas de répétition si le vendeur a déjà mis le prix ou la ville (Thiès = Thies) dans son titre.
+            $listing->price > 0 && ! Str::contains($title, 'FCFA', true) ? number_format((float) $listing->price, 0, ',', ' ').' FCFA' : null,
+            $town && ! Str::contains(Str::ascii($title), Str::ascii($town), true) ? $town : null,
         ]);
         foreach ($extras as $extra) {
             if (mb_strlen($title.' – '.$extra) <= 55) {

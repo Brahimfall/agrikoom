@@ -92,4 +92,10 @@ class SeoTest extends TestCase
     {
         $this->assertNotNull($this->find($this->schemas($this->get('/')->assertOk()->getContent()), 'Organization'));
     }
+
+    public function test_listing_title_does_not_repeat_price_or_town(): void
+    {
+        $listing = $this->listing(['title' => 'Gombo frais à Thiès, 300 FCFA le kg', 'price' => 300, 'location' => 'Thies, Sénégal']);
+        $this->get(route('listings.show', $listing))->assertSee('<title>Gombo frais à Thiès, 300 FCFA le kg | Agrikoom</title>', false);
+    }
 }
