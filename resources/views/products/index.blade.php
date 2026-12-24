@@ -99,7 +99,7 @@
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{{ $seo['h1'] }}</h1>
                     <p class="text-sm text-[#5C4F49]">
-                        <strong class="text-[#2B211D]">{{ $fcfa($totalProducts) }} offres actives</strong>
+                        <strong class="text-[#2B211D]">{{ $fcfa($selectedCategory ? $selectedCategory->active_count : $totalProducts) }} offres actives</strong>
                         <span class="hidden sm:inline">de producteurs et vendeurs du Sénégal</span>
                     </p>
                 </div>
