@@ -87,7 +87,8 @@ class ListingViews
         }
         session([$key => now()->timestamp]);
 
-        Listing::query()->whereKey($listing->id)->increment('views_count');
+        // Sans passer par le modèle : une vue ne change pas la date de modification donnée à Google (sitemap).
+        Listing::query()->toBase()->where('id', $listing->id)->increment('views_count');
         static::recordDay($listing);
         $listing->views_count = (int) $listing->views_count + 1;
         $listing->syncOriginalAttribute('views_count');

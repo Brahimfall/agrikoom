@@ -88,6 +88,34 @@ class SeoTest extends TestCase
         $this->assertNull($this->find($this->schemas($this->get(route('jobs.show', $job))->getContent()), 'JobPosting'));
     }
 
+    public function test_job_schema_has_regions_and_only_written_salaries(): void
+    {
+        $job = JobOffer::create(['title' => 'Comptable', 'slug' => 'comptable', 'company' => 'Test SARL', 'location' => 'Thiaroye-sur-Mer, Dakar',
+            'contract_type' => 'CDD', 'summary' => 'Salaire : 250 000 FCFA par mois.', 'apply_email' => 'rh@example.com', 'status' => 'active']);
+        $schema = fn () => $this->find($this->schemas($this->get(route('jobs.show', $job))->assertOk()->getContent()), 'JobPosting');
+
+        $this->assertSame(['Thiaroye-sur-Mer', 'Dakar'], [$schema()['jobLocation']['address']['addressLocality'], $schema()['jobLocation']['address']['addressRegion']]);
+        $this->assertSame(['@type' => 'QuantitativeValue', 'unitText' => 'MONTH', 'value' => 250000], $schema()['baseSalary']['value']);
+
+        $job->update(['location' => 'Kaffrine, Fatick et Diourbel, Sénégal', 'summary' => 'Rémunération : 700 000 à 900 000 FCFA brut par mois, selon profil.']);
+        $this->assertSame(['Kaffrine', 'Fatick', 'Diourbel'], array_column(array_column($schema()['jobLocation'], 'address'), 'addressRegion'));
+        $this->assertSame([700000, 900000], [$schema()['baseSalary']['value']['minValue'], $schema()['baseSalary']['value']['maxValue']]);
+
+        $job->update(['location' => 'Village inconnu', 'summary' => 'Rémunération fixe et prime. Budget : 500 000 FCFA.']);
+        $this->assertArrayNotHasKey('addressRegion', $schema()['jobLocation']['address']);
+        $this->assertArrayNotHasKey('baseSalary', $schema());
+    }
+
+    public function test_a_view_does_not_change_the_sitemap_date(): void
+    {
+        $listing = $this->listing();
+        $before = $listing->fresh()->updated_at;
+        $this->travel(2)->hours();
+        $this->get(route('listings.show', $listing), ['User-Agent' => 'Mozilla/5.0 Mobile'])->assertOk();
+        $this->assertSame(1, (int) $listing->fresh()->views_count);
+        $this->assertTrue($before->equalTo($listing->fresh()->updated_at));
+    }
+
     public function test_home_schema_is_valid(): void
     {
         $this->assertNotNull($this->find($this->schemas($this->get('/')->assertOk()->getContent()), 'Organization'));
