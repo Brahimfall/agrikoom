@@ -57,6 +57,7 @@
                     'logo' => asset('assets/brand/agrikoom-logo-cropped.png'),
                     'description' => 'Marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel et élevage en ligne.',
                     'email' => config('agrikoom_app.email'),
+                    'sameAs' => array_values(config('seo.social', [])),
                     'areaServed' => [
                         '@type' => 'Country',
                         'name' => 'Sénégal',
@@ -195,6 +196,9 @@
                             <li><a href="{{ route('listings.index') }}" class="hover:text-white">Consulter toutes les annonces</a></li>
                             <li><a href="{{ route('app.page') }}" class="hover:text-white">Application mobile</a></li>
                             <li><a href="{{ route('about') }}" class="hover:text-white">Qui sommes-nous ?</a></li>
+                            @foreach (config('seo.social', []) as $reseau => $lien)
+                                <li><a href="{{ $lien }}" target="_blank" rel="noopener" class="hover:text-white">Agrikoom sur {{ $reseau }}</a></li>
+                            @endforeach
                             <li><a href="{{ route('app.confidentialite') }}" class="hover:text-white">Confidentialité</a></li>
                             <li><a href="{{ route('app.conditions') }}" class="hover:text-white">Conditions d'utilisation</a></li>
                             <li><a href="{{ route('credits') }}" class="hover:text-white">Crédits photos</a></li>
