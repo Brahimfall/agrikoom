@@ -150,16 +150,41 @@ class Seo
                     default => null,
                 },
                 'hiringOrganization' => ['@type' => 'Organization', 'name' => $job->company],
-                'jobLocation' => ['@type' => 'Place', 'address' => [
-                    '@type' => 'PostalAddress',
-                    'addressLocality' => $job->location,
-                    'addressCountry' => 'SN',
-                ]],
+                'jobLocation' => self::jobPlaces($job->location),
+                'baseSalary' => self::monthlySalary($job->summary."\n".$job->details),
                 'url' => $url,
             ]);
         }
 
         return ['@graph' => $graph];
+    }
+
+    /** Un lieu par ville citée, avec sa région. Rien n'est deviné si la ville est inconnue. */
+    private static function jobPlaces(string $location): array
+    {
+        $places = SenegalPlaces::find($location) ?: [['town' => $location, 'region' => null]];
+        $places = array_map(fn ($p) => ['@type' => 'Place', 'address' => array_filter([
+            '@type' => 'PostalAddress',
+            'addressLocality' => $p['town'],
+            'addressRegion' => $p['region'],
+            'addressCountry' => 'SN',
+        ])], $places);
+
+        return count($places) === 1 ? $places[0] : $places;
+    }
+
+    /** Salaire mensuel, seulement s'il est écrit clairement dans l'offre (« Salaire : 250 000 FCFA par mois »). */
+    private static function monthlySalary(string $text): ?array
+    {
+        $amount = '(\d{2,3}(?:[\s.\x{00A0}\x{202F}]\d{3})+|\d{5,7})';
+        if (! preg_match('/(?:salaire|rémunération)[^:\n.]{0,20}:\s*'.$amount.'(?:\s*(?:à|-|–)\s*'.$amount.')?\s*F\s?CFA[^.\n]{0,15}mois/iu', $text, $m)) {
+            return null;
+        }
+        $number = fn ($v) => (int) preg_replace('/\D/', '', $v);
+        $value = ['@type' => 'QuantitativeValue', 'unitText' => 'MONTH'];
+        $value += filled($m[2] ?? null) ? ['minValue' => $number($m[1]), 'maxValue' => $number($m[2])] : ['value' => $number($m[1])];
+
+        return ['@type' => 'MonetaryAmount', 'currency' => 'XOF', 'value' => $value];
     }
 
     public static function breadcrumb(array $items): array
