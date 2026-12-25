@@ -116,6 +116,15 @@ class SeoTest extends TestCase
         $this->assertTrue($before->equalTo($listing->fresh()->updated_at));
     }
 
+    public function test_about_page_is_public_and_linked(): void
+    {
+        $html = $this->get('/qui-sommes-nous')->assertOk()->assertSee('Agrikoom, la marketplace agricole du Sénégal')->assertSee(config('agrikoom_app.email'))->getContent();
+        $this->assertSame(url('/').'#organisation', $this->find($this->schemas($html), 'AboutPage')['mainEntity']['@id']);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->get('/')->assertOk()->assertSee('Agrikoom, la marketplace agricole du Sénégal')->assertSee(route('about'));
+        $this->get('/sitemap.xml')->assertOk()->assertSee(route('about'));
+    }
+
     public function test_home_schema_is_valid(): void
     {
         $this->assertNotNull($this->find($this->schemas($this->get('/')->assertOk()->getContent()), 'Organization'));

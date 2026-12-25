@@ -20,9 +20,9 @@
         <div class="absolute inset-0 bg-gradient-to-b from-[#2B211D]/60 via-[#3d2b26]/50 to-[#2B211D]/90"></div>
 
         <div class="relative mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14 lg:px-8">
-            <p class="text-xs font-bold uppercase tracking-[0.12em] text-[#E8D5C8]">Marketplace agricole</p>
+            <p class="text-xs font-bold uppercase tracking-[0.12em] text-[#E8D5C8]">Annonces gratuites, sans commission</p>
             <h1 class="mt-2 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-                Le marché agricole du Sénégal
+                Agrikoom, la marketplace agricole du Sénégal
             </h1>
             <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85 sm:text-lg">
                 Achetez et vendez directement : matériel, bétail, céréales, légumes et intrants.
@@ -128,7 +128,7 @@
         <div class="rounded-3xl border border-[#E8E0D9] bg-white p-6 sm:p-10">
             <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Comment ça marche</p>
             <h2 id="home-how" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Acheteurs et vendeurs en direct</h2>
-            <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">Agrikoom met en relation directe acheteurs et vendeurs agricoles, sans intermédiaire ni commission.</p>
+            <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">Agrikoom est une plateforme agricole sénégalaise. Producteurs, éleveurs et commerçants y publient gratuitement leurs annonces, et les acheteurs les contactent directement, sans commission. <a href="{{ route('about') }}" class="font-bold text-[#7D5A50] underline">Qui sommes-nous ?</a></p>
             <ol class="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
                 <li class="flex gap-4">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2B211D] text-base font-extrabold text-white">1</span>
