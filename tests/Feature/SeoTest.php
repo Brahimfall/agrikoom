@@ -121,6 +121,8 @@ class SeoTest extends TestCase
         $html = $this->get('/qui-sommes-nous')->assertOk()->assertSee('Agrikoom, la marketplace agricole du Sénégal')->assertSee(config('agrikoom_app.email'))->getContent();
         $this->assertSame(url('/').'#organisation', $this->find($this->schemas($html), 'AboutPage')['mainEntity']['@id']);
         $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSame(array_values(config('seo.social')), $this->find($this->schemas($html), 'Organization')['sameAs']);
+        $this->assertStringContainsString('href="https://www.instagram.com/agrikoomsn/"', $html);
         $this->get('/')->assertOk()->assertSee('Agrikoom, la marketplace agricole du Sénégal')->assertSee(route('about'));
         $this->get('/sitemap.xml')->assertOk()->assertSee(route('about'));
     }

@@ -2,6 +2,12 @@
 
 // Textes SEO des pages catégories (/produits?category=slug). Modifiables sans toucher au reste du code.
 return [
+    // Pages officielles, affichées en bas de page et déclarées à Google.
+    'social' => [
+        'Instagram' => 'https://www.instagram.com/agrikoomsn/',
+        'Facebook' => 'https://www.facebook.com/p/Agrikoom-S%C3%A9n%C3%A9gal-61596853127857/',
+    ],
+
     'categories' => [
         'cereales' => [
             'title' => 'Céréales à vendre au Sénégal : riz, maïs, mil',

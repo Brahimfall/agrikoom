@@ -42,6 +42,7 @@
 
             <h2>Nous contacter</h2>
             <p>WhatsApp : <a href="https://wa.me/{{ $c['whatsapp_aide'] }}">+221 77 488 29 87</a>@if ($c['email'])<br>E-mail : <a href="mailto:{{ $c['email'] }}">{{ $c['email'] }}</a>@endif</p>
+            <p>Suivez-nous : @foreach (config('seo.social', []) as $reseau => $lien)<a href="{{ $lien }}" target="_blank" rel="noopener">{{ $reseau }}</a>@if (! $loop->last) · @endif @endforeach</p>
             <a class="bouton" href="{{ route('listings.create') }}">Publier une annonce</a>
         </article>
     </div>
