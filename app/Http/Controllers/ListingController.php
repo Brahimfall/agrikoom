@@ -9,6 +9,7 @@ use App\Models\Listing;
 use App\Models\ListingPhoto;
 use App\Models\MarketPrice;
 use App\Models\User;
+use App\Support\BestDeals;
 use App\Support\ListingViews;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,7 @@ class ListingController extends Controller
                 'categories' => $categoryTiles->count(),
             ],
             'categoryTiles' => $categoryTiles,
+            'bestDeals' => BestDeals::get(),
             'jobOffers' => JobOffer::query()
                 ->active()
                 ->orderByDesc('is_featured')

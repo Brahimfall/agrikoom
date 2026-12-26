@@ -112,6 +112,75 @@
         </section>
     @endif
 
+    {{-- ── 2 bis. Les moins chers du marché (calculés par App\Support\BestDeals) ── --}}
+    @if ($bestDeals->isNotEmpty())
+        <style>
+            #agk-deals .agk-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:4px 2px 8px}
+            #agk-deals .agk-rail::-webkit-scrollbar{display:none}
+            #agk-deals .agk-rail>li{flex:0 0 200px;scroll-snap-align:start;display:flex}
+            #agk-deals .agk-deal{width:100%;color:inherit;text-decoration:none}
+            #agk-deals .agk-deal:hover,#agk-deals .agk-deal:focus-visible{border-color:#7D5A50}
+            #agk-deals .agk-arrows{display:none;gap:8px}
+            #agk-deals .agk-arrows button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #E1D7CF;border-radius:999px;background:#fff;color:#7D5A50}
+            #agk-deals .agk-arrows button:hover{border-color:#7D5A50}
+            #agk-deals .agk-arrows button:disabled{opacity:.35;cursor:default}
+            @media (min-width:640px){#agk-deals .agk-rail{gap:16px}#agk-deals .agk-rail>li{flex-basis:248px}#agk-deals .agk-arrows.on{display:flex}}
+        </style>
+        <section id="agk-deals" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" aria-labelledby="home-deals">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Bons prix</p>
+                    <h2 id="home-deals" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Les moins chers du marché</h2>
+                    <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">Pour chaque produit, l'offre la moins chère comparée à la moyenne des autres annonces Agrikoom.</p>
+                </div>
+                <div class="agk-arrows">
+                    <button type="button" data-sens="-1" aria-label="Offres précédentes"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+                    <button type="button" data-sens="1" aria-label="Offres suivantes"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+                </div>
+            </div>
+            <ul class="agk-rail mt-5">
+                @foreach ($bestDeals as $deal)
+                    @php $dealPhoto = $deal->listing->photos->first(); @endphp
+                    <li>
+                        <a href="{{ route('listings.show', $deal->listing) }}" class="agk-deal flex flex-col overflow-hidden rounded-2xl border border-[#E8E0D9] bg-white">
+                            <div class="relative aspect-[4/3] shrink-0 overflow-hidden bg-[#E8E0D9]">
+                                @if ($dealPhoto)
+                                    <img loading="lazy" decoding="async" src="{{ \Illuminate\Support\Facades\Storage::url($dealPhoto->path) }}" alt="" onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover">
+                                @endif
+                                <span class="absolute left-2 top-2 rounded-md bg-[#EAF5EE] px-2 py-0.5 text-xs font-bold text-[#1E6B3E]">−{{ $deal->percent }} %</span>
+                            </div>
+                            <div class="flex flex-1 flex-col p-4">
+                                <p class="text-lg font-extrabold tracking-tight">{{ number_format((float) $deal->listing->price, 0, ',', ' ') }} FCFA <span class="text-xs font-semibold text-[#6B5E57]">/ {{ $deal->listing->unit }}</span></p>
+                                <p class="text-xs text-[#6B5E57]">Moyenne des autres : {{ number_format($deal->average, 0, ',', ' ') }} F/{{ $deal->unit }}</p>
+                                <h3 class="mt-2 line-clamp-2 text-sm font-bold">{{ $deal->listing->title }}</h3>
+                                @if ($deal->listing->location)<p class="mt-1 truncate text-xs text-[#6B5E57]">{{ $deal->listing->location }}</p>@endif
+                            </div>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+            <script>
+                (function () {
+                    var bloc = document.getElementById('agk-deals'), rail = bloc.querySelector('.agk-rail'), zone = bloc.querySelector('.agk-arrows'), b = zone.querySelectorAll('button');
+                    function etat() {
+                        var max = rail.scrollWidth - rail.clientWidth;
+                        zone.classList.toggle('on', max > 8);
+                        b[0].disabled = rail.scrollLeft < 8;
+                        b[1].disabled = rail.scrollLeft > max - 8;
+                    }
+                    b.forEach(function (x) {
+                        x.addEventListener('click', function () {
+                            rail.scrollBy({ left: x.dataset.sens * rail.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                        });
+                    });
+                    rail.addEventListener('scroll', etat, { passive: true });
+                    addEventListener('resize', etat);
+                    etat();
+                })();
+            </script>
+        </section>
+    @endif
+
     {{-- ── 3. Annonces (Livewire) ── --}}
     <section id="categories" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" style="scroll-margin-top: 110px;">
         @if (session('status'))
