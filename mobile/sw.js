@@ -1,5 +1,5 @@
 /* À chaque mise à jour des fichiers de l'application, augmentez ce numéro. */
-const V = 'agrikoom-16';
+const V = 'agrikoom-17';
 const PHOTOS = 'agrikoom-photos', MAX = 150;
 const SHELL = ['index.html', 'app.css', 'data.js', 'app.js', 'manifest.webmanifest', 'font/jakarta-latin.woff2', 'icons/icon-192.png', 'img/logo.png',
   ...['arachide', 'boeuf', 'champ', 'citron', 'gombo', 'mil', 'niebe', 'oeufs', 'oignon', 'papaye', 'pasteque', 'pdt', 'piment', 'plants', 'rizbrise', 'semence', 'tracteur'].map(n => `img/${n}.jpg`)];
