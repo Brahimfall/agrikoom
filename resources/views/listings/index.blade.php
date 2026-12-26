@@ -134,6 +134,7 @@
                     <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5C4F49]">Pour chaque produit, l'offre la moins chère comparée à la moyenne des autres annonces Agrikoom.</p>
                 </div>
                 <div class="agk-arrows">
+                    <button type="button" class="agk-stop" aria-label="Arrêter le défilement"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5v14M16 5v14"/></svg></button>
                     <button type="button" data-sens="-1" aria-label="Offres précédentes"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
                     <button type="button" data-sens="1" aria-label="Offres suivantes"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
                 </div>
@@ -161,21 +162,64 @@
             </ul>
             <script>
                 (function () {
-                    var bloc = document.getElementById('agk-deals'), rail = bloc.querySelector('.agk-rail'), zone = bloc.querySelector('.agk-arrows'), b = zone.querySelectorAll('button');
+                    var bloc = document.getElementById('agk-deals'), rail = bloc.querySelector('.agk-rail'), zone = bloc.querySelector('.agk-arrows'), b = zone.querySelectorAll('[data-sens]'), stop = zone.querySelector('.agk-stop');
+                    var calme = matchMedia('(prefers-reduced-motion: reduce)').matches, n = rail.children.length, tour = 0, pos = 0, avant = 0, attente = 0, survol = false, arret = false, visible = true;
+                    // Défilement lent et sans fin : la rangée est doublée, puis on revient au début sans que cela se voie.
+                    if (!calme) [].slice.call(rail.children).forEach(function (li) {
+                        var c = li.cloneNode(true);
+                        c.setAttribute('aria-hidden', 'true');
+                        c.querySelector('a').tabIndex = -1;
+                        rail.appendChild(c);
+                    });
+                    function mesure() {
+                        if (!calme) {
+                            for (var i = n; i < 2 * n; i++) rail.children[i].style.display = '';
+                            tour = rail.children[n].offsetLeft - rail.children[0].offsetLeft;
+                            if (tour < rail.clientWidth) { tour = 0; for (i = n; i < 2 * n; i++) rail.children[i].style.display = 'none'; }
+                        }
+                        rail.style.scrollSnapType = tour ? 'none' : '';
+                        stop.style.display = tour ? '' : 'none';
+                        etat();
+                    }
                     function etat() {
                         var max = rail.scrollWidth - rail.clientWidth;
                         zone.classList.toggle('on', max > 8);
-                        b[0].disabled = rail.scrollLeft < 8;
-                        b[1].disabled = rail.scrollLeft > max - 8;
+                        b[0].disabled = !tour && rail.scrollLeft < 8;
+                        b[1].disabled = !tour && rail.scrollLeft > max - 8;
+                    }
+                    function pause() { attente = performance.now() + 3000; }
+                    function avance(t) {
+                        var dt = Math.min(t - avant, 50); avant = t;
+                        if (tour && visible && !survol && !arret && t > attente && !rail.contains(document.activeElement)) {
+                            if (Math.abs(rail.scrollLeft - pos) > 2) pos = rail.scrollLeft;
+                            pos += dt * 0.025;
+                            if (pos >= tour) pos -= tour;
+                            rail.scrollLeft = pos;
+                        }
+                        requestAnimationFrame(avance);
                     }
                     b.forEach(function (x) {
                         x.addEventListener('click', function () {
-                            rail.scrollBy({ left: x.dataset.sens * rail.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                            var pas = x.dataset.sens * rail.clientWidth * 0.8;
+                            pause();
+                            if (tour && pas < 0 && rail.scrollLeft < -pas) rail.scrollLeft += tour;
+                            if (tour && pas > 0 && rail.scrollLeft >= tour) rail.scrollLeft -= tour;
+                            rail.scrollBy({ left: pas, behavior: calme ? 'auto' : 'smooth' });
                         });
                     });
+                    stop.addEventListener('click', function () {
+                        arret = !arret;
+                        stop.setAttribute('aria-label', arret ? 'Reprendre le défilement' : 'Arrêter le défilement');
+                        stop.querySelector('path').setAttribute('d', arret ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
+                    });
+                    rail.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') survol = true; });
+                    rail.addEventListener('pointerleave', function () { survol = false; });
+                    ['touchstart', 'touchmove', 'touchend', 'wheel'].forEach(function (k) { rail.addEventListener(k, pause, { passive: true }); });
                     rail.addEventListener('scroll', etat, { passive: true });
-                    addEventListener('resize', etat);
-                    etat();
+                    addEventListener('resize', mesure);
+                    if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(rail);
+                    mesure();
+                    if (!calme) requestAnimationFrame(avance);
                 })();
             </script>
         </section>
