@@ -99,7 +99,7 @@
             $id = $base; $n = 2;
             while (in_array($id, $usedIds, true)) { $id = $base . '-' . $n++; }
             $usedIds[] = $id;
-            $toc[] = ['id' => $id, 'text' => strip_tags($agkInline($text)), 'level' => $level];
+            $toc[] = ['id' => $id, 'text' => html_entity_decode(strip_tags($agkInline($text)), ENT_QUOTES), 'level' => $level];
             $blocks[] = "<h{$level} id=\"{$id}\">" . $agkInline($text) . "</h{$level}>";
             continue;
         }

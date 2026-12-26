@@ -113,7 +113,8 @@ class ArticleController extends Controller
         $data = $this->validatedData($request);
         $data['is_featured'] = $request->boolean('is_featured');
 
-        if ($article->title !== $data['title']) {
+        // Un article déjà publié garde son adresse : la changer donnerait une page introuvable depuis Google et les partages.
+        if ($article->title !== $data['title'] && ! $article->published_at) {
             $data['slug'] = $this->uniqueSlug($data['title'], $article->id);
         }
 

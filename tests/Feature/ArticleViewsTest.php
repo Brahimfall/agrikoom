@@ -63,4 +63,19 @@ class ArticleViewsTest extends TestCase
         $this->actingAs($admin)->get('/blog/greffage', self::PHONE)->assertOk();
         $this->assertSame(0, $article->fresh()->views_count);
     }
+
+    public function test_a_published_article_keeps_its_address_when_the_title_changes(): void
+    {
+        $article = $this->article(['content' => "## L'oignon <b>\n\nTexte\n\n## Suite\n\nTexte"]);
+        $admin = User::factory()->create(['is_admin' => true]);
+        $data = ['title' => 'Nouveau titre', 'category' => 'Conseils', 'excerpt' => 'Résumé', 'content' => $article->content,
+            'author_name' => 'Alioune Fall', 'status' => 'published', 'reading_time' => 5, 'published_at' => $article->published_at->format('Y-m-d\TH:i')];
+        $this->actingAs($admin)->patch('/admin/articles/'.$article->id, $data)->assertRedirect();
+        $this->assertSame(['Nouveau titre', 'greffage'], [$article->fresh()->title, $article->fresh()->slug]);
+        $this->get('/blog/greffage')->assertOk()->assertDontSee('&amp;#039;', false)->assertDontSee('<b>', false);
+
+        $draft = $this->article(['slug' => 'brouillon', 'status' => 'draft', 'published_at' => null]);
+        $this->actingAs($admin)->patch('/admin/articles/'.$draft->id, ['status' => 'draft', 'published_at' => null] + $data)->assertRedirect();
+        $this->assertSame('nouveau-titre', $draft->fresh()->slug);
+    }
 }
