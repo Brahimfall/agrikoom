@@ -32,9 +32,9 @@ Route::view('/credits-photos', 'credits')->name('credits');
 Route::view('/qui-sommes-nous', 'about')->name('about');
 
 Route::get('/sitemap.xml', function () {
-    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.v3', 3600, function () {
+    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.v4', 3600, function () {
         $urls = [
-            ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => url('/').'/', 'priority' => '1.0', 'changefreq' => 'daily'],
             ['loc' => route('products.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
             ['loc' => route('jobs.index'), 'priority' => '0.8', 'changefreq' => 'daily'],
             ['loc' => route('blog.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],

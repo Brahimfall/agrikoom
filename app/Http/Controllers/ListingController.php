@@ -11,6 +11,7 @@ use App\Models\MarketPrice;
 use App\Models\User;
 use App\Support\BestDeals;
 use App\Support\ListingViews;
+use App\Support\Related;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,6 +82,7 @@ class ListingController extends Controller
 
         return view('listings.show', [
             'listing' => $listing,
+            'relatedListings' => Related::listings($listing),
         ]);
     }
 

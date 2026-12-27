@@ -69,11 +69,6 @@
                     'alternateName' => 'agrikoom.sn',
                     'url' => url('/'),
                     'inLanguage' => 'fr-SN',
-                    'potentialAction' => [
-                        '@type' => 'SearchAction',
-                        'target' => route('products.index') . '?search={search_term_string}',
-                        'query-input' => 'required name=search_term_string',
-                    ],
                 ],
             ],
         ]) !!}

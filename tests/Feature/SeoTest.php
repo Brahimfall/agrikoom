@@ -137,4 +137,27 @@ class SeoTest extends TestCase
         $listing = $this->listing(['title' => 'Gombo frais à Thiès, 300 FCFA le kg', 'price' => 300, 'location' => 'Thies, Sénégal']);
         $this->get(route('listings.show', $listing))->assertSee('<title>Gombo frais à Thiès, 300 FCFA le kg | Agrikoom</title>', false);
     }
+
+    public function test_every_listing_and_job_is_linked_from_another_page(): void
+    {
+        $other = Category::create(['name' => 'Fruits', 'slug' => 'fruits', 'is_active' => true]);
+        $listings = collect(range(1, 12))->map(fn ($i) => $this->listing(['title' => 'Annonce '.$i] + ($i === 5 ? ['category_id' => $other->id] : [])));
+        $expired = $this->listing(['title' => 'Annonce expirée', 'expires_at' => now()->subDay()]);
+        $html = $listings->mapWithKeys(fn ($l) => [$l->id => $this->get(route('listings.show', $l))->assertOk()->getContent()]);
+        foreach ($listings as $l) {
+            $this->assertTrue($html->except($l->id)->contains(fn ($h) => str_contains($h, 'href="'.route('listings.show', $l).'"')), $l->title);
+        }
+        $this->assertFalse($html->contains(fn ($h) => str_contains($h, 'Annonce expirée')));
+
+        $jobs = collect(range(1, 9))->map(fn ($i) => JobOffer::create(['title' => 'Poste '.$i, 'slug' => 'poste-'.$i, 'status' => 'active', 'location' => $i === 4 ? 'Matam' : 'Dakar', 'summary' => 'x', 'description' => 'x', 'company' => 'ACME']));
+        $html = $jobs->mapWithKeys(fn ($j) => [$j->id => $this->get(route('jobs.show', $j))->assertOk()->getContent()]);
+        foreach ($jobs as $j) {
+            $this->assertTrue($html->except($j->id)->contains(fn ($h) => str_contains($h, 'href="'.route('jobs.show', $j).'"')), $j->title);
+        }
+    }
+
+    public function test_no_search_placeholder_url_is_given_to_google(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('search_term_string', false);
+    }
 }
