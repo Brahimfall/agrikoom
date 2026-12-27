@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobOffer;
 use App\Models\Listing;
 use App\Support\JobOfferViews;
+use App\Support\Related;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -47,26 +48,9 @@ class JobOfferController extends Controller
             JobOfferViews::record($jobOffer);
         }
 
-        $relatedJobs = JobOffer::query()
-            ->active()
-            ->whereKeyNot($jobOffer->id)
-            ->when($jobOffer->location, fn ($query) => $query->where('location', $jobOffer->location))
-            ->latest()
-            ->limit(3)
-            ->get();
-
-        if ($relatedJobs->isEmpty()) {
-            $relatedJobs = JobOffer::query()
-                ->active()
-                ->whereKeyNot($jobOffer->id)
-                ->latest()
-                ->limit(3)
-                ->get();
-        }
-
         return view('jobs.show', [
             'job' => $jobOffer,
-            'relatedJobs' => $relatedJobs,
+            'relatedJobs' => Related::jobs($jobOffer),
             'jobCount' => JobOffer::query()->active()->count(),
         ] + $this->marketplacePreview());
     }

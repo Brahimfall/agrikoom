@@ -30,7 +30,13 @@
 
             <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <a href="{{ route('listings.index') }}#categories" class="text-sm font-bold text-[#7D5A50] hover:text-[#4a342e]">Retour au marketplace</a>
+                    <nav aria-label="Fil d'Ariane" class="flex flex-wrap items-center gap-2 text-sm font-bold text-[#7D5A50]">
+                        <a href="{{ url('/') }}" class="hover:underline">Accueil</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="{{ route('products.index') }}" class="hover:underline">Produits agricoles</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="{{ route('products.index', ['category' => $listing->category->slug]) }}" class="hover:underline">{{ $listing->category->name }}</a>
+                    </nav>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         <span class="rounded-md px-2.5 py-1 text-xs font-bold text-white {{ $listing->type === 'offer' ? 'bg-[#7D5A50]' : 'bg-[#5d463c]' }}">{{ $listing->type === 'offer' ? 'Offre' : 'Demande' }}</span>
                         <a href="{{ route('products.index', ['category' => $listing->category->slug]) }}" class="rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-sm">{{ $listing->category->name }}</a>
@@ -205,6 +211,55 @@
                     </section>
                 </aside>
             </div>
+
+            @if ($relatedListings->isNotEmpty())
+                <style>
+                    #agk-autres { margin-top: 40px; color: #2B211D; }
+                    #agk-autres .tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+                    #agk-autres h2 { font-size: 20px; font-weight: 800; }
+                    #agk-autres .tete a { font-size: 14px; font-weight: 700; color: #7D5A50; }
+                    #agk-autres .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+                    #agk-autres article { position: relative; overflow: hidden; border: 1px solid #E8E0D9; border-radius: 16px; background: #fff; }
+                    #agk-autres .photo { aspect-ratio: 4 / 3; overflow: hidden; background: #F1ECE7; }
+                    #agk-autres .photo img { width: 100%; height: 100%; object-fit: cover; }
+                    #agk-autres .infos { display: grid; gap: 4px; padding: 12px; }
+                    #agk-autres h3 { font-size: 14px; font-weight: 700; line-height: 1.35; }
+                    #agk-autres h3 a::after { content: ''; position: absolute; inset: 0; }
+                    #agk-autres a:hover { text-decoration: underline; }
+                    #agk-autres .prix { font-size: 15px; font-weight: 800; }
+                    #agk-autres .prix span { font-size: 12px; font-weight: 600; color: #6B5E57; }
+                    #agk-autres .lieu { font-size: 13px; color: #6B5E57; }
+                    @media (min-width: 1024px) { #agk-autres .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+                </style>
+                <section id="agk-autres" aria-labelledby="agk-autres-titre">
+                    <div class="tete">
+                        <h2 id="agk-autres-titre">Autres annonces à découvrir</h2>
+                        <a href="{{ route('products.index', ['category' => $listing->category->slug]) }}">Toute la catégorie →</a>
+                    </div>
+                    <div class="grille">
+                        @foreach ($relatedListings as $related)
+                            <article>
+                                <div class="photo">
+                                    @if ($related->photos->isNotEmpty())
+                                        <img src="{{ Storage::url($related->photos->first()->path) }}" alt="{{ $related->title }}" width="480" height="360" loading="lazy" decoding="async" onerror="this.remove()">
+                                    @endif
+                                </div>
+                                <div class="infos">
+                                    <h3 class="line-clamp-2"><a href="{{ route('listings.show', $related) }}">{{ $related->title }}</a></h3>
+                                    @if ($related->price > 0)
+                                        <p class="prix">{{ number_format((float) $related->price, 0, ',', ' ') }} FCFA <span>{{ \App\Support\PriceUnit::label($related) }}</span></p>
+                                    @else
+                                        <p class="prix">Prix sur demande</p>
+                                    @endif
+                                    @if ($related->location)
+                                        <p class="lieu truncate">{{ $related->location }}</p>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
     </div>
 </x-app-layout>
