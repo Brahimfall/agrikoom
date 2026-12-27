@@ -45,7 +45,7 @@
                             <h2 class="mt-1 line-clamp-2 text-sm font-bold text-slate-950">{{ $listing->title }}</h2>
                             <p class="mt-2 text-sm font-bold text-slate-900">
                                 {{ $listing->price ? number_format((float) $listing->price, 0, ',', ' ').' FCFA' : 'Prix à négocier' }}
-                                @if ($listing->price && $listing->unit) <span class="font-medium text-slate-500">/ {{ $listing->unit }}</span> @endif
+                                @if ($listing->price && $listing->unit) <span class="font-medium text-slate-500">{{ \App\Support\PriceUnit::label($listing) }}</span> @endif
                             </p>
                             <p class="mt-1 text-xs text-slate-500">{{ $listing->location }} · {{ $listing->created_at?->diffForHumans() }}@if ((int) $listing->views_count > 10) · {{ number_format((int) $listing->views_count, 0, ',', ' ') }} vue{{ $listing->views_count > 1 ? 's' : '' }}@endif</p>
                         </div>
