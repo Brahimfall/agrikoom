@@ -120,6 +120,8 @@ class MarketplaceTrustTest extends TestCase
         $listing = $owner->listings()->where('title', 'Tracteur bleu')->first();
         $this->patch(route('listings.renew', $listing))->assertRedirect();
         $this->assertFalse($listing->fresh()->is_expired);
+        $this->assertTrue($listing->fresh()->expires_at->isSameDay(now()->addMonthsNoOverflow(3)));
+        $this->get(route('listings.mine'))->assertSee('Renouveler (3 mois)');
         $this->get(route('listings.mine'))->assertSee('1 expirée, invisible sur le site');
     }
 }

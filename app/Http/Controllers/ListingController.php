@@ -240,7 +240,7 @@ class ListingController extends Controller
             'is_negotiable'  => $request->boolean('is_negotiable'),
             'location'       => $data['location'],
             'available_from' => $finalAvailableFrom,
-            'expires_at'     => $listing?->expires_at ?? now()->addDays(30),
+            'expires_at'     => $listing?->expires_at ?? Listing::newExpiry(),
             'status'         => $listing?->status ?? 'active',
         ];
 
@@ -443,9 +443,9 @@ class ListingController extends Controller
 
         $listing->update([
             'status' => 'active',
-            'expires_at' => now()->addDays(30),
+            'expires_at' => Listing::newExpiry(),
         ]);
 
-        return back()->with('status', 'Annonce renouvelée pour 30 jours.');
+        return back()->with('status', 'Annonce renouvelée pour '.Listing::MONTHS_ONLINE.' mois.');
     }
 }

@@ -10,6 +10,9 @@ class Listing extends Model
     /** @use HasFactory<\Database\Factories\ListingFactory> */
     use HasFactory;
 
+    /** Durée de visibilité d'une annonce, à la publication et à chaque renouvellement. */
+    public const MONTHS_ONLINE = 3;
+
     protected $fillable = [
         'user_id',
         'category_id',
@@ -69,6 +72,11 @@ class Listing extends Model
             ->where(function ($query) {
                 $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
             });
+    }
+
+    public static function newExpiry(): \Illuminate\Support\Carbon
+    {
+        return now()->addMonthsNoOverflow(self::MONTHS_ONLINE);
     }
 
     /** Annonces arrivées à terme, même si leur statut enregistré est resté « active ». */

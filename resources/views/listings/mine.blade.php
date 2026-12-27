@@ -223,7 +223,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="rounded-lg border px-3 py-1.5 text-xs font-bold transition shadow-2xs {{ $listing->is_expired || $listing->is_expiring_soon ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">
-                                            Renouveler (30j)
+                                            Renouveler ({{ \App\Models\Listing::MONTHS_ONLINE }} mois)
                                         </button>
                                     </form>
                                     <form method="POST" action="{{ route('listings.sold', $listing) }}">

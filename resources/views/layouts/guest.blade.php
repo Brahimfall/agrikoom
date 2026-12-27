@@ -51,7 +51,7 @@
                                     <p class="mt-1 text-xs font-semibold text-white/80">infos pour creer le compte</p>
                                 </div>
                                 <div class="rounded-md border border-white/20 bg-white/10 p-4 backdrop-blur">
-                                    <p class="text-2xl font-extrabold">30j</p>
+                                    <p class="text-2xl font-extrabold">{{ \App\Models\Listing::MONTHS_ONLINE }} mois</p>
                                     <p class="mt-1 text-xs font-semibold text-white/80">visibilite annonce</p>
                                 </div>
                                 <div class="rounded-md border border-white/20 bg-white/10 p-4 backdrop-blur">
