@@ -100,4 +100,26 @@ class MarketplaceTrustTest extends TestCase
 
         $this->getJson('/api/listings')->assertOk()->assertDontSee('771234567');
     }
+
+    public function test_seller_sees_expired_and_soon_expired_listings(): void
+    {
+        $owner = User::factory()->create();
+        foreach (['Tracteur bleu' => [-2, 'active'], 'Riz local' => [-9, 'expired'], 'Gombo frais' => [3, 'active'], 'Mangue verte' => [20, 'active'], 'Oignon vendu' => [-4, 'sold']] as $title => [$days, $status]) {
+            $this->listing($owner)->update(['title' => $title, 'expires_at' => now()->addDays($days), 'status' => $status]);
+        }
+        $this->listing(User::factory()->create())->update(['title' => 'Annonce du voisin', 'expires_at' => now()->subDay()]);
+
+        $this->actingAs($owner)->get(route('listings.mine'))->assertOk()
+            ->assertSee('2 expirées, invisibles sur le site')->assertSee('1 expire dans moins de 7 jours')
+            ->assertSee('Expirée')->assertSee('Vendue')->assertDontSee('Annonce du voisin');
+        $this->get(route('listings.mine', ['status' => 'expired']))->assertOk()
+            ->assertSee('Tracteur bleu')->assertSee('Riz local')->assertDontSee('Gombo frais')->assertDontSee('Oignon vendu')->assertDontSee('En ligne');
+        $this->get(route('listings.mine', ['status' => 'soon']))->assertOk()
+            ->assertSee('Gombo frais')->assertDontSee('Mangue verte')->assertDontSee('Tracteur bleu');
+
+        $listing = $owner->listings()->where('title', 'Tracteur bleu')->first();
+        $this->patch(route('listings.renew', $listing))->assertRedirect();
+        $this->assertFalse($listing->fresh()->is_expired);
+        $this->get(route('listings.mine'))->assertSee('1 expirée, invisible sur le site');
+    }
 }

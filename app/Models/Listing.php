@@ -71,6 +71,33 @@ class Listing extends Model
             });
     }
 
+    /** Annonces arrivées à terme, même si leur statut enregistré est resté « active ». */
+    public function scopeExpired($query)
+    {
+        return $query->where(function ($query) {
+            $query->where('status', 'expired')
+                ->orWhere(fn ($query) => $query->where('status', 'active')->where('expires_at', '<=', now()));
+        });
+    }
+
+    /** Annonces encore en ligne qui disparaissent du site dans les 7 jours. */
+    public function scopeExpiringSoon($query)
+    {
+        return $query->active()->where('expires_at', '<=', now()->addDays(7));
+    }
+
+    public function getIsExpiredAttribute(): bool
+    {
+        return $this->status === 'expired'
+            || ($this->status === 'active' && $this->expires_at !== null && ! $this->expires_at->isFuture());
+    }
+
+    public function getIsExpiringSoonAttribute(): bool
+    {
+        return $this->status === 'active' && ! $this->is_expired
+            && $this->expires_at !== null && $this->expires_at->lte(now()->addDays(7));
+    }
+
     public function getIsOfferAttribute(): bool
     {
         return $this->type === 'offer';

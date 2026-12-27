@@ -48,6 +48,32 @@
                 </div>
             @endif
 
+            {{-- Annonces qui ont disparu du site ou vont disparaître --}}
+            @if ($expiredCount || $soonCount || in_array(request('status'), ['expired', 'soon'], true))
+                @php
+                    $statusUrl = fn (?string $status) => route('listings.mine', array_filter([
+                        'filter' => $currentFilter, 'user_id' => request('user_id'), 'status' => $status,
+                    ]));
+                @endphp
+                <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                    <p class="font-bold">Annonces à renouveler</p>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <a href="{{ $statusUrl('expired') }}" class="rounded-lg border px-3 py-1.5 text-xs font-bold {{ request('status') === 'expired' ? 'text-white' : 'border-rose-200 bg-white text-rose-800' }}"
+                           @if (request('status') === 'expired') aria-current="true" style="background:#991b1b;border-color:#991b1b" @endif>
+                            {{ $expiredCount }} expirée{{ $expiredCount > 1 ? 's' : '' }}, invisible{{ $expiredCount > 1 ? 's' : '' }} sur le site
+                        </a>
+                        <a href="{{ $statusUrl('soon') }}" class="rounded-lg border px-3 py-1.5 text-xs font-bold {{ request('status') === 'soon' ? 'text-white' : 'border-amber-200 bg-white text-amber-900' }}"
+                           @if (request('status') === 'soon') aria-current="true" style="background:#78350f;border-color:#78350f" @endif>
+                            {{ $soonCount }} expire{{ $soonCount > 1 ? 'nt' : '' }} dans moins de 7 jours
+                        </a>
+                        @if (request('status'))
+                            <a href="{{ $statusUrl(null) }}" class="text-xs font-bold underline">Voir toutes les annonces</a>
+                        @endif
+                    </div>
+                    <p class="mt-2 text-xs">Vérifiez que le produit est encore disponible, puis touchez « Renouveler ».</p>
+                </div>
+            @endif
+
             {{-- ══════════════════ ONGLET DE FILTRAGE ADMIN ══════════════════ --}}
             @if ($isAdmin)
                 <div class="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -67,6 +93,9 @@
                     {{-- Recherche & filtre par vendeur --}}
                     <form method="GET" action="{{ route('listings.mine') }}" class="flex flex-wrap items-center gap-3">
                         <input type="hidden" name="filter" value="{{ $currentFilter }}">
+                        @if (request()->filled('status'))
+                            <input type="hidden" name="status" value="{{ request('status') }}">
+                        @endif
                         <div class="flex-1 min-w-[200px]">
                             <input type="search" name="search" value="{{ request('search') }}" placeholder="Rechercher par titre, produit, localisation ou vendeur..."
                                 class="w-full rounded-lg border-slate-300 py-1.5 pl-3 text-xs focus:border-[#7D5A50] focus:ring-[#7D5A50]">
@@ -134,8 +163,8 @@
                                         <h2 class="text-sm sm:text-base font-bold text-slate-950 line-clamp-1">
                                             <a href="{{ route('listings.show', $listing) }}" class="hover:text-[#7D5A50]">{{ $listing->title }}</a>
                                         </h2>
-                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase {{ $listing->status === 'active' ? 'bg-emerald-100 text-emerald-800' : ($listing->status === 'sold' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700') }}">
-                                            {{ $listing->status === 'active' ? 'En ligne' : ($listing->status === 'sold' ? 'Vendue' : $listing->status) }}
+                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase {{ $listing->is_expired ? 'bg-red-100 text-red-800' : ($listing->status === 'active' ? 'bg-emerald-100 text-emerald-800' : ($listing->status === 'sold' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700')) }}">
+                                            {{ $listing->is_expired ? 'Expirée' : ($listing->status === 'active' ? 'En ligne' : ($listing->status === 'sold' ? 'Vendue' : $listing->status)) }}
                                         </span>
                                         <span class="rounded-full bg-[#7D5A50]/10 px-2 py-0.5 text-[10px] font-bold text-[#7D5A50]">
                                             {{ $listing->type === 'offer' ? 'Offre' : 'Demande' }}
@@ -176,7 +205,12 @@
                                         <span class="rounded bg-slate-100 px-2 py-0.5">Appels : {{ $listing->phone_clicks }}</span>
                                         <span class="rounded bg-slate-100 px-2 py-0.5">Demandes : {{ $listing->requests_count }}</span>
                                     </div>
-                                    <p class="mt-1 text-[11px] text-slate-400">Expire {{ optional($listing->expires_at)->diffForHumans() ?? 'sans date' }}</p>
+                                    {{-- L'application mobile relit le texte « Expire … » : garder ce début de phrase. --}}
+                                    @if ($listing->is_expired)
+                                        <p class="mt-1 text-[11px] font-bold text-red-800">Invisible sur le site{{ $listing->expires_at ? ' depuis le '.$listing->expires_at->translatedFormat('j F Y') : '' }}</p>
+                                    @elseif ($listing->status === 'active')
+                                        <p class="mt-1 text-[11px] {{ $listing->is_expiring_soon ? 'font-bold text-amber-800' : 'text-slate-500' }}">Expire {{ $listing->expires_at ? 'le '.$listing->expires_at->translatedFormat('j F Y').($listing->is_expiring_soon ? ' ('.$listing->expires_at->diffForHumans().')' : '') : 'sans date' }}</p>
+                                    @endif
                                 </div>
                             </div>
 
@@ -184,7 +218,14 @@
                                 <a href="{{ route('listings.edit', $listing) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs">
                                     Modifier
                                 </a>
-                                @if ($listing->status === 'active')
+                                @if ($listing->status !== 'sold')
+                                    <form method="POST" action="{{ route('listings.renew', $listing) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-lg border px-3 py-1.5 text-xs font-bold transition shadow-2xs {{ $listing->is_expired || $listing->is_expiring_soon ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">
+                                            Renouveler (30j)
+                                        </button>
+                                    </form>
                                     <form method="POST" action="{{ route('listings.sold', $listing) }}">
                                         @csrf
                                         @method('PATCH')
@@ -201,13 +242,6 @@
                                         </button>
                                     </form>
                                 @endif
-                                <form method="POST" action="{{ route('listings.renew', $listing) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs">
-                                        Renouveler (30j)
-                                    </button>
-                                </form>
                                 <form method="POST" action="{{ route('listings.destroy', $listing) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement cette annonce ?')">
                                     @csrf
                                     @method('DELETE')
