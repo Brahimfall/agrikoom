@@ -12,6 +12,7 @@
 <li><b>Connexion avec Google :</b> votre nom, votre adresse e-mail, votre photo de profil et l'identifiant de votre compte Google. Nous n'avons jamais accès à votre mot de passe Google ni à vos messages.</li>
 <li><b>Vos annonces :</b> titre, produit, quantité, prix, lieu, description et photos que vous choisissez.</li>
 <li><b>Les prises de contact :</b> quand quelqu'un touche « WhatsApp » ou « Appeler », nous enregistrons l'annonce, la date, l'adresse IP et le type d'appareil, pour compter les contacts et repérer les abus.</li>
+<li><b>Notifications :</b> si vous les activez, l'adresse technique fournie par votre navigateur pour vous les envoyer. Elle n'est pas reliée à votre compte. Vous pouvez les désactiver à tout moment dans « Mon compte » de l'application ou en bas du site : cette adresse est alors effacée.</li>
 <li><b>Données techniques :</b> cookies de connexion, adresse IP et journaux du serveur, nécessaires à la sécurité.</li>
 </ul>
 <p>L'application ne lit ni vos contacts, ni votre position GPS, ni vos photos autres que celles que vous sélectionnez.</p>
@@ -21,6 +22,7 @@
 <ul>
 <li>Notre hébergeur, qui stocke les données du site.</li>
 <li>Google, si vous choisissez la connexion avec Google. Le site, sur ordinateur comme dans le navigateur d'un téléphone, utilise aussi Google Analytics pour mesurer les visites. L'application installée ne l'utilise pas.</li>
+<li>Le service de notification de votre navigateur (Google pour Chrome, Mozilla pour Firefox, Apple pour Safari, Microsoft pour Edge), si vous activez les notifications.</li>
 <li>WhatsApp (Meta), qui reçoit votre numéro pour vous envoyer un code de vérification, et quand vous écrivez à un vendeur.</li>
 </ul>
 <p>Nous ne vendons pas vos données et l'application n'affiche pas de publicité.</p>

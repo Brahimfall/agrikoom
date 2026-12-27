@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushController;
 use App\Http\Controllers\ContactRequestController;
 use App\Http\Controllers\ContactSellerController;
 use App\Http\Controllers\SellerController;
@@ -30,6 +31,14 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::view('/credits-photos', 'credits')->name('credits');
 Route::view('/qui-sommes-nous', 'about')->name('about');
+
+/* Notifications des visiteurs. Sans jeton CSRF : l'application et le service worker n'ont pas de page Laravel. */
+Route::get('/notifications/cle', [PushController::class, 'key'])->middleware('throttle:60,1')->name('push.key');
+Route::get('/notifications/derniere', [PushController::class, 'latest'])->name('push.latest');
+Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->middleware('throttle:20,1')->group(function () {
+    Route::post('/notifications/abonnement', [PushController::class, 'subscribe'])->name('push.subscribe');
+    Route::post('/notifications/desabonnement', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
+});
 
 Route::get('/sitemap.xml', function () {
     $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.v3', 3600, function () {

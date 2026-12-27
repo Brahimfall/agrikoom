@@ -2,7 +2,7 @@ DirectoryIndex index.html
 AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|app\.js|data\.js|app\.css)$">
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|app\.js|push\.js|data\.js|app\.css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
