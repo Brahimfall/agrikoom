@@ -415,7 +415,7 @@ new class extends Component
                                         <span class="text-base font-extrabold tracking-tight sm:text-xl">{{ $fcfa($listing->price) }}</span>
                                         <span class="text-[11px] font-bold sm:text-[13px]">FCFA</span>
                                         @if ($listing->unit)
-                                            <span class="w-full truncate text-[11px] text-[#6B5E57] min-[480px]:w-auto sm:text-[13px]">/ {{ $listing->unit }}</span>
+                                            <span class="w-full truncate text-[11px] text-[#6B5E57] min-[480px]:w-auto sm:text-[13px]">{{ \App\Support\PriceUnit::label($listing) }}</span>
                                         @endif
                                     @else
                                         <span class="text-sm font-bold sm:text-base">Prix sur demande</span>
