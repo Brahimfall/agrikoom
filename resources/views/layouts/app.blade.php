@@ -69,6 +69,11 @@
                     'alternateName' => 'agrikoom.sn',
                     'url' => url('/'),
                     'inLanguage' => 'fr-SN',
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => route('products.index') . '?search={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
                 ],
             ],
         ]) !!}
@@ -196,6 +201,7 @@
                             @endforeach
                             <li><a href="{{ route('app.confidentialite') }}" class="hover:text-white">Confidentialité</a></li>
                             <li><a href="{{ route('app.conditions') }}" class="hover:text-white">Conditions d'utilisation</a></li>
+                            <li><button type="button" id="agk-notif-lien" class="hover:text-white" hidden>Activer les notifications</button></li>
                             <li><a href="{{ route('credits') }}" class="hover:text-white">Crédits photos</a></li>
                             @auth
                                 <li><a href="{{ route('listings.mine') }}" class="hover:text-white">Gérer mes annonces</a></li>
@@ -237,6 +243,7 @@
                 }
             });
         </script>
+        @include('layouts.partials.notifications')
         @livewireScripts
     </body>
 </html>
