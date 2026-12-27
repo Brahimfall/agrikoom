@@ -146,8 +146,8 @@
             'image' => [\App\Support\Seo::absolute($article->image_url)],
             'datePublished' => optional($article->published_at)->toAtomString(),
             'dateModified' => optional($article->updated_at)->toAtomString(),
-            'author' => $article->author_name ? ['@type' => 'Person', 'name' => $article->author_name] : null,
-            'publisher' => ['@type' => 'Organization', 'name' => 'Agrikoom', 'logo' => ['@type' => 'ImageObject', 'url' => asset('assets/brand/agrikoom-logo-cropped.png')]],
+            'author' => $article->author_name ? ['@type' => 'Person', 'name' => $article->author_name] + ($article->author_name === 'Alioune Fall' ? ['@id' => url('/').'#alioune-fall', 'url' => route('about')] : []) : null,
+            'publisher' => ['@type' => 'Organization', '@id' => url('/').'#organisation', 'name' => 'Agrikoom', 'logo' => ['@type' => 'ImageObject', 'url' => asset('assets/brand/agrikoom-logo-cropped.png')]],
             'mainEntityOfPage' => $articleUrl,
             'articleSection' => $article->category,
         ])) !!}

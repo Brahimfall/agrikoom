@@ -544,7 +544,7 @@
             </div>
 
             <div class="mt-4 flex flex-col gap-2 rounded-2xl bg-[#F4EFEA] px-4 py-3 text-[13px] leading-relaxed text-[#5C4F49] sm:flex-row sm:items-center sm:justify-between">
-                <p>Cours indicatifs : les transactions se concluent de gré à gré entre producteurs et acheteurs.</p>
+                <p>Cours indicatifs : les transactions se concluent de gré à gré entre producteurs et acheteurs. <a href="{{ route('prices.index') }}" class="font-bold text-[#7D5A50] hover:underline">Tous les prix et la méthode</a></p>
                 <a href="{{ route('listings.create') }}" class="shrink-0 font-bold text-[#7D5A50] hover:underline">Publier une offre à ce cours →</a>
             </div>
         </section>

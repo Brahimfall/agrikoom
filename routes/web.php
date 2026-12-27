@@ -31,6 +31,12 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::view('/credits-photos', 'credits')->name('credits');
 Route::view('/qui-sommes-nous', 'about')->name('about');
+Route::get('/prix-agricoles-senegal', fn () => view('prices', [
+    'prices' => \App\Support\Geo::prices(),
+    'categories' => \App\Models\Category::query()->where('is_active', true)
+        ->withCount(['listings as active_count' => fn ($q) => $q->active()->where('type', 'offer')])
+        ->orderBy('name')->get()->where('active_count', '>', 0),
+]))->name('prices.index');
 
 /* Notifications des visiteurs. Sans jeton CSRF : l'application et le service worker n'ont pas de page Laravel. */
 Route::get('/notifications/cle', [PushController::class, 'key'])->middleware('throttle:60,1')->name('push.key');
@@ -41,7 +47,7 @@ Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToke
 });
 
 Route::get('/sitemap.xml', function () {
-    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.v4', 3600, function () {
+    $xml = \Illuminate\Support\Facades\Cache::remember('agrikoom.sitemap.v5', 3600, function () {
         $urls = [
             ['loc' => url('/').'/', 'priority' => '1.0', 'changefreq' => 'daily'],
             ['loc' => route('products.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
@@ -50,10 +56,20 @@ Route::get('/sitemap.xml', function () {
             ['loc' => route('about'), 'priority' => '0.5', 'changefreq' => 'monthly'],
         ];
 
-        foreach (\App\Models\Category::query()->where('is_active', true)->whereHas('listings', fn ($q) => $q->active()->where('type', 'offer'))->get(['slug', 'updated_at']) as $cat) {
+        $prices = \App\Support\Geo::prices();
+        if ($prices->isNotEmpty()) {
+            $urls[] = [
+                'loc' => route('prices.index'),
+                'lastmod' => \App\Support\Geo::pricesDate($prices)->toAtomString(),
+                'priority' => '0.8',
+                'changefreq' => 'weekly',
+            ];
+        }
+
+        foreach (\App\Models\Category::query()->where('is_active', true)->whereHas('listings', fn ($q) => $q->active()->where('type', 'offer'))->withMax(['listings as last_listing_at' => fn ($q) => $q->active()->where('type', 'offer')], 'updated_at')->get() as $cat) {
             $urls[] = [
                 'loc' => route('products.index', ['category' => $cat->slug]),
-                'lastmod' => $cat->updated_at?->toAtomString(),
+                'lastmod' => \Illuminate\Support\Carbon::parse($cat->last_listing_at)->toAtomString(),
                 'priority' => '0.8',
                 'changefreq' => 'daily',
             ];

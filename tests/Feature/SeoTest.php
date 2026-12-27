@@ -160,4 +160,43 @@ class SeoTest extends TestCase
     {
         $this->get('/')->assertOk()->assertDontSee('search_term_string', false);
     }
+
+    public function test_prices_page_is_public_dated_and_in_the_sitemap(): void
+    {
+        $this->get('/prix-agricoles-senegal')->assertOk()->assertSee('noindex, follow', false);
+        $this->get('/sitemap.xml')->assertDontSee('prix-agricoles-senegal');
+        \Illuminate\Support\Facades\Cache::flush();
+
+        $this->travelTo('2026-12-24 10:00:00');
+        \App\Models\MarketPrice::create(['product_name' => 'Oignon', 'price_range' => '10 000 – 15 000 FCFA', 'unit' => 'Sac de 25 kg', 'is_active' => true]);
+        $html = $this->get('/prix-agricoles-senegal')->assertOk()->assertDontSee('noindex', false)
+            ->assertSee('Oignon : 10 000 – 15 000 FCFA (sac de 25 kg), selon les annonces publiées sur Agrikoom, au 24 décembre 2026.')->getContent();
+        $data = $this->find($this->schemas($html), 'Dataset');
+        $this->assertSame('10 000 – 15 000 FCFA', $data['variableMeasured'][0]['value']);
+        $this->assertStringStartsWith('2026-12-24', $data['dateModified']);
+        $this->get('/sitemap.xml')->assertSee(route('prices.index'));
+        $this->get('/')->assertSee(route('prices.index'));
+    }
+
+    public function test_faq_schema_matches_the_visible_text(): void
+    {
+        $html = $this->get('/qui-sommes-nous')->assertOk()->getContent();
+        $faq = $this->find($this->schemas($html), 'FAQPage')['mainEntity'];
+        $this->assertCount(count(\App\Support\Geo::faq()), $faq);
+        foreach ($faq as $q) {
+            $this->assertStringContainsString(e($q['name']).'</h3>', $html);
+            $this->assertStringContainsString(e($q['acceptedAnswer']['text']).'</p>', $html);
+        }
+    }
+
+    public function test_category_date_in_the_sitemap_follows_its_last_listing(): void
+    {
+        $this->travelTo('2026-12-01 08:00:00');
+        $this->listing();
+        $this->travelTo('2026-12-20 08:00:00');
+        $this->listing();
+        $xml = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
+        $category = collect(iterator_to_array($xml->url, false))->first(fn ($u) => str_contains((string) $u->loc, 'category=terrains'));
+        $this->assertStringStartsWith('2026-12-20', (string) $category->lastmod);
+    }
 }

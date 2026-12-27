@@ -6,12 +6,16 @@
         <script type="application/ld+json">
         {!! \App\Support\Seo::json(['@type' => 'AboutPage', 'name' => 'Qui sommes-nous ?', 'url' => route('about'), 'inLanguage' => 'fr-SN', 'mainEntity' => ['@id' => url('/').'#organisation']]) !!}
         </script>
+        <script type="application/ld+json">
+        {!! \App\Support\Seo::json(\App\Support\Geo::faqSchema()) !!}
+        </script>
     </x-slot>
     <style>
         #agk-apropos{background:#FAF8F5;color:#2B211D;padding:32px 16px 64px}
         #agk-apropos article{max-width:720px;margin:0 auto;font-size:16px;line-height:1.65}
         #agk-apropos h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
         #agk-apropos h2{font-size:20px;line-height:1.3;font-weight:800;margin:32px 0 8px}
+        #agk-apropos h3{font-size:17px;line-height:1.35;font-weight:700;margin:20px 0 4px}
         #agk-apropos p{margin:0 0 12px}
         #agk-apropos ul{list-style:disc;padding-left:22px;margin:0 0 12px}
         #agk-apropos li{margin:6px 0}
@@ -29,13 +33,19 @@
                 <li><a href="{{ route('products.index') }}">Des annonces agricoles</a> : céréales, légumes, fruits, élevage, matériel, intrants, plants et terrains.</li>
                 <li><a href="{{ route('jobs.index') }}">Des offres d'emploi</a> du secteur agricole et agroalimentaire.</li>
                 <li><a href="{{ route('blog.index') }}">Des conseils pratiques</a> pour vos cultures et vos projets.</li>
-                <li>Des prix indicatifs, calculés à partir des annonces publiées sur le site.</li>
+                <li><a href="{{ route('prices.index') }}">Des prix indicatifs</a>, calculés à partir des annonces publiées sur le site.</li>
                 <li><a href="{{ url('/application') }}">Une application</a> pour utiliser Agrikoom sur votre téléphone.</li>
             </ul>
 
             <h2>Comment ça marche</h2>
             <p>Publier une annonce est gratuit et Agrikoom ne prend pas de commission. L'acheteur contacte le vendeur par WhatsApp ou par téléphone, puis la vente se fait directement entre eux. Agrikoom n'encaisse pas d'argent et ne livre pas.</p>
             <p>Voyez toujours la marchandise avant de payer et ne versez rien d'avance.</p>
+
+            <h2>Questions fréquentes</h2>
+            @foreach (\App\Support\Geo::faq() as [$question, $reponse])
+                <h3>{{ $question }}</h3>
+                <p>{{ $reponse }}</p>
+            @endforeach
 
             <h2>Qui édite Agrikoom</h2>
             <p>{{ $c['editeur'] }}, {{ $c['adresse'] }}.</p>
