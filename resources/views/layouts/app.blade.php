@@ -57,6 +57,15 @@
                     'logo' => asset('assets/brand/agrikoom-logo-cropped.png'),
                     'description' => 'Marketplace agricole sénégalaise dédiée à l\'achat et à la vente de produits agricoles, matériel et élevage en ligne.',
                     'email' => config('agrikoom_app.email'),
+                    'founder' => ['@type' => 'Person', '@id' => url('/').'#alioune-fall', 'name' => 'Alioune Fall', 'url' => route('about')],
+                    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Dakar', 'postalCode' => '17000', 'addressCountry' => 'SN'],
+                    'contactPoint' => [
+                        '@type' => 'ContactPoint',
+                        'contactType' => 'customer support',
+                        'telephone' => '+'.config('agrikoom_app.whatsapp_aide'),
+                        'email' => config('agrikoom_app.email'),
+                        'availableLanguage' => 'fr',
+                    ],
                     'sameAs' => array_values(config('seo.social', [])),
                     'areaServed' => [
                         '@type' => 'Country',
@@ -69,6 +78,7 @@
                     'alternateName' => 'agrikoom.sn',
                     'url' => url('/'),
                     'inLanguage' => 'fr-SN',
+                    'publisher' => ['@id' => url('/').'#organisation'],
                 ],
             ],
         ]) !!}
@@ -190,6 +200,7 @@
                             <li><a href="{{ route('jobs.index') }}" class="hover:text-white">Offres d'emploi agricole</a></li>
                             <li><a href="{{ route('listings.index') }}" class="hover:text-white">Consulter toutes les annonces</a></li>
                             <li><a href="{{ route('app.page') }}" class="hover:text-white">Application mobile</a></li>
+                            <li><a href="{{ route('prices.index') }}" class="hover:text-white">Prix agricoles au Sénégal</a></li>
                             <li><a href="{{ route('about') }}" class="hover:text-white">Qui sommes-nous ?</a></li>
                             @foreach (config('seo.social', []) as $reseau => $lien)
                                 <li><a href="{{ $lien }}" target="_blank" rel="noopener" class="hover:text-white">Agrikoom sur {{ $reseau }}</a></li>
