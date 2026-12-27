@@ -283,7 +283,7 @@ new class extends Component
             'quantity'       => $cleanQuantity,
             'price'          => $cleanPrice,
             'available_from' => $finalAvailableFrom,
-            'expires_at'     => $this->listing?->expires_at ?? now()->addDays(30),
+            'expires_at'     => $this->listing?->expires_at ?? \App\Models\Listing::newExpiry(),
             'status'         => $this->listing?->status ?? 'active',
         ])->all();
 

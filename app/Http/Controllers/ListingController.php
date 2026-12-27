@@ -240,7 +240,7 @@ class ListingController extends Controller
             'is_negotiable'  => $request->boolean('is_negotiable'),
             'location'       => $data['location'],
             'available_from' => $finalAvailableFrom,
-            'expires_at'     => $listing?->expires_at ?? now()->addDays(30),
+            'expires_at'     => $listing?->expires_at ?? Listing::newExpiry(),
             'status'         => $listing?->status ?? 'active',
         ];
 
@@ -385,9 +385,18 @@ class ListingController extends Controller
             $query->where('user_id', request('user_id'));
         }
 
-        if (request()->filled('status')) {
-            $query->where('status', request('status'));
-        }
+        // Comptés avant les filtres de statut et de recherche, sur les mêmes annonces que l'onglet affiché.
+        $expiredCount = (clone $query)->expired()->count();
+        $soonCount = (clone $query)->expiringSoon()->count();
+
+        $status = request('status');
+        match (true) {
+            blank($status) => null,
+            $status === 'expired' => $query->expired(),
+            $status === 'soon' => $query->expiringSoon()->orderBy('expires_at'),
+            $status === 'active' => $query->active(),
+            default => $query->where('status', $status),
+        };
 
         if (request()->filled('search')) {
             $search = trim((string) request('search'));
@@ -409,6 +418,8 @@ class ListingController extends Controller
             'listings' => $listings,
             'isAdmin' => $isAdmin,
             'currentFilter' => $filter,
+            'expiredCount' => $expiredCount,
+            'soonCount' => $soonCount,
             'allCount' => $isAdmin ? Listing::query()->count() : null,
             'myCount' => $user->listings()->count(),
             'showViews' => ListingViews::available(),
@@ -432,9 +443,9 @@ class ListingController extends Controller
 
         $listing->update([
             'status' => 'active',
-            'expires_at' => now()->addDays(30),
+            'expires_at' => Listing::newExpiry(),
         ]);
 
-        return back()->with('status', 'Annonce renouvelée pour 30 jours.');
+        return back()->with('status', 'Annonce renouvelée pour '.Listing::MONTHS_ONLINE.' mois.');
     }
 }
