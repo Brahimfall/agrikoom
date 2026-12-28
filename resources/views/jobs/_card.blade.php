@@ -2,6 +2,7 @@
 @php
     $deadlineDays = $job->deadline ? (int) now()->startOfDay()->diffInDays($job->deadline->copy()->startOfDay(), false) : null;
     $initial = mb_strtoupper(mb_substr(trim((string) ($job->company ?: $job->title)), 0, 1));
+    $shareText = rawurlencode($job->title.($job->company ? ' — '.$job->company : '').' : '.route('jobs.show', $job));
 @endphp
 <article data-vues="{{ (int) $job->views_count }}" class="group relative flex min-w-0 flex-col rounded-2xl border border-[#E8E0D9] bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.10)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
     <div class="flex items-start gap-3">
@@ -79,4 +80,10 @@
             </a>
         @endif
     </div>
+    @if (is_null($deadlineDays) || $deadlineDays >= 0)
+        <a href="https://wa.me/?text={{ $shareText }}" target="_blank" rel="noopener" aria-label="Partager l'offre {{ $job->title }} sur WhatsApp" class="relative z-10 mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-bold hover:underline" style="border:1px solid #CFE3D6;background:#F3FAF5;color:#1E7A45">
+            <svg class="h-4 w-4" viewBox="0 0 175.216 175.552" fill="currentColor" aria-hidden="true"><path d="M87.44 0C38.986 0 .215 38.683.215 87.03c0 15.323 3.996 30.278 11.602 43.42L.001 175.552l46.3-12.14C59.126 170.68 73.14 174.19 87.44 174.19c48.455 0 87.776-38.683 87.776-87.03C175.216 38.683 135.895 0 87.44 0zm0 160.49c-13.457 0-26.636-3.62-38.07-10.46l-2.73-1.62-28.282 7.414 7.56-27.59-1.774-2.828C17.6 114.218 13.825 100.84 13.825 87.03c0-40.593 33.027-73.62 73.615-73.62 40.59 0 73.616 33.027 73.616 73.62 0 40.59-33.027 73.46-73.616 73.46z"/></svg>
+            Partager sur WhatsApp
+        </a>
+    @endif
 </article>
