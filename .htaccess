@@ -61,3 +61,8 @@
     php_value memory_limit 256M
 </IfModule>
 
+# Cache navigateur : ces fichiers changent de nom a chaque modification, ils peuvent etre gardes longtemps
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} -in {'200','304'} && %{REQUEST_URI} =~ m#/build/assets/#"
+    Header set Cache-Control "public, max-age=2592000" "expr=%{REQUEST_STATUS} -in {'200','304'} && %{REQUEST_URI} =~ m#^/storage/(app/public/)?(listings|categories)/#"
+</IfModule>
