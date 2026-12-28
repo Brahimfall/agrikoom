@@ -28,6 +28,22 @@ class JobOfferTest extends TestCase
         $response->assertSee('Technicien agricole');
     }
 
+    public function test_job_cards_can_be_shared_on_whatsapp(): void
+    {
+        $job = JobOffer::query()->create([
+            'title' => 'Technicien agricole',
+            'slug' => 'technicien-agricole',
+            'company' => 'AGROPONIC SARL',
+            'summary' => 'Offre agricole de test.',
+            'status' => 'active',
+        ]);
+
+        $this->get(route('jobs.index'))
+            ->assertOk()
+            ->assertSee('Partager sur WhatsApp')
+            ->assertSee('https://wa.me/?text='.rawurlencode('Technicien agricole — AGROPONIC SARL : '.route('jobs.show', $job)), false);
+    }
+
     public function test_job_offer_detail_is_displayed(): void
     {
         $job = JobOffer::query()->create([
