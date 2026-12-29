@@ -37,8 +37,8 @@
     <div class="mt-auto flex items-end justify-between gap-3 border-t border-[#EFE8E2] pt-3 text-xs">
         <div class="flex min-w-0 flex-col gap-1">
             @if ($job->created_at)
-                <span class="inline-flex items-center gap-1.5 text-[#6B5E57]">
-                    <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                <span class="inline-flex items-center gap-1.5 self-start rounded-md px-2 py-1 font-semibold" style="background:#E3F2E8;color:#14532D">
+                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
                     Publiée le {{ $job->created_at->translatedFormat('j M Y') }}
                 </span>
             @endif
