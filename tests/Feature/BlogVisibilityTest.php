@@ -32,6 +32,7 @@ class BlogVisibilityTest extends TestCase
     {
         $this->article('Culture du piment au Sénégal', 'piment');
         $this->article('Greffage des arbres fruitiers', 'greffage');
+        $this->article("Culture de l'oignon au Sénégal", 'oignon');
         $category = Category::firstOrCreate(['slug' => 'legumes'], ['name' => 'Legumes', 'is_active' => true]);
         $listing = fn (string $title) => Listing::create([
             'user_id' => User::factory()->create()->id, 'category_id' => $category->id, 'type' => 'offer', 'title' => $title, 'product' => $title,
@@ -40,6 +41,7 @@ class BlogVisibilityTest extends TestCase
 
         $this->get(route('listings.show', $listing('Piments verts frais')))->assertOk()
             ->assertSee('Nos conseils sur ce produit')->assertSee('/blog/piment')->assertDontSee('/blog/greffage');
+        $this->get(route('listings.show', $listing('Oignon violet')))->assertOk()->assertSee('/blog/oignon')->assertDontSee('/blog/piment');
         $this->get(route('listings.show', $listing('Tracteur Massey')))->assertOk()->assertDontSee('Nos conseils sur ce produit');
     }
 }
