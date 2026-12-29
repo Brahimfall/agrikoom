@@ -212,6 +212,28 @@
                 </aside>
             </div>
 
+            {{-- Guides du blog sur le même produit --}}
+            @if ($relatedArticles->isNotEmpty())
+                <style>
+                    #agk-guides { margin-top: 24px; display: grid; gap: 12px; }
+                    #agk-guides h2 { font-size: 18px; font-weight: 800; color: #2B211D; }
+                    #agk-guides a { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid #E8E0D9; border-radius: 14px; background: #fff; }
+                    #agk-guides a:hover { border-color: #7D5A50; }
+                    #agk-guides img { width: 96px; height: 72px; flex: none; border-radius: 10px; object-fit: cover; }
+                    #agk-guides b { display: block; font-size: 15px; line-height: 1.35; color: #2B211D; }
+                    #agk-guides small { font-size: 13px; color: #6B5E57; }
+                </style>
+                <section id="agk-guides" aria-labelledby="agk-guides-titre">
+                    <h2 id="agk-guides-titre">Nos conseils sur ce produit</h2>
+                    @foreach ($relatedArticles as $guide)
+                        <a href="{{ route('blog.show', $guide->slug) }}">
+                            <img src="{{ $guide->image_url }}" alt="" loading="lazy" decoding="async">
+                            <span><b>{{ $guide->title }}</b><small>{{ $guide->category }}@if ($guide->reading_time) · {{ $guide->reading_time }} min de lecture @endif</small></span>
+                        </a>
+                    @endforeach
+                </section>
+            @endif
+
             @if ($relatedListings->isNotEmpty())
                 <style>
                     #agk-autres { margin-top: 40px; color: #2B211D; }
