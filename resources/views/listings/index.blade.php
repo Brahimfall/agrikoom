@@ -225,6 +225,37 @@
         </section>
     @endif
 
+    {{-- ── 2 ter. Blog et conseils ── --}}
+    @if (($latestArticles ?? collect())->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" aria-labelledby="home-blog">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Blog et conseils</p>
+                    <h2 id="home-blog" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Guides pour réussir vos productions</h2>
+                </div>
+                <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
+                    Tout le blog
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+            <div class="-mx-4 mt-5 flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+                @foreach ($latestArticles as $art)
+                    <a href="{{ route('blog.show', $art->slug) }}" class="group flex w-[270px] shrink-0 flex-col overflow-hidden rounded-2xl sm:w-auto border border-[#E8E0D9] bg-white transition hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.12)] motion-reduce:hover:translate-y-0">
+                        <div class="aspect-[16/9] overflow-hidden bg-[#F1ECE7]">
+                            <img loading="lazy" decoding="async" src="{{ $art->image_url }}" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] motion-reduce:transition-none">
+                        </div>
+                        <div class="flex flex-1 flex-col p-4 sm:p-5">
+                            <p class="text-xs font-bold text-[#7D5A50]">{{ $art->category }}</p>
+                            <h3 class="mt-1 line-clamp-2 text-base font-bold leading-snug group-hover:text-[#7D5A50]">{{ $art->title }}</h3>
+                            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[#5C4F49]">{{ $art->excerpt }}</p>
+                            <p class="mt-auto pt-3 text-xs text-[#6B5E57]">{{ $art->reading_time }} min de lecture @if ($art->published_at)· {{ $art->published_at->translatedFormat('j M Y') }}@endif</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- ── 3. Annonces (Livewire) ── --}}
     <section id="categories" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" style="scroll-margin-top: 110px;">
         @if (session('status'))
@@ -595,38 +626,7 @@
         </div>
     </section>
 
-    {{-- ── 8. Blog ── --}}
-    @if (($latestArticles ?? collect())->isNotEmpty())
-        <section class="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:px-8" aria-labelledby="home-blog">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Blog et conseils</p>
-                    <h2 id="home-blog" class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Guides pour réussir vos productions</h2>
-                </div>
-                <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#7D5A50] hover:underline">
-                    Tout le blog
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-                @foreach ($latestArticles as $art)
-                    <a href="{{ route('blog.show', $art->slug) }}" class="group flex flex-col overflow-hidden rounded-2xl border border-[#E8E0D9] bg-white transition hover:-translate-y-0.5 hover:border-[#D7C7BC] hover:shadow-[0_10px_24px_rgba(43,33,29,0.12)] motion-reduce:hover:translate-y-0">
-                        <div class="aspect-[16/9] overflow-hidden bg-[#F1ECE7]">
-                            <img loading="lazy" decoding="async" src="{{ $art->image_url }}" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] motion-reduce:transition-none">
-                        </div>
-                        <div class="flex flex-1 flex-col p-4 sm:p-5">
-                            <p class="text-xs font-bold text-[#7D5A50]">{{ $art->category }}</p>
-                            <h3 class="mt-1 line-clamp-2 text-base font-bold leading-snug group-hover:text-[#7D5A50]">{{ $art->title }}</h3>
-                            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[#5C4F49]">{{ $art->excerpt }}</p>
-                            <p class="mt-auto pt-3 text-xs text-[#6B5E57]">{{ $art->reading_time }} min de lecture @if ($art->published_at)· {{ $art->published_at->translatedFormat('j M Y') }}@endif</p>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-        </section>
-    @else
-        <div class="pb-16 sm:pb-20"></div>
-    @endif
+    <div class="pb-16 sm:pb-20"></div>
 
     </div>
 </x-app-layout>
