@@ -30,6 +30,8 @@ class JobOfferController extends Controller
             // Puis les offres mises en avant, puis les plus récentes
             ->orderByDesc('is_featured')
             ->latest()
+            // À date égale, l'identifiant départage : sans lui, une offre peut se répéter d'une page à l'autre et une autre disparaître
+            ->orderByDesc('id')
             ->paginate(12)
             ->withQueryString();
 
