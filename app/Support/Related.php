@@ -44,7 +44,7 @@ class Related
      */
     public static function articles(Listing $listing, int $limit = 2): Collection
     {
-        $words = fn (string $text) => collect(explode('-', Str::slug($text)))
+        $words = fn (string $text) => collect(explode('-', Str::slug(str_replace(["'", '’'], ' ', $text))))
             ->map(fn (string $word) => preg_replace('/[sx]$/', '', $word))
             ->filter(fn (string $word) => strlen($word) > 4)
             ->diff(['agricole', 'senegal', 'vendre', 'vente', 'qualite', 'produit', 'culture', 'guide', 'pratique', 'complet', 'niaye']);
