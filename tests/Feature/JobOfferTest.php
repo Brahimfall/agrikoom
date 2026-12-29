@@ -81,4 +81,24 @@ class JobOfferTest extends TestCase
         $response->assertSee('Emploi agricole');
         $response->assertSee('Vendeuse');
     }
+
+    public function test_job_offers_published_at_the_same_time_are_each_listed_once(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+
+        foreach (range(1, 30) as $number) {
+            JobOffer::query()->create([
+                'title' => "Offre {$number}",
+                'slug' => "offre-{$number}",
+                'summary' => 'Offre agricole de test.',
+                'status' => 'active',
+            ]);
+        }
+
+        $listed = collect([1, 2, 3])->flatMap(
+            fn (int $page) => $this->get(route('jobs.index', ['page' => $page]))->assertOk()->viewData('jobs')->pluck('id')
+        );
+
+        $this->assertSame(JobOffer::query()->orderByDesc('id')->pluck('id')->all(), $listed->all());
+    }
 }
