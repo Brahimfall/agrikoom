@@ -50,8 +50,8 @@
                             </li>
                         @endif
                         @if ($job->created_at)
-                            <li class="inline-flex items-center gap-1.5 rounded-lg bg-[#F4EFEA] px-2.5 py-1.5">
-                                <svg class="h-4 w-4 shrink-0 text-[#7D5A50]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>Publiée le {{ $job->created_at->translatedFormat('j F Y') }}
+                            <li class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5" style="background:#E3F2E8;color:#14532D">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>Publiée le {{ $job->created_at->translatedFormat('j F Y') }}
                             </li>
                         @endif
                         @if ((int) $job->views_count > 10)
