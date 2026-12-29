@@ -31,6 +31,12 @@
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a1 1 0 001 .8h9.2a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
         ],
         [
+            'label' => 'Blog & conseils',
+            'href' => route('blog.index'),
+            'active' => request()->routeIs('blog.*'),
+            'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h3"/>',
+        ],
+        [
             'label' => 'Emplois',
             'href' => route('jobs.index'),
             'active' => request()->routeIs('jobs.*'),
@@ -41,12 +47,6 @@
             'href' => route('home') . '#mercuriale',
             'active' => false,
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 15l4-4 3 3 5-6"/>',
-        ],
-        [
-            'label' => 'Blog & conseils',
-            'href' => route('blog.index'),
-            'active' => request()->routeIs('blog.*'),
-            'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h3"/>',
         ],
         [
             'label' => 'Application',
