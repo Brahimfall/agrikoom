@@ -83,6 +83,7 @@ class ListingController extends Controller
         return view('listings.show', [
             'listing' => $listing,
             'relatedListings' => Related::listings($listing),
+            'relatedArticles' => Related::articles($listing),
         ]);
     }
 
