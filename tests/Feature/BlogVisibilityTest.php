@@ -21,11 +21,11 @@ class BlogVisibilityTest extends TestCase
         ]);
     }
 
-    public function test_guides_come_before_the_listings_on_the_home_page(): void
+    public function test_guides_come_right_after_the_listings_on_the_home_page(): void
     {
         $this->article('Culture du piment au Sénégal', 'piment');
 
-        $this->get('/')->assertOk()->assertSeeInOrder(['id="home-blog"', 'Culture du piment', 'id="categories"', 'id="home-how"'], false);
+        $this->get('/')->assertOk()->assertSeeInOrder(['id="categories"', 'id="home-blog"', 'Culture du piment', 'id="home-how"'], false);
     }
 
     public function test_a_listing_links_only_to_guides_about_its_product(): void
