@@ -225,9 +225,20 @@
         </section>
     @endif
 
-    {{-- ── 2 ter. Blog et conseils ── --}}
+    {{-- ── 3. Annonces (Livewire) ── --}}
+    <section id="categories" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" style="scroll-margin-top: 110px;">
+        @if (session('status'))
+            <div class="mb-5 rounded-xl border border-[#7D5A50]/20 bg-[#F4ECE6] px-4 py-3 text-sm font-semibold text-[#5a3f38]">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        <livewire:listing-search />
+    </section>
+
+    {{-- ── 3 bis. Blog et conseils ── --}}
     @if (($latestArticles ?? collect())->isNotEmpty())
-        <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" aria-labelledby="home-blog">
+        <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8" aria-labelledby="home-blog">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-[#7D5A50]">Blog et conseils</p>
@@ -255,17 +266,6 @@
             </div>
         </section>
     @endif
-
-    {{-- ── 3. Annonces (Livewire) ── --}}
-    <section id="categories" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8" style="scroll-margin-top: 110px;">
-        @if (session('status'))
-            <div class="mb-5 rounded-xl border border-[#7D5A50]/20 bg-[#F4ECE6] px-4 py-3 text-sm font-semibold text-[#5a3f38]">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        <livewire:listing-search />
-    </section>
 
     {{-- ── 4. Comment ça marche ── --}}
     <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20 lg:px-8" aria-labelledby="home-how">
