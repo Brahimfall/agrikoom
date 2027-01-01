@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Article;
+use App\Models\Category;
 use App\Models\Listing;
 use App\Models\MarketPrice;
 use Illuminate\Support\Carbon;
@@ -26,6 +28,46 @@ class Geo
             ['Combien de temps une annonce reste-t-elle en ligne ?', 'Une annonce reste visible '.Listing::MONTHS_ONLINE.' mois. Le vendeur peut ensuite la renouveler.'],
             ["D'où viennent les prix du marché affichés sur Agrikoom ?", 'Ce sont des fourchettes indicatives calculées à partir des prix publiés dans les annonces du site. Elles ne remplacent pas les relevés officiels.'],
         ];
+    }
+
+    /** Fichier /llms.txt (llmstxt.org) : résumé du site pour les assistants IA. Mêmes textes que les pages publiques. */
+    public static function llms(): string
+    {
+        $line = fn (string $title, string $url, ?string $note = null) => '- ['.str_replace(['[', ']'], ['(', ')'], self::oneLine($title)).']('.$url.')'
+            .(filled($note) ? ' : '.self::oneLine($note) : '');
+        $prices = self::prices();
+
+        $categories = Category::query()->where('is_active', true)
+            ->whereHas('listings', fn ($q) => $q->active()->where('type', 'offer'))->orderBy('name')->get()
+            ->map(fn (Category $c) => $line(config('seo.categories.'.$c->slug.'.h1') ?? $c->name, route('products.index', ['category' => $c->slug])));
+        $articles = Article::query()->published()->limit(50)->get()
+            ->map(fn (Article $a) => $line($a->title, route('blog.show', $a->slug), Str::limit(strip_tags((string) $a->excerpt), 160)));
+
+        $sections = [
+            '# Agrikoom',
+            "> Agrikoom (agrikoom.sn) est une marketplace agricole sénégalaise : un site de petites annonces où producteurs, éleveurs, pépiniéristes et commerçants vendent leurs produits directement aux acheteurs. Publication gratuite, sans commission.",
+            "Agrikoom n'encaisse pas d'argent et ne livre pas : l'acheteur contacte le vendeur par WhatsApp ou par téléphone. Le site est en français et les prix sont en FCFA (XOF).",
+            "## Pages principales\n\n".implode("\n", array_filter([
+                $line('Produits agricoles à vendre', route('products.index'), 'toutes les annonces en cours'),
+                $prices->isNotEmpty() ? $line('Prix agricoles au Sénégal', route('prices.index'), 'fourchettes indicatives calculées à partir des annonces du site, mises à jour le '.self::pricesDate($prices)->locale('fr')->isoFormat('LL')) : null,
+                $line("Offres d'emploi", route('jobs.index'), 'secteur agricole et agroalimentaire au Sénégal'),
+                $line('Blog', route('blog.index'), 'guides pratiques et conseils agricoles'),
+                $line('Qui sommes-nous ?', route('about'), 'présentation, questions fréquentes et contact'),
+            ])),
+            $categories->isNotEmpty() ? "## Catégories de produits\n\n".$categories->implode("\n") : null,
+            $articles->isNotEmpty() ? "## Articles du blog\n\n".$articles->implode("\n") : null,
+            "## Questions fréquentes\n\n".implode("\n\n", array_map(fn ($qa) => '**'.$qa[0].'** '.$qa[1], self::faq())),
+            "## Contact\n\n- Éditeur : ".config('agrikoom_app.editeur').', '.config('agrikoom_app.adresse')."\n- E-mail : ".config('agrikoom_app.email')
+                .collect(config('seo.social', []))->map(fn ($url, $name) => "\n- ".$name.' : '.$url)->implode(''),
+            "## Optional\n\n".$line('Plan du site', route('sitemap'), 'toutes les adresses publiques, au format XML'),
+        ];
+
+        return implode("\n\n", array_filter($sections))."\n";
+    }
+
+    private static function oneLine(string $text): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5)));
     }
 
     public static function faqSchema(): array
