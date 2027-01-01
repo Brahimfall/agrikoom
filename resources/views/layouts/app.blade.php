@@ -10,7 +10,9 @@
             $seoTitle = $title ?? (config('app.name', 'Agrikoom') . ' : marketplace agricole au Sénégal, achat et vente');
             $seoDescription = $description ?? 'Achetez et vendez en direct au Sénégal : céréales, légumes, bétail, matériel, intrants et terrains agricoles. Publication gratuite, sans commission.';
             $seoImage = \App\Support\Seo::absolute($ogImage ?? asset('assets/brand/agrikoom-logo-cropped.png'));
-            $seoCanonical = $canonical ?? url()->current();
+            // Page 2, 3… d'une liste (blog, vendeur) : sa propre adresse, pas celle de la page 1.
+            $seoPage = array_keys(request()->query()) === ['page'] ? request()->integer('page') : 1;
+            $seoCanonical = $canonical ?? url()->current().($seoPage > 1 ? '?page='.$seoPage : '');
             $seoType = $ogType ?? 'website';
         @endphp
 
