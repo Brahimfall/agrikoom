@@ -6,6 +6,7 @@ use App\Models\JobOffer;
 use App\Models\Listing;
 use App\Support\JobOfferViews;
 use App\Support\Related;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -36,6 +37,7 @@ class JobOfferController extends Controller
             ->withQueryString();
 
         return view('jobs.index', [
+            'seo' => Seo::jobs($request, $jobs->currentPage(), $jobs->isEmpty()),
             'jobs' => $jobs,
             'jobCount' => JobOffer::query()->active()->count(),
         ] + $this->marketplacePreview());
