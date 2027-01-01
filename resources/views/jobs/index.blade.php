@@ -1,5 +1,7 @@
 <x-app-layout
-    title="Offres d'emploi agricole au Sénégal — Agrikoom"
+    :title="$seo['title']"
+    :canonical="$seo['canonical']"
+    :robots="$seo['robots']"
     description="Consultez les offres d'emploi agricoles, agroalimentaires, terrain, production et commerce au Sénégal sur Agrikoom."
 >
     @php
