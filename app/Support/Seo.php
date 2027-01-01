@@ -54,6 +54,18 @@ class Seo
         ];
     }
 
+    /** Page /emplois : chaque page de la liste a sa propre adresse ; recherches et pages vides non indexées. */
+    public static function jobs(Request $request, int $page, bool $empty): array
+    {
+        $filtered = $request->filled('search') || $request->filled('location');
+
+        return [
+            'title' => "Offres d'emploi agricole au Sénégal".($page > 1 ? ' (page '.$page.')' : '').' — Agrikoom',
+            'canonical' => route('jobs.index', $page > 1 ? ['page' => $page] : []),
+            'robots' => ($filtered || ($empty && $page > 1)) ? 'noindex, follow' : null,
+        ];
+    }
+
     public static function listingTitle(Listing $listing): string
     {
         $title = Str::limit(trim(preg_replace('/\s+/u', ' ', $listing->title)), 70);
@@ -135,20 +147,13 @@ class Seo
         if (! $expired && filled($job->company) && filled($job->location) && (filled($job->apply_email) || filled($job->apply_url))) {
             $body = collect([$job->summary, $job->details, $job->profile])->filter()
                 ->map(fn ($t) => '<p>'.nl2br(e(trim($t)), false).'</p>')->implode('');
-            $contract = Str::lower((string) $job->contract_type);
-
             $graph[] = array_filter([
                 '@type' => 'JobPosting',
                 'title' => $job->title,
                 'description' => $body,
                 'datePosted' => $job->created_at?->toDateString(),
                 'validThrough' => $job->deadline?->copy()->endOfDay()->toAtomString(),
-                'employmentType' => match (true) {
-                    Str::contains($contract, 'stage') => 'INTERN',
-                    Str::contains($contract, 'cdd') => 'TEMPORARY',
-                    Str::contains($contract, 'cdi') => 'FULL_TIME',
-                    default => null,
-                },
+                'employmentType' => self::employmentType($job->contract_type),
                 'hiringOrganization' => ['@type' => 'Organization', 'name' => $job->company],
                 'jobLocation' => self::jobPlaces($job->location),
                 'baseSalary' => self::monthlySalary($job->summary."\n".$job->details),
@@ -157,6 +162,20 @@ class Seo
         }
 
         return ['@graph' => $graph];
+    }
+
+    /** Type de contrat au format Google, seulement s'il est écrit dans l'offre. « CDD ou CDI » donne les deux. */
+    private static function employmentType(?string $contract): string|array|null
+    {
+        $contract = Str::lower(Str::ascii((string) $contract));
+        $types = array_keys(array_filter([
+            'INTERN' => preg_match('/\bstage|\bstagiaire/', $contract),
+            'FULL_TIME' => preg_match('/\bcdi\b|duree indeterminee/', $contract),
+            'TEMPORARY' => preg_match('/\bcdd\b|duree determinee/', $contract),
+            'CONTRACTOR' => preg_match('/freelance|independant|prestation|prestataire|consultan|contrat de services?/', $contract),
+        ]));
+
+        return count($types) > 1 ? $types : ($types[0] ?? null);
     }
 
     /** Un lieu par ville citée, avec sa région. Rien n'est deviné si la ville est inconnue. */
@@ -197,10 +216,11 @@ class Seo
         ];
     }
 
-    /** Retire les mentions techniques d'import (« Source import: VEN-0014 ») visibles dans Google. */
+    /** Retire les mentions d'import (« Source import: VEN-0014 ») et le crédit photo du texte montré par Google (le crédit reste sur la fiche). */
     private static function cleanDescription(Listing $listing): string
     {
         $text = preg_replace('/Source import\s*:\s*\S+/iu', '', strip_tags((string) $listing->description));
+        $text = preg_replace("/Photo d['’]illustration\s*:[^\n]*?(?:Wikimedia Commons\.?|$)/imu", '', $text);
 
         return trim(preg_replace('/\s+/u', ' ', $text));
     }
