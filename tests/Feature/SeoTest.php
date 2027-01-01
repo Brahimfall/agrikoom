@@ -142,6 +142,23 @@ class SeoTest extends TestCase
         $this->assertStringContainsString('Disponible en gros.', $text);
     }
 
+    public function test_llms_txt_lists_public_pages_only(): void
+    {
+        $this->listing();
+        Category::create(['name' => 'Tubercules', 'slug' => 'tubercules', 'is_active' => true]);
+        $article = ['excerpt' => 'Résumé', 'content' => 'Texte', 'category' => 'Conseils'];
+        \App\Models\Article::create($article + ['title' => 'Cultiver le piment', 'slug' => 'piment', 'status' => 'published']);
+        \App\Models\Article::create($article + ['title' => 'Brouillon secret', 'slug' => 'brouillon', 'status' => 'draft']);
+        $response = $this->get('/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+        $this->assertStringStartsWith("# Agrikoom\n\n> ", $response->getContent());
+        foreach (['category=terrains', '[Cultiver le piment]('.route('blog.show', 'piment').') : Résumé', route('jobs.index'), route('sitemap')] as $text) {
+            $this->assertStringContainsString($text, $response->getContent());
+        }
+        foreach (['Brouillon secret', 'category=tubercules', '/admin', '/login'] as $text) {
+            $this->assertStringNotContainsString($text, $response->getContent());
+        }
+    }
+
     public function test_a_view_does_not_change_the_sitemap_date(): void
     {
         $listing = $this->listing();
