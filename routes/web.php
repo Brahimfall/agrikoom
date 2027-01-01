@@ -122,6 +122,13 @@ Route::get('/sitemap.xml', function () {
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 })->name('sitemap');
 
+/* Résumé du site pour les assistants IA (llmstxt.org) */
+Route::get('/llms.txt', fn () => response(
+    \Illuminate\Support\Facades\Cache::remember('agrikoom.llms.v1', 3600, fn () => \App\Support\Geo::llms()),
+    200,
+    ['Content-Type' => 'text/plain; charset=UTF-8']
+))->name('llms');
+
 Route::get('/dashboard', function () {
     if (auth()->user()?->is_admin) {
         return redirect()->route('admin.dashboard');
