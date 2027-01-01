@@ -106,6 +106,42 @@ class SeoTest extends TestCase
         $this->assertArrayNotHasKey('baseSalary', $schema());
     }
 
+    public function test_job_list_pages_are_indexable_and_filters_are_not(): void
+    {
+        foreach (range(1, 13) as $i) {
+            JobOffer::create(['title' => 'Poste '.$i, 'slug' => 'poste-'.$i, 'summary' => 'Mission', 'status' => 'active']);
+        }
+        $tag = fn (array $q) => '<link rel="canonical" href="'.route('jobs.index', $q).'">';
+        $this->get('/emplois')->assertOk()->assertSee($tag([]), false)->assertSee('content="index, follow', false);
+        $this->get('/emplois?page=2')->assertOk()->assertSee($tag(['page' => 2]), false)->assertSee('content="index, follow', false)->assertSee('(page 2)');
+        $this->get('/blog?page=2')->assertOk()->assertSee('<link rel="canonical" href="'.route('blog.index').'?page=2">', false);
+        foreach (['search=poste', 'location=Dakar', 'page=9'] as $query) {
+            $this->get('/emplois?'.$query)->assertOk()->assertSee('content="noindex, follow"', false);
+        }
+    }
+
+    public function test_job_contract_types_are_translated_for_google(): void
+    {
+        $job = JobOffer::create(['title' => 'Agent', 'slug' => 'agent', 'company' => 'Test SARL', 'location' => 'Dakar',
+            'summary' => 'Mission', 'apply_email' => 'rh@example.com', 'status' => 'active']);
+        $cases = ['Freelance' => 'CONTRACTOR', 'Contrat de services, 1 an' => 'CONTRACTOR', 'Collaboration indépendante' => 'CONTRACTOR',
+            'Consultance de 3 mois' => 'CONTRACTOR', 'CDD de 6 mois' => 'TEMPORARY', 'Stage de 3 à 11 mois' => 'INTERN', 'CDI' => 'FULL_TIME',
+            'Contrat à durée indéterminée' => 'FULL_TIME', 'CDD ou CDI' => ['FULL_TIME', 'TEMPORARY'], 'Commercial terrain' => null, '' => null];
+        foreach ($cases as $contract => $expected) {
+            $job->update(['contract_type' => $contract]);
+            $schema = $this->find($this->schemas($this->get(route('jobs.show', $job))->getContent()), 'JobPosting');
+            $this->assertSame($expected, $schema['employmentType'] ?? null, $contract);
+        }
+    }
+
+    public function test_photo_credit_is_not_sent_as_description(): void
+    {
+        $listing = $this->listing(['title' => 'Gants', 'description' => "Disponible en gros.\nPhoto d'illustration : M. Majer, CC BY-SA 3.0, via Wikimedia Commons."]);
+        $text = \App\Support\Seo::listingDescription($listing);
+        $this->assertStringNotContainsString('Wikimedia', $text);
+        $this->assertStringContainsString('Disponible en gros.', $text);
+    }
+
     public function test_a_view_does_not_change_the_sitemap_date(): void
     {
         $listing = $this->listing();
